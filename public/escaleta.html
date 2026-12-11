@@ -14,10 +14,6 @@
 </head>
 <body class="app">
 <div class="topo-fixo" id="topo-fixo">
-  <div class="faixa-demo" id="faixa-demo" role="region" aria-label="Modo demonstração" data-so-demo hidden>
-    <p class="faixa-demo__info"><span class="faixa-demo__selo">Demo</span><span class="faixa-demo__rot">Relógio simulado</span><span class="num faixa-demo__hora" id="agora">00:00</span><button data-info="O relógio é simulado só nos clientes de demonstração, para você ver a agulha passar sem esperar. Cada post ocupa o seu horário, com pelo menos 1 hora de intervalo entre posts do canal. Nos seus clientes o relógio é o real." data-rotulo="Sobre o modo demonstração"></button></p>
-    <button class="btn btn--mini" id="avancar" type="button">Avançar</button>
-  </div>
   <header class="mast"></header>
 </div>
 <div class="shell" id="shell">
@@ -39,10 +35,14 @@
     <div class="conteudo">
       <div class="topo">
         <div>
-          <p class="eyebrow"><span data-negocio></span><span data-so-demo hidden> · dados de demonstração</span></p>
           <h1 id="titulo-dia">Escaleta</h1>
         </div>
         <a class="btn btn--primary cta-topo" href="brief.html"><span data-icone="mais"></span>Novo brief</a>
+      </div>
+
+      <div class="aviso-canal" id="aviso-canal" hidden>
+        <p><strong>Falta conectar a Página.</strong> Sem ela, os posts ficam na gaveta.</p>
+        <a class="link link--acao" href="conta.html#canal">Conectar</a>
       </div>
 
       <div class="barra">
@@ -52,6 +52,7 @@
             <fieldset class="seg" id="dias" aria-label="Dia da escaleta"></fieldset>
             <button class="icon-btn" type="button" id="dia-prox" aria-label="Próximo dia" data-icone="dir"></button>
             <button class="icon-btn" type="button" id="dia-cal" aria-label="Escolher a data no calendário" data-icone="calendario"></button>
+            <button class="icon-btn btn-busca" type="button" id="abrir-busca" aria-label="Buscar posts" aria-expanded="false" data-icone="busca"></button>
           </div>
           <div class="busca">
             <label class="visually-hidden" for="q">Buscar posts</label>
@@ -72,7 +73,7 @@
       </div>
 
       <section class="gaveta-lista" id="gaveta-lista" aria-labelledby="h-gaveta">
-        <h2 class="h3" id="h-gaveta"><button class="gaveta-toggle" type="button" id="gaveta-toggle" aria-expanded="true" aria-controls="rascunhos">Na gaveta <span class="num mute" id="n-gaveta"></span><span data-icone="baixo"></span></button> <button data-info="Rascunhos ainda sem dia e horário. Abra um para escolher quando ele entra na grade." data-rotulo="O que é a gaveta"></button></h2>
+        <h2 class="h3" id="h-gaveta"><button class="gaveta-toggle" type="button" id="gaveta-toggle" aria-expanded="true" aria-controls="rascunhos">Na gaveta <span class="num mute" id="n-gaveta"></span><span data-icone="baixo"></span></button></h2>
         <div class="rascunhos" id="rascunhos"></div>
       </section>
 
@@ -81,7 +82,6 @@
         <div id="palco"><div class="esq" role="status" aria-busy="true" aria-label="Carregando a escaleta"><i></i><i></i><i></i></div></div>
       </section>
 
-      <p class="rodape-honesto">Demonstração: o canal é um mural dentro do Dial. Nada é publicado em contas reais.</p>
     </div>
     <div id="nav-raiz"></div>
   </main>

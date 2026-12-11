@@ -42,24 +42,13 @@
 .rascunho__acao { display: inline-flex; align-items: center; gap: var(--e2); font-size: var(--fs-0); font-weight: 750; color: var(--tinta); }
 .rascunho.ativa { border-style: solid; border-color: var(--tinta); background: var(--folha); }
 
-/* modo demonstração: faixa fina, separada da interface real */
-.faixa-demo { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-height: 52px; padding: var(--e1) var(--e4); background: var(--recuo); border-bottom: 2px dashed var(--tinta-2); }
-.faixa-demo[hidden] { display: none; }
-.faixa-demo__info { display: flex; align-items: center; gap: var(--e2); min-width: 0; font-size: var(--fs-0); font-weight: 650; color: var(--tinta-2); }
-.faixa-demo__selo { padding: 2px var(--e2); background: var(--tinta); color: var(--campo); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.6875rem; }
-.faixa-demo__hora { color: var(--tinta); font-weight: 800; font-size: var(--fs-1); }
 .btn--mini { min-height: var(--alvo); padding: 0 var(--e4); font-size: var(--fs-0); }
 .btn--mini .ic { width: 16px; height: 16px; }
 .btn--mini .ic:first-child:not(:only-child) { margin-left: -2px; }
-@media (max-width: 699px) {
-  .faixa-demo { padding-right: var(--e2); }
-  .faixa-demo__rot { display: none; }
-}
 
 /* régua de horas: as faixas têm a altura do conteúdo e a agulha anda pelo vão entre elas */
-.regua { --vao: 48px; position: relative; margin-bottom: var(--e4); }
+.regua { --vao: 48px; position: relative; margin-bottom: var(--e4); overflow-x: clip; }
 .slots { position: relative; display: grid; gap: var(--vao); padding: var(--vao) 0; }
-.slots::before { content: ""; position: absolute; top: 0; bottom: 0; left: 58px; width: 1px; background: var(--linha); }
 .slot { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; }
 .slot[hidden] { display: none; }
 .slot__hora { align-self: start; width: 52px; padding: var(--e2) var(--e2) 0 0; border-top: 1px solid var(--tinta-2); font-size: var(--fs-0); font-weight: 700; color: var(--tinta-2); }
@@ -84,7 +73,6 @@
 .faixa[data-status="grade"] { border-left-color: var(--agendado); }
 .faixa[data-status="no-ar"] { border-left-color: var(--no-ar); background: var(--recuo); }
 .faixa[data-status="falha"] { border-left-color: var(--falha); }
-@media (max-width: 699px) { }
 .faixa.some { opacity: 0.25; }
 .voo { position: fixed; z-index: 70; margin: 0; pointer-events: none; transform-origin: 0 0; transition: transform 720ms var(--ease), opacity 720ms var(--ease); }
 
@@ -102,11 +90,6 @@
 .esq i:nth-child(2) { animation-delay: 160ms; width: 92%; }
 .esq i:nth-child(3) { animation-delay: 320ms; width: 84%; }
 @keyframes respira { to { opacity: 0.35; } }
-.demo-estados { margin-top: var(--e6); font-size: var(--fs-0); color: var(--tinta-2); }
-.demo-estados summary { cursor: pointer; min-height: var(--alvo); display: flex; align-items: center; gap: var(--e2); font-weight: 650; list-style: none; }
-.demo-estados summary::after { content: "+"; font-size: var(--fs-2); line-height: 1; }
-.demo-estados[open] summary::after { content: "−"; }
-.demo-estados .lista { display: flex; flex-wrap: wrap; gap: 0 var(--e4); }
 .rodape-honesto { margin-top: var(--e4); font-size: var(--fs-0); color: var(--tinta-2); max-width: 90ch; }
 
 /* gaveta lateral (editor) */
@@ -174,11 +157,11 @@
 .previa__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .previa .tags { margin-top: var(--e1); color: var(--acao); font-weight: 650; font-size: var(--fs-0); }
 .faixa .marcas { font-size: var(--fs-0); font-weight: 650; color: var(--tinta-2); overflow-wrap: anywhere; }
-.painel__corpo { overscroll-behavior: contain; background: linear-gradient(var(--folha) 30%, transparent) top / 100% 24px no-repeat local, linear-gradient(transparent, var(--folha) 70%) bottom / 100% 24px no-repeat local, radial-gradient(farthest-side at 50% 100%, rgb(29 27 18 / 0.22), transparent) bottom / 100% 14px no-repeat scroll; }
+.painel__corpo { overscroll-behavior: contain; background: linear-gradient(var(--folha) 30%, transparent) top / 100% 24px no-repeat local, linear-gradient(transparent, var(--folha) 80%) bottom / 100% 56px no-repeat local, linear-gradient(transparent, rgb(29 27 18 / 0.14)) bottom / 100% 20px no-repeat scroll; }
 .cal { background: var(--folha); color: var(--tinta); border: 2px solid var(--tinta); padding: var(--e3); max-width: min(344px, calc(100vw - 16px)); }
 .agenda { display: grid; gap: var(--e4); }
 
-/* topo fixo: demonstração + navegação ficam à vista ao rolar e a gaveta lateral abre logo abaixo dele */
+/* topo fixo: a navegação fica à vista ao rolar e a gaveta lateral abre logo abaixo dele */
 .topo-fixo { position: sticky; top: 0; z-index: 48; background: var(--campo); border-bottom: 1px solid var(--linha); }
 .mast { padding: 0 var(--e4); }
 .mast__in { display: flex; align-items: center; gap: var(--e3) var(--e4); max-width: 1120px; min-height: 64px; margin: 0 auto; }
@@ -199,7 +182,6 @@
 .faixa:hover .faixa__editar .ic { transform: translateX(3px); }
 
 /* topo do app alinhado à coluna da escaleta */
-.topo-fixo .faixa-demo { padding-inline: max(var(--e4), calc((100% - var(--coluna)) / 2)); }
 .mast__in { max-width: var(--coluna); }
 .seg__n { margin-left: 2px; font-size: var(--fs-0); font-weight: 700; color: var(--tinta-2); }
 .exemplos { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e4); }
@@ -222,14 +204,9 @@
   .seg--contas label > span { display: grid; justify-items: center; line-height: 1.2; font-size: 0.875rem; }
   .seg--contas .seg__n { margin: 0; }
   .contagem:empty { display: none; }
-  /* a régua vem antes dos rascunhos: o dia é o que se abre o celular para ver */
-  .coluna > .conteudo { display: flex; flex-direction: column; }
-  .gaveta-lista { order: 1; }
-  .rodape-honesto { order: 2; }
   .regua { --vao: 32px; }
   .slot { grid-template-columns: 48px minmax(0, 1fr); }
-  .slots::before { left: 43px; }
-  .slot__hora { width: 40px; padding-right: 0; }
+    .slot__hora { width: 40px; padding-right: 0; }
   .faixa .miniatura { width: 52px; height: 52px; }
   .faixa__abrir { padding-inline: var(--e3); }
 }
@@ -245,3 +222,40 @@
 
 /* a imagem enviada é reduzida no navegador: o resultado aparece ao lado do nome */
 .anexo__info { font-size: var(--fs-0); color: var(--tinta-2); }
+
+/* sem Página conectada: um aviso curto, com a saída */
+.aviso-canal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e1) var(--e4); margin-bottom: var(--e4); padding: var(--e2) var(--e4); background: var(--folha); border-left: 6px solid var(--agendado); }
+.aviso-canal p { flex: 1 1 220px; font-size: var(--fs-0); }
+
+/* gaveta lateral no computador: espaçamento mais curto para o editor caber */
+@media (min-width: 1100px) {
+  .painel__corpo { gap: var(--e3); }
+  .painel .agenda { gap: var(--e2); }
+  .painel .textarea { min-height: 96px; }
+}
+
+/* card que falhou: a nova tentativa fica logo abaixo, sem folga sobrando */
+.faixa[data-status="falha"] .faixa__abrir { padding-bottom: var(--e2); }
+
+/* topo da escaleta e gaveta mais densos: o dia aparece mais acima */
+.topo { margin-bottom: var(--e4); }
+.rascunho { min-height: var(--alvo); }
+.painel .select { padding-right: 34px; background-position: calc(100% - 17px) 21px, calc(100% - 11px) 21px; }
+@media (max-width: 699px) {
+  .barra .busca { display: none; }
+  .barra.com-busca .busca { display: block; }
+  .passado { min-height: var(--alvo); font-size: var(--fs-0); }
+  .slots { padding-top: var(--e4); }
+  .faixa .trecho { -webkit-line-clamp: 1; }
+  .faixa .marcas { display: none; }
+  .faixa__abrir { gap: var(--e1); }
+}
+.btn-busca { display: none; }
+@media (max-width: 699px) { .btn-busca { display: inline-grid; } }
+
+/* os três dias cabem numa linha, mesmo no menor celular */
+.dias-nav .seg span { white-space: nowrap; }
+@media (max-width: 699px) { .dias-nav .seg { gap: 0 var(--e1); } .dias-nav .seg label { min-width: var(--alvo); } .dias-nav .icon-btn { width: 40px; } .dias-nav .icon-btn:last-child { margin-left: 0; } }
+
+/* rótulos de canal, dia e horário na mesma linha de base, com ou sem ⓘ */
+.agenda .field > label { min-height: 28px; }

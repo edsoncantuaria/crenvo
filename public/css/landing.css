@@ -89,3 +89,8 @@ legend { padding: 0; margin-bottom: var(--e2); font-weight: 700; font-size: var(
 .rodape-site span a { padding: 0 var(--e1); }
 @media (min-width: 700px) { .rodape-site { padding-left: var(--e6); padding-right: var(--e6); } }
 .faq p a { display: inline-block; padding: 10px 2px; margin: -10px 0; min-height: var(--alvo); }
+
+/* o último card mostra o que sai de um brief: texto, hashtags e rede */
+.fx--cheia { height: 112px; gap: 2px; }
+.fx__x { font-size: var(--fs-0); color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mostrador__horas li { border-top-color: color-mix(in srgb, var(--tinta) 28%, transparent); }

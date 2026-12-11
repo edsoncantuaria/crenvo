@@ -1,4 +1,4 @@
-/* Dial — amostra da landing: modelos de frase escritos à mão, sem chamar modelo nem servidor. É só para mostrar o formato. */
+/* Dial — exemplos da landing: frases escritas à mão para mostrar o formato de um rascunho. */
 window.Dial = window.Dial || {};
 (function (Dial) {
   const TONS = {

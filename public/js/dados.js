@@ -8,9 +8,25 @@ window.Dial = window.Dial || {};
   Dial.STATUS = {
     rascunho: { rotulo: "Na gaveta", classe: "gaveta" },
     grade: { rotulo: "Na grade", classe: "grade" },
-    "no-ar": { rotulo: "No ar · demo", classe: "no-ar" },
+    enviando: { rotulo: "Enviando", classe: "grade" },
+    "no-ar": { rotulo: "No ar", classe: "no-ar" },
     falha: { rotulo: "Falhou", classe: "falha" },
   };
+  const PROBLEMAS = {
+    canal_nao_conectado: "Conecte a Página do Facebook em Conta antes de agendar. Enquanto isso, salve na gaveta.",
+    instagram_nao_vinculado: "A Página conectada não tem Instagram profissional ligado. Escolha Facebook ou ligue o Instagram na Meta.",
+    imagem_obrigatoria: "O Instagram exige uma imagem. Anexe uma foto ou publique no Facebook.",
+    imagem_nao_jpeg: "O Instagram exige JPEG. Troque a imagem para o Dial converter.",
+  };
+  Dial.PROBLEMAS = PROBLEMAS;
+  /** O mesmo critério do servidor: o que impede este post de entrar na grade. */
+  Dial.problemaDoCanal = (canal, conta, imagem) => {
+    if (!conta) return PROBLEMAS.canal_nao_conectado;
+    if (canal === "fb") return "";
+    if (!conta.igUserId) return PROBLEMAS.instagram_nao_vinculado;
+    return imagem ? "" : PROBLEMAS.imagem_obrigatoria;
+  };
+
   Dial.TONS_ROTULO = { curto: "Mais curto", caloroso: "Mais caloroso", direto: "Mais direto", divertido: "Mais divertido" };
 
   Dial.min = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
@@ -34,6 +50,7 @@ window.Dial = window.Dial || {};
     };
   };
   Dial.nomeDoMes = (id) => `${MESES[Number(id.slice(5, 7)) - 1]} de ${id.slice(0, 4)}`;
+  Dial.redeDe = (canal) => (canal === "fb" ? "facebook" : "instagram");
   Dial.canalDe = (canal) => (Dial.regras.canais.find((c) => c.id === canal) || Dial.regras.canais[0]).label;
   Dial.rotuloDia = (id) => { const i = Dial.diaInfo(id); return i.hoje ? "hoje" : i.curto; };
   Dial.dolar = (v, casas) => `US$ ${v.toFixed(casas).replace(".", ",")}`;

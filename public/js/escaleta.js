@@ -51,7 +51,7 @@
     $("#n-gaveta").textContent = `· ${lista.length}`;
     $("#rascunhos").innerHTML = lista.length
       ? lista.map((p) => `<button class="rascunho" type="button" data-id="${p.id}"><span>${Dial.esc(p.titulo)}</span><span class="rascunho__acao">${Dial.icone("relogio")}Agendar</span></button>`).join("")
-      : `<p class="hint">${busca ? "Nenhum rascunho com essa busca." : "A gaveta está vazia. Um brief novo cria o primeiro rascunho."}</p>`;
+      : `<p class="hint">${busca ? "Nenhum rascunho com essa busca." : "A gaveta guarda rascunhos sem dia e horário. Um brief novo cria o primeiro."}</p>`;
     aplicarGaveta();
     return lista.length;
   }
@@ -86,12 +86,12 @@
     const st = Dial.STATUS[p.status];
     const falha = p.status === "falha" ? `<span class="motivo">${Dial.esc(p.erro)}</span>` : "";
     const miniatura = p.imagem ? `<img class="miniatura" src="${p.imagem.url}" alt="" width="64" height="64" loading="lazy" decoding="async">` : "";
-    const acao = p.status === "no-ar" ? "Ver post" : "Editar";
-    return `<li class="slot" data-hora="${p.hora}" ${casa(p) ? "" : "hidden"}><span class="slot__hora num">${p.hora}</span><div class="faixa" data-id="${p.id}" data-status="${p.status}"><button type="button" class="faixa__abrir" aria-label="${acao}: ${Dial.esc(p.titulo)}, ${st.rotulo}, às ${p.hora}"><span class="linha1"><span class="status status--${st.classe}">${st.rotulo}</span><span class="etiqueta">${Dial.icone("canal")}${Dial.canalDe(p.canal)}</span></span><span class="faixa__corpo"><span class="faixa__texto"><span class="tit">${Dial.esc(p.titulo)}</span><span class="trecho">${Dial.esc(p.texto)}</span><span class="marcas">${p.tags.map((t) => `#${Dial.esc(t)}`).join(" ")}</span>${falha}</span>${miniatura}</span><span class="faixa__editar">${acao}${Dial.icone("dir")}</span></button>${p.status === "falha" ? botaoRetentar(p) : ""}</div></li>`;
+    const acao = p.status === "no-ar" || p.status === "enviando" ? "Ver post" : "Editar";
+    return `<li class="slot" data-hora="${p.hora}" ${casa(p) ? "" : "hidden"}><span class="slot__hora num">${p.hora}</span><div class="faixa" data-id="${p.id}" data-status="${p.status}"><button type="button" class="faixa__abrir" aria-label="${acao}: ${Dial.esc(p.titulo)}, ${st.rotulo}, às ${p.hora}"><span class="linha1"><span class="status status--${st.classe}">${st.rotulo}</span><span class="etiqueta">${Dial.icone(Dial.redeDe(p.canal))}${Dial.canalDe(p.canal)}</span></span><span class="faixa__corpo"><span class="faixa__texto"><span class="tit">${Dial.esc(p.titulo)}</span><span class="trecho">${Dial.esc(p.texto)}</span><span class="marcas">${p.tags.map((t) => `#${Dial.esc(t)}`).join(" ")}</span>${falha}</span>${miniatura}</span><span class="faixa__editar">${acao}${Dial.icone("dir")}</span></button>${p.status === "falha" ? botaoRetentar(p) : ""}</div></li>`;
   }
   function vazioDoDia() {
     const vazia = estado().posts.length === 0;
-    return `<div class="vazio"><h3>${vazia ? "Sua escaleta está vazia" : "Nada na grade neste dia"}</h3><p>Descreva o que quer comunicar e o Dial monta o texto e as hashtags. Você revisa e escolhe o horário.</p><div class="vazio__acoes"><a class="btn btn--primary" href="brief.html">Escrever um brief</a>${vazia ? '<button class="btn" type="button" id="carregar-demo">Ver com dados de demonstração</button>' : ""}</div></div>`;
+    return `<div class="vazio"><h3>${vazia ? "Sua escaleta está vazia" : "Nada na grade neste dia"}</h3><p>Descreva o que quer comunicar e o Dial monta o texto e as hashtags. Você revisa e escolhe o horário.</p><div class="vazio__acoes"><a class="btn btn--primary" href="brief.html">Escrever um brief</a></div></div>`;
   }
   function resumoDaManha(posts, corte) {
     const antes = posts.filter((p) => Dial.min(p.hora) < corte);
@@ -107,34 +107,31 @@
     const palco = $("#palco");
     const posts = doDia();
     const visiveis = posts.filter(casa);
+    $("#aviso-canal").hidden = !!estado().canal;
     $("#contagem").textContent = contagem(posts, visiveis, naGaveta);
     pintarContas(posts);
     pintarMini();
-    if (!posts.length) { palco.innerHTML = vazioDoDia(); const c = $("#carregar-demo"); if (c) c.addEventListener("click", carregarDemo); return; }
+    if (!posts.length) { palco.innerHTML = vazioDoDia(); return; }
     const corte = corteDaManha() * 60;
     const agulha = dia === estado().hoje ? `<div class="agulha" id="agulha" aria-hidden="true"><b id="agulha-hora">${estado().relogio}</b></div>` : "";
     const nada = (busca || filtro) && !visiveis.length ? `<div class="vazio" style="margin-bottom:16px"><h3>Nenhum post encontrado</h3><p>Nada neste dia combina com a busca ou o filtro atual.</p><button class="btn" type="button" id="limpar">Limpar busca e filtro</button></div>` : "";
     palco.innerHTML = `${nada}${resumoDaManha(posts, corte)}<div class="regua"><ol class="slots">${posts.filter((p) => Dial.min(p.hora) >= corte).map(faixaHtml).join("")}</ol>${agulha}</div>`;
-    if (dia !== diaPintado) { diaPintado = dia; $(".slots").classList.add("entrando"); }
+    const novoDia = dia !== diaPintado;
+    if (novoDia) { diaPintado = dia; $(".slots").classList.add("entrando"); }
     Dial.agulha.observar(agulha ? $(".regua") : null);
-    Dial.agulha.posicionar(estado().relogio);
+    if (novoDia) Dial.agulha.varrer(estado().relogio);
+    else Dial.agulha.posicionar(estado().relogio);
     const liga = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
     liga("#mostrar", () => { tudo = true; pintar(); });
     liga("#recolher", () => { tudo = false; pintar(); });
     liga("#limpar", () => { limparBusca(); filtro = ""; $("#filtro input[value='']").checked = true; pintar(); });
-    atualizarRelogio();
     marcar(painel.aberto() && painel.aberto().post.id);
-  }
-  async function carregarDemo() {
-    try { await Dial.store.carregarDemo(); location.reload(); } catch (erro) { Dial.aviso(Dial.mensagemDe(erro)); }
   }
   /** O card em edição fica marcado enquanto a gaveta lateral está aberta. */
   function marcar(id) {
     document.querySelectorAll("[data-id].ativa").forEach((el) => el.classList.remove("ativa"));
     if (id) document.querySelectorAll(`[data-id="${id}"]`).forEach((el) => el.classList.add("ativa"));
   }
-  let atualizarRelogio = () => {};
-
   /** Depois de salvar, excluir ou duplicar: recarrega o estado, vai ao dia do post e avisa. */
   function depois(resultado) {
     if (resultado && resultado.dia) dia = resultado.dia;
@@ -181,6 +178,11 @@
     Dial.calendario($("#dia-cal"), { valor: () => dia, contagem: (id) => estado().posts.filter((p) => p.dia === id && p.status !== "rascunho").length, aoEscolher: irPara });
     $("#filtro").addEventListener("change", (e) => definirFiltro(e.target.value));
     $("#q").addEventListener("input", (e) => { $("#q-mini").value = e.target.value; busca = Dial.norm(e.target.value.trim()); pintar(); });
+    $("#abrir-busca").addEventListener("click", (e) => {
+      const aberta = $(".barra").classList.toggle("com-busca");
+      e.currentTarget.setAttribute("aria-expanded", String(aberta));
+      if (aberta) $("#q").focus();
+    });
     $("#gaveta-toggle").addEventListener("click", () => { gavetaAberta = !gavetaAberta; aplicarGaveta(); });
     $("#rascunhos").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) painel.tentarAbrir(b.dataset.id, b); });
     $("#palco").addEventListener("click", (e) => {
@@ -191,12 +193,18 @@
     });
   }
 
-  /** De minuto em minuto traz o estado de novo: o que venceu entra no ar sem recarregar a página. */
+  /** Relê o estado: o que o servidor publicou vira "No ar" na tela, sem recarregar a página. */
+  async function atualizar() {
+    if (document.hidden || Dial.agulha.animando || painel.aberto()) return;
+    const antes = new Map(estado().posts.map((p) => [p.id, p.status]));
+    try { await Dial.store.recarregar(); } catch { return; /* tenta de novo na próxima volta */ }
+    const publicados = Dial.agulha.virar(antes, estado().posts);
+    if (publicados) Dial.aviso(`${Dial.sozinho(publicados, "post entrou", "posts entraram")} no ar.`, { href: "mural.html", rotulo: "Ver mural" });
+    setTimeout(() => { pintar(); Dial.atualizarConta(publicados > 0); }, publicados ? 760 : 0);
+  }
   function acompanharRelogio() {
-    setInterval(async () => {
-      if (document.hidden || Dial.agulha.animando || painel.aberto()) return;
-      try { await Dial.store.recarregar(); pintar(); Dial.atualizarConta(false); } catch { /* tenta de novo no próximo minuto */ }
-    }, 60000);
+    setInterval(atualizar, 20000);
+    document.addEventListener("visibilitychange", atualizar);
   }
 
   Dial.montar("escaleta").then(() => {
@@ -205,7 +213,6 @@
     dia = pedido && pedido >= limites.de && pedido <= limites.ate ? pedido : hoje;
     janela = hoje;
     painel = Dial.criarPainel({ depois, marcar });
-    if (Dial.store.ativo.demo) atualizarRelogio = Dial.agulha.ligarRelogioDemo({ irParaHoje: () => irPara(hoje), aoMudar: () => depois() });
     ligarEventos();
     ligarBarraMini();
     pintarDias();

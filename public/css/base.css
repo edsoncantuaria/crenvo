@@ -48,7 +48,7 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 700; letter-spacing: -0.01em; lin
   transition: transform var(--t-rapido) var(--ease), opacity var(--t-rapido) var(--ease);
 }
 .btn:hover { transform: translateY(-1px); border-color: var(--tinta); }
-.btn:active { transform: translateY(1px); }
+.btn:active { transform: translateY(1px) scale(0.98); }
 .btn--primary { background: var(--acao); border-color: var(--acao); color: var(--sobre-acao); }
 .btn--primary:hover { background: var(--acao-escura); border-color: var(--acao-escura); }
 .btn--danger { border-color: var(--falha); color: var(--falha); }
@@ -182,7 +182,7 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 700; letter-spacing: -0.01em; lin
 .nav a:hover { color: var(--nav-ativo); }
 .nav a[aria-current="page"] { color: var(--nav-ativo); font-weight: 800; }
 .nav a[aria-current="page"]::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 8px; height: 3px; background: var(--nav-marca); }
-.nav .conta { font-variant-numeric: tabular-nums; }
+.nav .conta { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--nav-marca); color: var(--nav-marca-texto); font-size: 12px; font-variant-numeric: tabular-nums; }
 .nav .conta b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--nav-marca); color: var(--nav-marca-texto); font-size: 12px; transition: transform var(--t-medio) var(--ease); }
 .nav .conta b.bump { animation: salta 520ms var(--ease); }
 @keyframes salta { 40% { transform: scale(1.35); } }
@@ -228,3 +228,6 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 700; letter-spacing: -0.01em; lin
 .cal__topo .cal__mes { margin: 0; }
 .cal__topo .icon-btn[disabled] { opacity: 0.35; cursor: not-allowed; }
 .cal__grade button[disabled] { opacity: 0.35; cursor: not-allowed; }
+
+/* primário desligado continua legível: perde a cor de ação, não o contraste */
+.btn--primary[disabled]:not([aria-busy="true"]) { opacity: 1; background: color-mix(in srgb, var(--tinta) 12%, var(--folha)); border-color: transparent; color: var(--tinta-2); }

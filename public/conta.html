@@ -25,7 +25,33 @@
       </div>
 
       <div class="conta-grade">
-        <section class="sheet chanfro" aria-labelledby="h-ia">
+        <section class="sheet chanfro" id="canal" aria-labelledby="h-canal">
+          <h2 class="h3" id="h-canal">Canal de publicação <button data-info="Na Meta for Developers, gere um token de acesso da sua Página com as permissões pages_manage_posts, pages_read_engagement, instagram_basic e instagram_content_publish. O Instagram precisa ser profissional e estar ligado à Página. O token é guardado cifrado." data-rotulo="Como conectar a Página"></button></h2>
+          <div class="conectado" id="conectado" hidden>
+            <div class="conectado__cab">
+              <span class="status status--no-ar">Conectado</span>
+              <div class="menu-wrap"><button class="icon-btn" type="button" id="mais-canal" aria-label="Mais ações do canal"></button></div>
+            </div>
+            <dl class="tabela">
+              <div><dt>Página</dt><dd id="d-pagina"></dd></div>
+              <div><dt>Instagram</dt><dd id="d-instagram"></dd></div>
+            </dl>
+          </div>
+          <form id="f-canal" class="campos campos--pilha" novalidate>
+            <div class="field">
+              <label for="page-id">ID da Página</label>
+              <input class="input" id="page-id" inputmode="numeric" autocomplete="off" maxlength="30">
+            </div>
+            <div class="field">
+              <label for="page-token">Token de acesso da Página</label>
+              <input class="input" id="page-token" type="password" autocomplete="off" maxlength="600" aria-describedby="canal-erro">
+              <p class="err" id="canal-erro" hidden></p>
+            </div>
+            <button class="btn btn--primary" type="submit">Conectar</button>
+          </form>
+        </section>
+
+        <section class="sheet" aria-labelledby="h-ia">
           <h2 class="h3" id="h-ia">Uso da IA <button data-info="Estimativa de US$ 0,00004 por geração num modelo barato. Não é fatura: o valor real depende do modelo configurado no servidor. O teto diário protege contra uso descontrolado." data-rotulo="Como o custo é estimado"></button></h2>
           <div class="duas">
             <div class="metrica"><span class="small mute">Gerações no total</span><span class="valor" id="m-ger"></span></div>
@@ -49,7 +75,6 @@
           </form>
           <dl class="tabela">
             <div><dt>E-mail</dt><dd id="d-email"></dd></div>
-            <div><dt>Canal</dt><dd>Mural demo, dentro do Dial</dd></div>
             <div><dt>Intervalo entre posts</dt><dd id="intervalo">1 hora</dd></div>
           </dl>
         </section>

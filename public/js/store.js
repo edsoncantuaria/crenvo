@@ -60,14 +60,14 @@ window.Dial = window.Dial || {};
     async gerar(brief, tom) { const r = await Dial.api(this.url("/gerar"), { metodo: "POST", corpo: { brief, tom } }); await this.recarregar(); return r; },
     async reescrever(texto, modo, tags) { const r = await Dial.api(this.url("/reescrever"), { metodo: "POST", corpo: { texto, modo, tags } }); await this.recarregar(); return r; },
 
-    /** Relógio simulado dos clientes de demonstração: anda até `para` e devolve o que entrou no ar. */
-    async avancar(para) { return Dial.api(this.url("/demo/avancar"), { metodo: "POST", corpo: { para } }); },
+    /** Conta da rede conectada ao cliente ativo. */
+    async conectar(pageId, token) { await Dial.api(this.url("/canal"), { metodo: "PUT", corpo: { pageId, token } }); await this.recarregar(); },
+    async desconectar() { await Dial.api(this.url("/canal"), { metodo: "DELETE" }); await this.recarregar(); },
 
     async conta() { return Dial.api(this.url("/conta")); },
     async renomear(nome) { await Dial.api(this.url(""), { metodo: "PATCH", corpo: { nome } }); await this.recarregar(); },
     async novoCliente(nome) { const r = await Dial.api("/api/clientes", { metodo: "POST", corpo: { nome } }); lembrar(r.cliente.id); return r.cliente; },
     async excluirCliente() { await Dial.api(this.url(""), { metodo: "DELETE" }); },
-    async carregarDemo() { await Dial.api("/api/conta/demo", { metodo: "POST" }); },
     async excluirConta() { await Dial.api("/api/conta", { metodo: "DELETE" }); },
     async sair() { await Dial.api("/api/auth/sair", { metodo: "POST" }); },
     async baixar(formato) {

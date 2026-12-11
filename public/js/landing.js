@@ -1,4 +1,4 @@
-/* Dial — landing: agulha ligada à rolagem (vai e volta) e amostra do gerador. */
+/* Dial — landing: agulha ligada à rolagem (vai e volta) e exemplos de rascunho. */
 (function (Dial) {
   const $ = (s) => document.querySelector(s);
   Dial.publica = true;
@@ -35,7 +35,7 @@
       el.classList.toggle("no-ar", noAr);
       const st = el.querySelector(".status");
       st.className = `status status--${noAr ? "no-ar" : "grade"}`;
-      st.textContent = noAr ? "No ar · demo" : "Na grade";
+      st.textContent = noAr ? "No ar" : "Na grade";
     });
     const texto = `${n} ${n === 1 ? "post" : "posts"} no mural`;
     if ($("#no-mural").textContent !== texto) $("#no-mural").textContent = texto;

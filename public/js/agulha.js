@@ -1,4 +1,4 @@
-/* Dial — agulha da escaleta: mede onde as faixas estão, posiciona a agulha pelo horário e anima o relógio da demonstração. */
+/* Dial — agulha da escaleta: mede onde as faixas estão, posiciona a agulha pelo horário e anima o que entra no ar. */
 window.Dial = window.Dial || {};
 (function (Dial) {
   const PASSA = 10; // minutos que a agulha leva para atravessar uma faixa depois do horário dela
@@ -37,11 +37,6 @@ window.Dial = window.Dial || {};
   }
 
   const observador = new ResizeObserver(() => { if (!Dial.agulha.animando) posicionar(Dial.store.estado.relogio); });
-  const proximaFaixa = () => {
-    const { posts, hoje, relogio } = Dial.store.estado;
-    return posts.filter((p) => p.dia === hoje && p.status === "grade" && Dial.min(p.hora) > Dial.min(relogio)).sort((a, b) => a.hora.localeCompare(b.hora))[0];
-  };
-
   function voarParaMural(el) {
     const alvo = [...document.querySelectorAll("[data-conta]")].find((x) => x.offsetParent);
     if (!alvo || !el.offsetParent || Dial.reduzMovimento()) return;
@@ -68,54 +63,27 @@ window.Dial = window.Dial || {};
     if (!falhou) voarParaMural(el);
   }
 
-  /** Faz a agulha andar de `de` até `para` (minutos) e vira cada post em `passam` quando ela cruza o horário dele. */
-  function animar(de, para, passam, aoTerminar) {
-    const final = Dial.hhmm(para);
-    const terminar = () => { posicionar(final); aoTerminar(); };
-    if (Dial.reduzMovimento()) { passam.forEach(({ post, falhou }) => viraNoAr(post, falhou)); terminar(); return; }
-    $("#agulha").scrollIntoView({ block: "center" });
-    const p = pontos();
-    const dur = Math.min(2600, Math.max(1100, (para - de) * 14));
+  /** Na chegada, o mostrador "sintoniza": a agulha desce do começo da grade visível até a hora atual. */
+  function varrer(hhmm) {
+    const p = $("#agulha") ? pontos() : [];
+    if (!p.length || Dial.reduzMovimento()) { posicionar(hhmm); return; }
+    const de = p[0][0], para = Dial.min(hhmm);
     const inicio = performance.now();
+    Dial.agulha.animando = true;
     (function tic(t) {
-      const f = Math.min(1, (t - inicio) / dur);
-      posicionar(Dial.hhmm(Math.round(de + (para - de) * f)), p);
+      const f = Math.min(1, Math.max(0, (t - inicio) / 720));
+      posicionar(Dial.hhmm(Math.round(de + (para - de) * (1 - (1 - f) ** 3))), p);
       if (f < 1) requestAnimationFrame(tic);
+      else { Dial.agulha.animando = false; posicionar(hhmm); }
     })(inicio);
-    passam.forEach((x) => setTimeout(() => viraNoAr(x.post, x.falhou), dur * ((Dial.min(x.post.hora) - de) / (para - de))));
-    setTimeout(terminar, dur + 60);
   }
 
-  /** Botão "Avançar até HH:MM" do relógio simulado (só clientes de demonstração). `aoMudar` repinta a escaleta. */
-  function ligarRelogioDemo({ irParaHoje, aoMudar }) {
-    const botao = $("#avancar");
-    const rotular = () => {
-      const prox = proximaFaixa();
-      botao.disabled = Dial.agulha.animando || !prox;
-      botao.textContent = prox ? `Avançar até as ${prox.hora}` : "Sem mais posts hoje";
-      $("#agora").textContent = Dial.store.estado.relogio;
-    };
-    botao.addEventListener("click", async () => {
-      const alvo = proximaFaixa();
-      if (!alvo || Dial.agulha.animando) return;
-      if (!(await irParaHoje())) return;
-      const de = Dial.min(Dial.store.estado.relogio);
-      const para = Dial.min(alvo.hora) + PASSA;
-      Dial.agulha.animando = true;
-      rotular();
-      let resposta;
-      try { resposta = await Dial.store.avancar(Dial.hhmm(para)); } catch (erro) { Dial.agulha.animando = false; rotular(); Dial.aviso(Dial.mensagemDe(erro)); return; }
-      const passam = resposta.publicados.map((id) => ({ post: Dial.store.post(id), falhou: false })).concat(resposta.falharam.map((id) => ({ post: Dial.store.post(id), falhou: true })));
-      animar(de, para, passam, async () => {
-        await Dial.store.recarregar();
-        Dial.agulha.animando = false;
-        aoMudar();
-        Dial.atualizarConta(true);
-        Dial.aviso(`${Dial.sozinho(passam.length, "post entrou", "posts entraram")} no ar na demo às ${alvo.hora}.`, { href: "mural.html", rotulo: "Ver mural" });
-      });
-    });
-    return rotular;
+  /** O que mudou desde a última leitura entra no ar (ou falha) na frente da pessoa. */
+  function virar(antes, depois) {
+    const mudaram = depois.filter((p) => (p.status === "no-ar" || p.status === "falha") && antes.has(p.id) && antes.get(p.id) !== p.status);
+    mudaram.forEach((p) => viraNoAr(p, p.status === "falha"));
+    return mudaram.filter((p) => p.status === "no-ar").length;
   }
 
-  Dial.agulha = { animando: false, posicionar, observar: (el) => { observador.disconnect(); if (el) observador.observe(el); }, ligarRelogioDemo, proximaFaixa, PASSA };
+  Dial.agulha = { animando: false, posicionar, observar: (el) => { observador.disconnect(); if (el) observador.observe(el); }, varrer, virar };
 })(window.Dial);

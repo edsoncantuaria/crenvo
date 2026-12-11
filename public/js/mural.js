@@ -12,13 +12,13 @@
   };
   function cartao(p) {
     const imagem = p.imagem ? `<img class="mural-img" src="${p.imagem.url}" alt="Imagem do post: ${Dial.esc(p.imagem.nome)}" width="160" height="160" loading="lazy" decoding="async">` : "";
-    return `<article class="folha-post sheet chanfro"><div class="cab"><div><span class="status status--no-ar">No ar · demo</span><span class="num small mute">${p.hora}</span></div><button class="icon-btn" type="button" data-menu="${p.id}" aria-label="Mais ações para ${Dial.esc(p.titulo)}">${Dial.icone("pontos")}</button></div>${imagem}<p>${Dial.esc(p.texto)}</p><p class="tags">${p.tags.map((t) => `#${Dial.esc(t)}`).join(" ")}</p><div class="rodape"><span class="etiqueta">${Dial.icone("canal")}${Dial.canalDe(p.canal)}</span><span class="num">${p.texto.length} caracteres</span></div></article>`;
+    return `<article class="folha-post sheet chanfro"><div class="cab"><div><span class="status status--no-ar">No ar</span><span class="num small mute">${p.hora}</span></div><button class="icon-btn" type="button" data-menu="${p.id}" aria-label="Mais ações para ${Dial.esc(p.titulo)}">${Dial.icone("pontos")}</button></div>${imagem}<p>${Dial.esc(p.texto)}</p><p class="tags">${p.tags.map((t) => `#${Dial.esc(t)}`).join(" ")}</p><div class="rodape"><span class="etiqueta">${Dial.icone(Dial.redeDe(p.canal))}${Dial.canalDe(p.canal)}</span>${p.link ? `<a class="link link--acao" href="${Dial.esc(p.link)}" target="_blank" rel="noopener noreferrer">Ver publicação</a>` : ""}</div></article>`;
   }
   async function duplicar(p) {
     try { await Dial.store.duplicar(p.id); Dial.aviso("Duplicado como rascunho na gaveta.", { href: "escaleta.html", rotulo: "Abrir escaleta" }); } catch (erro) { Dial.aviso(Dial.mensagemDe(erro)); }
   }
   async function tirar(p) {
-    const sim = await Dial.confirmar({ titulo: "Tirar este post do mural?", texto: `“${p.titulo}” deixa de aparecer no mural e é apagado da escaleta. Não dá para desfazer.`, confirmar: "Tirar do mural", perigo: true });
+    const sim = await Dial.confirmar({ titulo: "Tirar este post do mural?", texto: `“${p.titulo}” sai do mural e da escaleta do Dial. A publicação continua na rede; para apagá-la, use o Instagram ou o Facebook.`, confirmar: "Tirar do mural", perigo: true });
     if (!sim) return;
     try { await Dial.store.excluir(p.id); pintar(); Dial.atualizarConta(false); Dial.aviso("Post removido do mural."); } catch (erro) { Dial.aviso(Dial.mensagemDe(erro)); }
   }

@@ -24,25 +24,51 @@
     return sugestao ? `Próximo horário livre hoje: ${sugestao}.` : "";
   }
 
+  /* sem Instagram ligado à Página, o Facebook é o único canal que publica */
+  function canalInicial() {
+    const { canal } = Dial.store.estado;
+    return canal && !canal.igUserId ? "fb" : Dial.regras.canais[0].id;
+  }
+
   function resultado(g) {
     const { hoje } = Dial.store.estado;
     const livre = Dial.store.proximoLivre(hoje);
     /* brief com prazo ("até as 18h"): só sugere horário que ainda cabe antes do fim da promoção */
     const sugestao = livre && (!g.prazo || Dial.min(livre) < g.prazo) ? livre : "";
-    const post = { texto: g.texto, tags: g.tags, dia: hoje, hora: sugestao, titulo: g.titulo, canal: Dial.regras.canais[0].id };
-    $("#resultado").innerHTML = `<div class="sheet chanfro rascunho-gerado"><div class="cab"><div><p class="eyebrow">Rascunho gerado</p><h2 class="h3">Revise e escolha o horário</h2></div></div><div id="ed" class="ed"></div><div class="acoes-linha"><button class="btn btn--primary" type="button" id="agendar">Colocar na grade</button><button class="btn" type="button" id="guardar">Salvar na gaveta</button></div></div>`;
+    const post = { texto: g.texto, tags: g.tags, dia: hoje, hora: sugestao, titulo: g.titulo, canal: canalInicial() };
+    $("#resultado").innerHTML = `<div class="sheet chanfro rascunho-gerado"><div class="cab"><div><p class="eyebrow">Rascunho gerado</p><h2 class="h3">Revise e escolha o horário</h2></div></div><div id="ed" class="ed"></div><div class="acoes-linha"><button class="btn btn--primary" type="button" id="agendar" aria-describedby="bloqueio">Colocar na grade</button><button class="btn" type="button" id="guardar">Salvar na gaveta</button><button class="link link--quiet" type="button" id="descartar">Descartar</button></div><p class="err" id="bloqueio" hidden></p></div>`;
     editor = Dial.editor($("#ed"), post, {
       prefixo: "br",
       limite: g.prazo,
       dica: dicaDoPrazo(g.prazo, sugestao),
       origemDaVersao: "Escreve outro texto a partir do brief que você digitou.",
       gerarOutra: () => Dial.store.gerar(briefAtual, tomAtual),
+      aoMudar: () => travarGrade(),
     });
+    travarGrade();
     recolher(true);
     Dial.iniciarInfo($("#resultado"));
     $("#agendar").addEventListener("click", (e) => salvar(true, e.currentTarget));
     $("#guardar").addEventListener("click", (e) => salvar(false, e.currentTarget));
+    $("#descartar").addEventListener("click", descartar);
     window.scrollTo({ top: 0, behavior: Dial.reduzMovimento() ? "auto" : "smooth" });
+  }
+
+  /* sem conta ou imagem que o canal exige, a grade fica travada e o motivo aparece junto do botão */
+  function travarGrade() {
+    const { canal, imagem } = editor.valores();
+    const motivo = Dial.problemaDoCanal(canal, Dial.store.estado.canal, imagem);
+    $("#agendar").disabled = !!motivo;
+    $("#bloqueio").textContent = motivo;
+    $("#bloqueio").hidden = !motivo;
+  }
+
+  async function descartar() {
+    const sim = await Dial.confirmar({ titulo: "Descartar este rascunho?", texto: "O texto gerado não é salvo. O brief continua na caixa para você gerar outro.", confirmar: "Descartar", perigo: true });
+    if (!sim) return;
+    $("#resultado").innerHTML = "";
+    recolher(false);
+    $("#brief").focus();
   }
 
   function sucesso(post, agendar) {

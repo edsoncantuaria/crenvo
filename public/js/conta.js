@@ -56,11 +56,48 @@
   }
   function pintarClientes() {
     const { clientes, ativo } = Dial.store;
-    $("#clientes").innerHTML = clientes.map((c) => `<li><span class="cliente-nome">${Dial.esc(c.nome)}${c.demo ? ' <span class="selo-demo">demonstração</span>' : ""}${c.id === ativo.id ? ' <span class="mute small">· ativo</span>' : ""}</span><button class="icon-btn" type="button" data-cliente="${c.id}" aria-label="Mais ações para ${Dial.esc(c.nome)}">${Dial.icone("pontos")}</button></li>`).join("");
+    $("#clientes").innerHTML = clientes.map((c) => `<li><span class="cliente-nome">${Dial.esc(c.nome)}${c.id === ativo.id ? ' <span class="mute small">· ativo</span>' : ""}</span><button class="icon-btn" type="button" data-cliente="${c.id}" aria-label="Mais ações para ${Dial.esc(c.nome)}">${Dial.icone("pontos")}</button></li>`).join("");
     $("#clientes").querySelectorAll("[data-cliente]").forEach((b) => {
       const c = clientes.find((x) => x.id === b.dataset.cliente);
       Dial.menu(b, clientes.length > 1 ? [{ rotulo: "Excluir cliente…", icone: "lixo", perigo: true, acao: () => excluirCliente(c) }] : [{ rotulo: "A conta precisa de pelo menos um cliente", icone: "alerta", acao: () => {} }]);
     });
+  }
+
+  /* ---------- canal ---------- */
+  function pintarCanal() {
+    const { canal } = Dial.store.estado;
+    $("#conectado").hidden = !canal;
+    $("#f-canal").hidden = !!canal;
+    if (!canal) return;
+    $("#d-pagina").textContent = canal.pageName;
+    $("#d-instagram").textContent = canal.igUsername ? `@${canal.igUsername}` : "Sem Instagram profissional ligado";
+  }
+  async function conectar(e) {
+    e.preventDefault();
+    const pageId = $("#page-id").value.trim();
+    const token = $("#page-token").value.trim();
+    const falta = !/^\d{5,30}$/.test(pageId) ? "O ID da Página tem só números." : token.length < 20 ? "Cole o token de acesso da Página." : "";
+    Dial.erroCampo($("#canal-erro"), $("#page-token"), falta);
+    if (falta) return;
+    const botao = e.submitter;
+    botao.disabled = true;
+    botao.setAttribute("aria-busy", "true");
+    try {
+      await Dial.store.conectar(pageId, token);
+      $("#f-canal").reset();
+      pintarCanal();
+      Dial.aviso("Página conectada. Já dá para agendar.", { href: "escaleta.html", rotulo: "Abrir escaleta" });
+    } catch (erro) {
+      Dial.erroCampo($("#canal-erro"), $("#page-token"), Dial.mensagemDe(erro));
+    } finally {
+      botao.disabled = false;
+      botao.removeAttribute("aria-busy");
+    }
+  }
+  async function desconectar() {
+    const sim = await Dial.confirmar({ titulo: "Desconectar a Página?", texto: "O token é apagado. Os posts já agendados falham no horário até você conectar de novo.", confirmar: "Desconectar", perigo: true });
+    if (!sim) return;
+    try { await Dial.store.desconectar(); pintarCanal(); Dial.aviso("Página desconectada."); } catch (erro) { Dial.aviso(Dial.mensagemDe(erro)); }
   }
 
   /* ---------- dados ---------- */
@@ -76,11 +113,6 @@
     } catch (erro) {
       Dial.aviso(Dial.mensagemDe(erro));
     }
-  }
-  async function carregarDemo() {
-    const sim = await Dial.confirmar({ titulo: "Carregar os dados de demonstração?", texto: "Entram três clientes fictícios (padaria, estúdio de pilates e brechó) com escaleta de exemplo. Se já estiverem aqui, voltam ao estado inicial. Os seus clientes reais não mudam.", confirmar: "Carregar demonstração" });
-    if (!sim) return;
-    try { await Dial.store.carregarDemo(); location.href = "escaleta.html"; } catch (erro) { Dial.aviso(Dial.mensagemDe(erro)); }
   }
   async function excluirConta() {
     const sim = await Dial.confirmar({ titulo: "Excluir a conta?", texto: "Todos os clientes, escaletas, rascunhos, murais e a atividade são apagados e não dá para recuperar. Exporte antes se quiser guardar.", confirmar: "Excluir conta", perigo: true });
@@ -101,6 +133,11 @@
     $("#negocio-label").textContent = dados.negocio;
     pintarClientes();
     pintarAtividade();
+    pintarCanal();
+    $("#mais-canal").innerHTML = Dial.icone("pontos");
+    Dial.menu($("#mais-canal"), [{ rotulo: "Desconectar…", icone: "lixo", perigo: true, acao: desconectar }]);
+    $("#f-canal").addEventListener("submit", conectar);
+    if (location.hash === "#canal") $("#canal").scrollIntoView();
     $("#f-negocio").addEventListener("submit", salvarNome);
     $("#q").addEventListener("input", (e) => { busca = Dial.norm(e.target.value.trim()); pintarAtividade(); });
     $("#ver-mais").addEventListener("click", () => { tudo = !tudo; pintarAtividade(); });
@@ -111,8 +148,6 @@
     $("#json").addEventListener("click", () => exportar("json", "dial-escaleta.json"));
     $("#sair").addEventListener("click", sair);
     Dial.menu($("#mais"), [
-      { rotulo: "Carregar dados de demonstração…", icone: "voltar", acao: carregarDemo },
-      "-",
       { rotulo: "Excluir conta…", icone: "lixo", perigo: true, acao: excluirConta },
     ]);
     $("#intervalo").textContent = `${Dial.regras.intervalo / 60} hora`;

@@ -126,21 +126,24 @@
 .brief[hidden], .resumo[hidden] { display: none; }
 .resumo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e4); margin-bottom: var(--e3); padding: var(--e3) var(--e5); }
 .resumo p { display: grid; flex: 1 1 260px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-/* canal, dia e horário logo abaixo do título: ninguém agenda sem ver quando */
-.rascunho-gerado .ed { grid-template-areas: "titulo" "agenda" "texto" "tags" "imagem" "previa"; grid-template-columns: minmax(0, 1fr); }
-.rascunho-gerado .ed > [data-campo] { grid-area: var(--area); }
+/* mesma ordem da edição: agenda, imagem, título, texto, hashtags, prévia */
+.rascunho-gerado .ed { grid-template-columns: minmax(0, 1fr); grid-template-areas: "agenda" "imagem" "titulo" "texto" "tags" "previa"; }
+.rascunho-gerado .ed > [data-campo] { grid-area: var(--area); min-width: 0; }
 @media (min-width: 700px) {
-  .rascunho-gerado .ed { grid-template-columns: 1.15fr 1fr; grid-template-areas: "titulo titulo" "agenda agenda" "texto tags" "texto imagem" "previa previa"; align-items: start; gap: var(--e4) var(--e5); margin: var(--e4) 0; }
-  .rascunho-gerado .agenda { grid-template-columns: 1.4fr 2fr; align-items: end; column-gap: var(--e3); gap: var(--e2) var(--e3); }
+  .rascunho-gerado .agenda { grid-template-columns: 1.4fr 2fr; align-items: end; gap: var(--e2) var(--e3); }
   .rascunho-gerado .agenda > .hint, .rascunho-gerado .agenda > .err { grid-column: 1 / -1; }
-  .rascunho-gerado .ed .textarea { min-height: 150px; }
+}
+@media (min-width: 1100px) {
+  body:has(.rascunho-gerado) .coluna { max-width: 1080px; }
+  .rascunho-gerado .ed { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: "agenda previa" "imagem previa" "titulo previa" "texto previa" "tags previa"; align-items: start; gap: var(--e3) var(--e6); margin-block: var(--e3) 0; }
+  .rascunho-gerado .ed .textarea { min-height: 88px; }
+  .rascunho-gerado .cab .eyebrow { display: none; }
 }
 
 /* clientes da conta e ações do estado vazio */
 .lista-clientes { display: grid; }
 .lista-clientes li { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: var(--e1) 0; border-top: 1px solid var(--recuo); }
 .cliente-nome { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
-.selo-demo { display: inline-block; margin-left: var(--e1); padding: 0 var(--e2); background: var(--recuo); border: 1px solid var(--tinta-2); font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: middle; }
 .vazio__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3); }
 
 /* geração: a agulha varre o mostrador enquanto o modelo escreve; o rascunho entra em sequência */
@@ -154,8 +157,37 @@
 .rascunho-gerado .ed > :nth-child(n+4) { animation-delay: 180ms; }
 @keyframes sobe { from { transform: translateY(14px); } }
 
-/* as ações do rascunho ficam à mão sem precisar rolar até o fim */
-.rascunho-gerado .acoes-linha { position: sticky; bottom: 0; z-index: 3; margin: 0 calc(var(--e5) * -1) calc(var(--e5) * -1); padding: var(--e3) var(--e5); background: var(--folha); border-top: 2px solid var(--recuo); box-shadow: 0 -10px 14px -10px rgb(29 27 18 / 0.28); }
-@media (max-width: 699px) { .rascunho-gerado .acoes-linha { bottom: calc(var(--nav-h) + var(--e5)); flex-wrap: nowrap; gap: var(--e2); padding: var(--e2) var(--e3); margin-inline: calc(var(--e5) * -1); } .rascunho-gerado .acoes-linha .btn { flex: 1 1 0; padding: 0 var(--e2); white-space: nowrap; } }
+/* ações no fim do formulário; no celular ficam presas acima da navegação */
+.rascunho-gerado { display: flex; flex-direction: column; }
+.rascunho-gerado .acoes-linha { margin-top: var(--e4); }
+@media (max-width: 699px) {
+  .rascunho-gerado .acoes-linha { position: sticky; bottom: calc(var(--nav-h) + var(--e5)); z-index: 3; flex-wrap: nowrap; gap: var(--e2); margin: var(--e4) calc(var(--e5) * -1) calc(var(--e5) * -1); padding: var(--e2) var(--e3); background: var(--folha); border-top: 2px solid var(--recuo); box-shadow: 0 -10px 14px -10px rgb(29 27 18 / 0.28); }
+  .rascunho-gerado .acoes-linha .btn { flex: 1 1 0; min-width: 0; padding: 0 var(--e2); line-height: 1.15; text-align: center; }
+  .rascunho-gerado .acoes-linha .link { flex: none; font-size: var(--fs-0); }
+}
 /* com as ações fixas na tela, o degradê da barra de baixo não pode desbotar o botão */
 body:has(.rascunho-gerado) #nav-raiz::before { top: -8px; background: var(--campo); }
+
+/* canal conectado */
+.conectado { display: grid; gap: var(--e2); }
+.conectado__cab { display: flex; align-items: center; justify-content: space-between; }
+.campos--pilha { flex-direction: column; align-items: stretch; }
+.campos--pilha .field { flex: none; }
+.campos--pilha .btn { margin-top: 0; align-self: flex-start; }
+
+/* com espaço, as ações do rascunho sobem para o cabeçalho e ficam sempre à vista */
+@media (min-width: 1100px) {
+  .rascunho-gerado { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--e4); }
+  .rascunho-gerado .cab { grid-column: 1; grid-row: 1; }
+  .rascunho-gerado .acoes-linha { grid-column: 2; grid-row: 1; margin: 0; }
+  .rascunho-gerado .ed { grid-column: 1 / -1; grid-row: 2; }
+  .rascunho-gerado > .err { grid-column: 1 / -1; grid-row: 3; }
+}
+.previa__falta { display: grid; place-items: center; aspect-ratio: 4 / 3; padding: var(--e4); border: 2px dashed var(--tinta-2); text-align: center; font-size: var(--fs-0); font-weight: 650; color: var(--tinta-2); }
+
+/* a prévia ocupa a coluna da direita sem esticar as linhas do formulário nem passar da largura */
+@media (min-width: 1100px) {
+  .rascunho-gerado .ed { grid-template-rows: repeat(4, auto) 1fr; }
+  .rascunho-gerado .ed > [style*="previa"] { align-self: start; }
+  .rascunho-gerado .previa { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+}

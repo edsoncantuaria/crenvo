@@ -17,8 +17,8 @@ window.Dial = window.Dial || {};
           <button data-info="${Dial.esc(o.origemDaVersao)} Cada versão nova conta no teto de ${Dial.regras.tetoDia} gerações por dia. Revise antes de salvar." data-rotulo="Como funciona gerar outra versão"></button>
         </div>`;
     const agenda = `
-      <div class="agenda${o.agendaPrimeiro ? " agenda--topo" : ""}" data-campo style="--area: agenda">
-        <div class="field"><label for="${id("canal")}">Canal de destino <button data-info="Para onde o post vai quando a agulha passar. Na demo, todos os canais caem no mural do Dial e nada é publicado em contas reais." data-rotulo="Sobre o canal de destino"></button></label><select class="select" id="${id("canal")}" ${lock}>${opcoes(Dial.regras.canais.map((c) => [c.id, c.label]), post.canal)}</select></div>
+      <div class="agenda" data-campo style="--area: agenda">
+        <div class="field"><label for="${id("canal")}">Canal de destino <button data-info="Para onde o post vai quando a agulha passar, na conta conectada em Conta. O Instagram exige uma imagem." data-rotulo="Sobre o canal de destino"></button></label><select class="select" id="${id("canal")}" ${lock}>${opcoes(Dial.regras.canais.map((c) => [c.id, c.label]), post.canal)}</select></div>
         <div class="dupla">
           <div class="field"><label for="${id("dia")}">Dia</label><select class="select" id="${id("dia")}" ${lock}>${opcoesDia(post.dia)}</select></div>
           <div class="field"><label for="${id("hora")}">Horário</label><select class="select" id="${id("hora")}" ${lock}>${opcoes(Dial.regras.horarios.map((h) => [h, h]), post.hora, true)}</select></div>
@@ -28,11 +28,11 @@ window.Dial = window.Dial || {};
       </div>`;
     const anexo = `
       <div class="field" data-campo style="--area: imagem">
-        <span class="label" id="${id("lbl-img")}">Imagem <span class="hint">· opcional</span></span>
+        <span class="label" id="${id("lbl-img")}">Imagem <span class="hint" data-exigencia></span></span>
         <div class="anexo" data-anexo aria-labelledby="${id("lbl-img")}"></div>
         <p class="err" id="${id("erro-img")}" hidden></p>
       </div>`;
-    return `${o.agendaPrimeiro ? agenda + anexo : ""}
+    return `${agenda}${anexo}
       <div class="field" data-campo style="--area: titulo">
         <label for="${id("titulo")}">Título na escaleta</label>
         <input class="input" id="${id("titulo")}" maxlength="${Dial.regras.tituloMax}" autocomplete="off" ${lock} aria-describedby="${id("erro-titulo")}">
@@ -41,7 +41,7 @@ window.Dial = window.Dial || {};
       <div class="field" data-campo style="--area: texto">
         <label for="${id("texto")}">Texto do post</label>
         <textarea class="textarea" id="${id("texto")}" rows="3" ${lock} aria-describedby="${id("cont")} ${id("erro-texto")}"></textarea>
-        <div class="meta"><span class="hint">Limite do canal demo</span><span class="num hint contador" id="${id("cont")}"></span></div>${ia}
+        <div class="meta"><span class="hint">Limite do Dial</span><span class="num hint contador" id="${id("cont")}"></span></div>${ia}
         <p class="err" id="${id("erro-texto")}" hidden></p>
       </div>
       <div class="field" data-campo style="--area: tags">
@@ -49,20 +49,19 @@ window.Dial = window.Dial || {};
         <ul class="chips" aria-labelledby="${id("lbl-tags")}" data-chips></ul>
         ${o.somenteLeitura ? "" : `<div class="add"><label class="visually-hidden" for="${id("nova")}">Nova hashtag</label><input class="input" id="${id("nova")}" placeholder="Nova hashtag" autocomplete="off" maxlength="30"><button type="button" class="btn" data-add>Adicionar</button></div>`}
       </div>
-${o.agendaPrimeiro ? "" : anexo}
       <div class="field" data-campo style="--area: previa">
         <span class="label">Prévia final <button data-info="Como o post fica quando vai ao ar: imagem, texto e hashtags juntos, no canal escolhido. Atualiza enquanto você edita." data-rotulo="Sobre a prévia final"></button></span>
         <figure class="previa" data-previa>
           <figcaption class="previa__cab" data-previa-cab></figcaption>
-          <div class="previa__corpo"><img class="previa__img" data-previa-img alt="" hidden><div><p data-previa-texto></p><p class="tags" data-previa-tags></p></div></div>
+          <div class="previa__corpo"><img class="previa__img" data-previa-img alt="" hidden><p class="previa__falta" data-previa-falta hidden>O Instagram só publica com imagem. Anexe uma para agendar.</p><div><p data-previa-texto></p><p class="tags" data-previa-tags></p></div></div>
         </figure>
-      </div>${o.agendaPrimeiro ? "" : agenda}`;
+      </div>`;
   }
 
   /** Monta o editor em `raiz`. Opções: prefixo (evita ids repetidos), somenteLeitura, limite (minutos do prazo do brief),
    *  dica, aoMudar, gerarOutra (async; devolve { texto } a partir do brief; sem ela, reescreve o texto atual). */
   Dial.editor = function (raiz, post, opcoesEditor) {
-    const o = Object.assign({ prefixo: "ed", somenteLeitura: false, aoMudar: null, gerarOutra: null, agendaPrimeiro: false, origemDaVersao: "Reescreve o texto atual com outra redação." }, opcoesEditor);
+    const o = Object.assign({ prefixo: "ed", somenteLeitura: false, aoMudar: null, gerarOutra: null, origemDaVersao: "Reescreve o texto atual com outra redação." }, opcoesEditor);
     const id = (n) => `${o.prefixo}-${n}`;
     raiz.innerHTML = html(o, post, id, o.somenteLeitura ? "disabled" : "");
     const $ = (s) => raiz.querySelector(s);
@@ -101,10 +100,12 @@ ${o.agendaPrimeiro ? "" : anexo}
       const img = $("[data-previa-img]");
       img.hidden = !imagem;
       if (imagem) img.src = imagem.url;
+      $("[data-previa-falta]").hidden = !!imagem || canal.value === "fb";
       $("[data-previa-texto]").textContent = texto.value.trim() || "O texto do post aparece aqui.";
       $("[data-previa-tags]").textContent = tags.map((t) => `#${t}`).join(" ");
     }
-    const mudou = () => { pintarPrevia(); if (o.aoMudar) o.aoMudar(); };
+    const pintarExigencia = () => { $("[data-exigencia]").textContent = canal.value === "fb" ? "· opcional no Facebook" : "· obrigatória no Instagram"; };
+    const mudou = () => { pintarExigencia(); pintarPrevia(); if (o.aoMudar) o.aoMudar(); };
     const erroImagem = (m) => Dial.erroCampo($(`#${id("erro-img")}`), null, m);
 
     async function anexar(arquivo) {
@@ -184,6 +185,7 @@ ${o.agendaPrimeiro ? "" : anexo}
     contar();
     pintarTags();
     pintarAnexo();
+    pintarExigencia();
     pintarPrevia();
     Dial.iniciarInfo(raiz);
     inicial = assinatura();

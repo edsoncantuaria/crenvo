@@ -55,7 +55,13 @@ window.Dial = window.Dial || {};
     limite_de_clientes: (e) => `Você chegou ao limite de ${e.dados.limite} clientes.`,
     nome_repetido: () => "Você já tem um cliente com esse nome. Use um nome diferente.",
     ultimo_cliente: () => "A conta precisa de pelo menos um cliente.",
-    relogio_real: () => "Só os clientes de demonstração têm relógio simulado.",
+    canal_nao_configurado: () => "A publicação não está configurada neste servidor (CHANNEL_PROVIDER e CHANNEL_SECRET).",
+    canal_nao_conectado: () => Dial.PROBLEMAS.canal_nao_conectado,
+    instagram_nao_vinculado: () => Dial.PROBLEMAS.instagram_nao_vinculado,
+    imagem_obrigatoria: () => Dial.PROBLEMAS.imagem_obrigatoria,
+    imagem_nao_jpeg: () => Dial.PROBLEMAS.imagem_nao_jpeg,
+    conexao_recusada: (e) => e.dados.motivo,
+    post_enviando: () => "Este post está sendo enviado agora. Espere um instante.",
     dados_invalidos: (e) => ((e.dados.detalhes || [])[0] || {}).mensagem || "Confira os campos e tente de novo.",
   };
   Dial.mensagemDe = (erro) => {

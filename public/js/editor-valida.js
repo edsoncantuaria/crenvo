@@ -20,7 +20,7 @@ window.Dial = window.Dial || {};
     let texto = "";
     if (!v.texto) texto = "Escreva o texto antes de salvar.";
     else if (v.texto.length > max) texto = `O texto passa ${v.texto.length - max} caracteres do limite. Corte um trecho.`;
-    const agenda = agendar ? Dial.problemaDeAgenda(v, { limite, ignorarId }) : "";
+    const agenda = agendar ? Dial.problemaDeAgenda(v, { limite, ignorarId }) || Dial.problemaDoCanal(v.canal, Dial.store.estado.canal, v.imagem) : "";
     Dial.erroCampo(erros.titulo, campos.titulo, titulo);
     Dial.erroCampo(erros.texto, campos.texto, texto);
     Dial.erroCampo(erros.agenda, null, agenda);

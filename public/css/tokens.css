@@ -1,0 +1,112 @@
+/* Dial — tokens. Uma família tipográfica (Bricolage Grotesque, variável), cor, forma e movimento. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-latin-ext.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* cor — papéis */
+  --campo: #f3e566;
+  --folha: #fffdf2;
+  --recuo: #f8f2c4;
+  --tinta: #1d1b12;
+  --tinta-2: #3f3b1f;
+  --linha: #cbbe5a;
+  --acao: #0a6c7e;
+  --acao-escura: #07505e;
+  --no-ar: #1f6b3a;
+  --agendado: #8a3b00;
+  --falha: #a8261f;
+  --sobre-acao: #ffffff;
+  --sobre-falha: #ffffff;
+  --nav-fundo: #1d1b12;
+  --nav-texto: #e9e4c4;
+  --nav-ativo: #ffffff;
+  --nav-marca: #f3e566;
+  --nav-marca-texto: #1d1b12;
+  --falha-fundo: #fbe5e0;
+  --ok-fundo: #e4f0e2;
+
+  /* tipografia */
+  --fonte: "Bricolage Grotesque", system-ui, sans-serif;
+  --fs-0: 0.8125rem;
+  --fs-1: 1rem;
+  --fs-2: 1.25rem;
+  --fs-3: 1.5625rem;
+  --fs-4: 1.9375rem;
+  --fs-5: 2.4375rem;
+  --fs-display: clamp(2.5rem, 1.2rem + 4.6vw, 5rem);
+
+  /* espaço — grade de 8 */
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 0.75rem;
+  --e4: 1rem;
+  --e5: 1.5rem;
+  --e6: 2rem;
+  --e7: 3rem;
+  --e8: 4rem;
+
+  /* forma */
+  --raio: 2px;
+  --chanfro: 14px;
+  --alvo: 44px;
+
+  /* movimento: só transform/opacity */
+  --t-rapido: 140ms;
+  --t-medio: 320ms;
+  --t-lento: 640ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* layout */
+  --coluna: 760px;
+  --gaveta: 440px;
+  --topo-h: 64px;
+  --nav-h: 52px;
+}
+
+/* área de trabalho (escaleta, brief, mural, conta): neutro quente em vez do amarelo da landing, para cansar menos a vista */
+:root[data-tema="claro"] body.app {
+  --campo: #f4efe3;
+  --folha: #fffefa;
+  --recuo: #ebe4d0;
+  --linha: #d2c8a8;
+  --tinta-2: #3d3a22;
+}
+
+
+/* transmissão noturna: mesmo mostrador, luz baixa */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --campo: #1b1a0f;
+  --folha: #2a2819;
+  --recuo: #363322;
+  --tinta: #f6f0bd;
+  --tinta-2: #c2ba8a;
+  --linha: #4c4829;
+  --acao: #72cbdb;
+  --acao-escura: #98dbe7;
+  --no-ar: #86d49b;
+  --agendado: #f4ac6c;
+  --falha: #ff978d;
+  --sobre-acao: #06272e;
+  --sobre-falha: #3a0603;
+  --nav-fundo: #f3e566;
+  --nav-texto: #4b4720;
+  --nav-ativo: #1d1b12;
+  --nav-marca: #1d1b12;
+  --nav-marca-texto: #f3e566;
+  --falha-fundo: #43211c;
+  --ok-fundo: #1f3524;
+}
+

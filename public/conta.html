@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conta e custo · Dial</title>
+<meta name="description" content="Conta, custo estimado de IA, atividade e dados da sua escaleta.">
+<meta name="theme-color" content="#f4efe3">
+<script src="js/tema.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body class="app">
+<div class="topo-fixo" id="topo-fixo">
+  <header class="mast"></header>
+</div>
+<div class="shell">
+  <main class="coluna" id="principal">
+    <div class="conteudo">
+      <div class="topo">
+        <div><p class="eyebrow" data-negocio></p><h1>Conta e custo</h1></div>
+      </div>
+
+      <div class="conta-grade">
+        <section class="sheet chanfro" aria-labelledby="h-ia">
+          <h2 class="h3" id="h-ia">Uso da IA <button data-info="Estimativa de US$ 0,00004 por geração num modelo barato. Não é fatura: o valor real depende do modelo configurado no servidor. O teto diário protege contra uso descontrolado." data-rotulo="Como o custo é estimado"></button></h2>
+          <div class="duas">
+            <div class="metrica"><span class="small mute">Gerações no total</span><span class="valor" id="m-ger"></span></div>
+            <div class="metrica"><span class="small mute">Custo estimado</span><span class="valor" id="m-custo"></span></div>
+          </div>
+          <div class="metrica">
+            <span class="small" id="m-hoje"></span>
+            <div class="medidor" role="meter" aria-label="Gerações usadas hoje" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="medidor"><i></i></div>
+          </div>
+        </section>
+
+        <section class="sheet" aria-labelledby="h-conta">
+          <h2 class="h3" id="h-conta">Negócio <span class="visually-hidden" id="negocio-label"></span></h2>
+          <form id="f-negocio" class="campos" novalidate>
+            <div class="field">
+              <label for="negocio">Nome do negócio</label>
+              <input class="input" id="negocio" maxlength="60" autocomplete="organization" aria-describedby="negocio-erro">
+              <p class="err" id="negocio-erro" hidden></p>
+            </div>
+            <button class="btn" type="submit">Salvar nome</button>
+          </form>
+          <dl class="tabela">
+            <div><dt>E-mail</dt><dd id="d-email"></dd></div>
+            <div><dt>Canal</dt><dd>Mural demo, dentro do Dial</dd></div>
+            <div><dt>Intervalo entre posts</dt><dd id="intervalo">1 hora</dd></div>
+          </dl>
+        </section>
+
+        <section class="sheet" aria-labelledby="h-clientes">
+          <h2 class="h3" id="h-clientes">Clientes <button data-info="Cada cliente é uma marca com a sua própria escaleta, mural e atividade. Troque de cliente pelo nome no topo da tela." data-rotulo="O que são clientes"></button></h2>
+          <ul class="lista-clientes" id="clientes"></ul>
+        </section>
+
+        <section class="sheet" aria-labelledby="h-ativ">
+          <h2 class="h3" id="h-ativ">Atividade</h2>
+          <div class="busca">
+            <label class="visually-hidden" for="q">Buscar na atividade</label>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+            <input class="input" id="q" type="search" placeholder="Buscar na atividade" autocomplete="off">
+          </div>
+          <ol class="atividade" id="atividade"></ol>
+          <p class="contagem" id="contagem" aria-live="polite"></p>
+          <button class="link" type="button" id="ver-mais">Ver tudo</button>
+        </section>
+
+        <section class="sheet" aria-labelledby="h-tema">
+          <h2 class="h3" id="h-tema">Aparência</h2>
+          <fieldset class="seg" id="tema" aria-label="Tema">
+            <label><input type="radio" name="tema" value="auto"><span>Automático</span></label>
+            <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
+            <label><input type="radio" name="tema" value="escuro"><span>Escuro</span></label>
+          </fieldset>
+        </section>
+
+        <section class="sheet" aria-labelledby="h-dados">
+          <h2 class="h3" id="h-dados">Seus dados</h2>
+          <p class="small mute">Leve a escaleta inteira com você.</p>
+          <div class="linha-acoes">
+            <button class="btn" type="button" id="csv">Exportar CSV</button>
+            <button class="btn" type="button" id="json">Exportar JSON</button>
+            <button class="btn" type="button" id="sair">Sair da conta</button>
+            <div class="menu-wrap"><button class="icon-btn" type="button" id="mais" aria-label="Mais ações da conta"></button></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div id="nav-raiz"></div>
+  </main>
+</div>
+<script src="js/dados.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/api.js"></script>
+<script src="js/store.js"></script>
+<script src="js/camadas.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/conta.js"></script>
+</body>
+</html>

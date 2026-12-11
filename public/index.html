@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dial · posts que entram no ar na hora marcada</title>
+<meta name="description" content="O Dial transforma um brief de duas linhas em texto e hashtags editáveis, agenda numa escaleta por horário e publica num mural de demonstração.">
+<meta name="theme-color" content="#f3e566">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dial · posts que entram no ar na hora marcada">
+<meta property="og:description" content="Brief, revisão e escaleta por horário para pequenos negócios e quem cuida das redes deles.">
+<meta property="og:image" content="img/og.png">
+<link rel="canonical" href="https://dial.edsondev.com.br/">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="js/tema.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+<a class="pular" href="#principal">Pular para o conteúdo</a>
+<header class="topo-site">
+  <a class="brand" data-marca href="index.html"></a>
+  <nav class="topo-site__nav" aria-label="Site">
+    <a class="link link--quiet so-largo" href="#experimentar">Experimentar</a>
+    <a class="link link--quiet so-largo" href="#limites">Limites</a>
+    <a class="link link--quiet" href="login.html">Entrar</a>
+    <a class="btn" href="registro.html">Criar conta</a>
+  </nav>
+</header>
+
+<main id="principal">
+  <section class="palco" id="palco-hero" aria-labelledby="h-hero">
+    <div class="palco__fixo">
+      <div class="manchete">
+        <p class="eyebrow">Para padarias, salões e quem cuida das redes deles</p>
+        <h1 id="h-hero">Seu post entra no ar quando a agulha passa.</h1>
+        <p class="manchete__apoio">Escreva duas linhas. O Dial devolve texto e hashtags, você revisa e marca o horário.</p>
+        <div class="manchete__acoes">
+          <a class="btn btn--primary" href="registro.html">Montar minha escaleta</a>
+          <a class="link" href="#experimentar">Ver uma amostra</a>
+        </div>
+      </div>
+      <figure class="mostrador" id="mostrador" aria-label="Exemplo de escaleta de um dia, com dados de demonstração">
+        <div class="mostrador__regua" id="regua">
+          <ol class="mostrador__horas" id="horas" aria-hidden="true"></ol>
+          <ul class="mostrador__faixas">
+            <li class="fx" data-min="450" style="--h:0.5"><span class="fx__l1"><b class="num">07:30</b><span class="status status--grade">Na grade</span></span><span class="fx__t">Pão francês saindo agora</span></li>
+            <li class="fx" data-min="660" style="--h:4"><span class="fx__l1"><b class="num">11:00</b><span class="status status--grade">Na grade</span></span><span class="fx__t">Marmita de sexta: feijoada leve</span></li>
+            <li class="fx" data-min="930" style="--h:8.5"><span class="fx__l1"><b class="num">15:30</b><span class="status status--grade">Na grade</span></span><span class="fx__t">10 pães por R$&nbsp;12 até as 18h</span></li>
+          </ul>
+          <div class="ag" id="agulha" aria-hidden="true"><b class="num" id="agulha-hora">09:30</b></div>
+        </div>
+        <figcaption><span id="no-mural" aria-live="polite">1 post no mural</span><span>Padaria fictícia · dados de demonstração</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="slot" id="experimentar" aria-labelledby="h-exp">
+    <p class="slot__hora num" aria-hidden="true">09:00</p>
+    <div class="slot__corpo">
+      <h2 id="h-exp">Do brief ao rascunho</h2>
+      <p class="slot__apoio">Escolha um recado de balcão e um tom.</p>
+      <div class="teste">
+        <form class="sheet teste__form" id="teste">
+          <fieldset class="recados">
+            <legend>Recado</legend>
+            <label><input type="radio" name="recado" value="Pão de queijo, 6 por R$ 9, só hoje até as 18h" checked><span>Pão de queijo, 6 por R$&nbsp;9, só hoje até as 18h</span></label>
+            <label><input type="radio" name="recado" value="Encomendas de panetone artesanal abertas até 18 de dezembro"><span>Encomendas de panetone artesanal abertas até 18 de dezembro</span></label>
+            <label><input type="radio" name="recado" value="Marmita de feijoada leve na sexta, pedidos até as 11h30"><span>Marmita de feijoada leve na sexta, pedidos até as 11h30</span></label>
+          </fieldset>
+          <fieldset class="campo-tom">
+            <legend>Tom da voz</legend>
+            <div class="seg">
+              <label><input type="radio" name="tom" value="caloroso" checked><span>Caloroso</span></label>
+              <label><input type="radio" name="tom" value="direto"><span>Direto</span></label>
+              <label><input type="radio" name="tom" value="divertido"><span>Divertido</span></label>
+            </div>
+          </fieldset>
+        </form>
+        <article class="sheet chanfro teste__saida" aria-live="polite">
+          <p class="status status--gaveta">Rascunho · demonstração</p>
+          <p class="teste__texto" id="saida-texto"></p>
+          <p class="teste__tags" id="saida-tags"></p>
+          <div class="teste__pe">
+            <span class="num small mute" id="saida-cont"></span>
+            <a class="link link--acao" href="registro.html">Criar conta para escrever o meu</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="slot" aria-labelledby="h-rev">
+    <p class="slot__hora num" aria-hidden="true">11:00</p>
+    <div class="slot__corpo">
+      <h2 id="h-rev">Nada vai ao ar sem a sua revisão</h2>
+      <p class="slot__apoio">Texto, hashtags e horário se editam ao lado da grade.</p>
+      <figure class="tela">
+        <picture>
+          <source media="(max-width: 699px)" srcset="img/editor-390.png" width="390" height="760">
+          <img src="img/editor.png" width="1200" height="750" loading="lazy" alt="Tela real do Dial: a escaleta de hoje com o editor de um post aberto à direita, com texto, ajuste por IA, hashtags, imagem, canal de destino, dia, horário e prévia final.">
+        </picture>
+        <figcaption>Captura desta demonstração.</figcaption>
+      </figure>
+      <ul class="pontos">
+        <li><strong>1 hora de intervalo</strong><span>O Dial recusa dois posts colados no mesmo canal.</span></li>
+        <li><strong>Falha à vista</strong><span>Se o canal não responde, o post fica marcado e volta à fila com um toque.</span></li>
+        <li><strong>Seu texto sai com você</strong><span>Exporte a escaleta em CSV ou JSON.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slot" id="limites" aria-labelledby="h-lim">
+    <p class="slot__hora num" aria-hidden="true">13:00</p>
+    <div class="slot__corpo slot__corpo--dois">
+      <div>
+        <h2 id="h-lim">O que o Dial não faz</h2>
+        <ul class="nao">
+          <li>Não publica em Instagram, TikTok ou outra conta de terceiros. O canal é um mural dentro do Dial.</li>
+          <li>Não promete alcance, venda nem viral.</li>
+          <li>Não aprova texto por você: o modelo erra preço, data e nome.</li>
+        </ul>
+      </div>
+      <div class="sheet custo">
+        <p class="eyebrow">Custo de IA por post</p>
+        <p class="custo__valor num">US$ 0,00004</p>
+        <p class="hint">Estimativa <button data-info="Cerca de 400 tokens por geração num modelo barato configurável. Não é fatura: o valor real depende do modelo escolhido no servidor." data-rotulo="Como o custo é estimado"></button></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slot" aria-labelledby="h-faq">
+    <p class="slot__hora num" aria-hidden="true">15:00</p>
+    <div class="slot__corpo">
+      <h2 id="h-faq">Perguntas de balcão</h2>
+      <div class="faq">
+        <details><summary>Tem plano pago?</summary><p>Não. O Dial é uma versão de demonstração, sem cobrança. Para usar no seu negócio, fale com o Edson em <a href="https://edsondev.com.br">edsondev.com.br</a>.</p></details>
+        <details><summary>Posso usar sem criar conta?</summary><p>Não. A escaleta fica guardada na sua conta. Depois de criar a conta, um botão carrega três clientes fictícios (uma padaria, um estúdio e um brechó) para você explorar com dados de exemplo.</p></details>
+        <details><summary>Quem escreve o texto?</summary><p>Um modelo de linguagem chamado pelo servidor, a partir do seu brief. A amostra desta página usa só modelos de frase escritos à mão, para mostrar o formato.</p></details>
+        <details><summary>O que acontece com meus dados?</summary><p>Ficam na sua conta, podem ser exportados e apagados. Veja <a href="privacidade.html">privacidade e termos</a>.</p></details>
+      </div>
+      <div class="fim">
+        <p class="h2">A grade de amanhã ainda está em branco.</p>
+        <a class="btn btn--primary" href="registro.html">Montar minha escaleta</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape-site">
+  <span>Dial · feito por <a href="https://edsondev.com.br">Edson Cantuaria</a></span>
+  <a href="privacidade.html">Privacidade e termos</a>
+  
+</footer>
+
+<script src="js/dados.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/api.js"></script>
+<script src="js/camadas.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/amostra.js"></script>
+<script src="js/landing.js"></script>
+</body>
+</html>

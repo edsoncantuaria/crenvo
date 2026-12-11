@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Dial</title>
+<meta name="description" content="Entre na sua escaleta do Dial.">
+<meta name="theme-color" content="#f3e566">
+<script src="js/tema.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<div class="auth auth--login">
+  <aside class="auth__regua" aria-hidden="true"><div class="rd rd--login"><h2>A grade de hoje está esperando.</h2><div class="rd__dia"><div class="hlin" style="top:0%"><span>14:00</span></div><div class="hlin" style="top:22%"><span>15:00</span></div><div class="hlin" style="top:44%"><span>16:00</span></div><div class="hlin" style="top:66%"><span>17:00</span></div><div class="hlin" style="top:88%"><span>18:00</span></div><div class="rd-faixa rd-faixa--grade" style="top:35%;left:64px;right:0"><span class="rd-faixa__l1"><b class="num">15:30</b><span class="status status--grade">Na grade</span></span><span>10 pães por R$&nbsp;12 até as 18h</span></div><div class="rd-faixa rd-faixa--grade" style="top:68%;left:64px;right:0"><span class="rd-faixa__l1"><b class="num">17:00</b><span class="status status--grade">Na grade</span></span><span>Fornada das 17h: pão de queijo</span></div><div class="agulha-d" style="top:26%"></div></div></div></aside>
+  <main class="auth__form" id="principal">
+    <a class="brand" data-marca href="index.html"></a>
+    <div class="auth__mini"><h2>A grade de hoje está esperando.</h2></div>
+    <div class="auth__folha sheet chanfro">
+      <div><h1>Entrar</h1><p class="mute">Volte para a sua escaleta.</p></div>
+      <div class="banner" id="banner" role="alert" hidden></div>
+      <form id="form" data-fluxo="login" novalidate>
+        <div class="field"><label for="email">E-mail</label><input class="input" id="email" name="email" type="email" autocomplete="email" aria-describedby="email-erro" ><p class="err" id="email-erro" hidden></p></div><div class="field"><label for="senha">Senha</label><div class="pw"><input class="input" id="senha" name="senha" type="password" autocomplete="current-password" aria-describedby="senha-erro" ><button class="icon-btn" type="button" data-ver="senha" aria-label="Mostrar senha" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p class="err" id="senha-erro" hidden></p></div><a class="link auth__esqueci" href="recuperar.html">Esqueci a senha</a>
+        <button class="btn btn--primary btn--block" type="submit">Abrir minha escaleta</button>
+      </form>
+    </div>
+    <div class="auth__rodape"><span>Sem conta? <a class="link" href="registro.html">Criar conta</a></span></div>
+  </main>
+</div>
+<script src="js/dados.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/api.js"></script>
+<script src="js/camadas.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

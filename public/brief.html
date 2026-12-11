@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brief · Dial</title>
+<meta name="description" content="Escreva o brief em duas linhas e receba um rascunho de texto e hashtags para revisar e agendar.">
+<meta name="theme-color" content="#f4efe3">
+<script src="js/tema.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body class="app">
+<div class="topo-fixo" id="topo-fixo">
+  <header class="mast"></header>
+</div>
+<div class="shell">
+  <main class="coluna" id="principal">
+
+    <div class="conteudo">
+      <div class="topo">
+        <div>
+          <p class="eyebrow"><span data-negocio></span><span data-so-demo hidden> · dados de demonstração</span></p>
+          <h1>Novo brief</h1>
+        </div>
+      </div>
+
+      <div class="sheet resumo" id="resumo" hidden>
+        <p><span class="eyebrow">Seu brief</span><span id="resumo-texto"></span></p>
+        <button class="link" type="button" id="editar-brief">Editar brief</button>
+      </div>
+
+      <form class="sheet chanfro brief" id="form" novalidate>
+        <div class="field">
+          <label for="brief">O que você quer comunicar? <button data-info="Duas linhas bastam: o que é, para quem e até quando. O texto gerado é um rascunho; você revisa antes de agendar." data-rotulo="Como escrever o brief"></button></label>
+          <textarea class="textarea" id="brief" rows="3" maxlength="400" aria-describedby="brief-erro" placeholder="Ex.: promoção de pão de queijo, 6 por R$ 9, só hoje até as 18h"></textarea>
+          <p class="err" id="brief-erro" hidden></p>
+        </div>
+        <fieldset class="field campo-seg">
+          <legend class="label">Tom da voz</legend>
+          <div class="seg" id="tom">
+            <label><input type="radio" name="tom" value="caloroso" checked><span>Caloroso</span></label>
+            <label><input type="radio" name="tom" value="direto"><span>Direto</span></label>
+            <label><input type="radio" name="tom" value="divertido"><span>Divertido</span></label>
+          </div>
+        </fieldset>
+        <div class="acao-linha">
+          <button class="btn btn--primary" type="submit" id="gerar">Gerar texto e hashtags</button>
+          <p class="hint num"><span id="custo">Custo estimado</span> <button type="button" data-info="Estimativa para um modelo barato configurável por variável de ambiente (cerca de 400 tokens por geração). Não é fatura: o valor real depende do modelo escolhido." data-rotulo="Como o custo é estimado"></button></p>
+        </div>
+      </form>
+
+      <section id="resultado" class="resultado" aria-live="polite" aria-label="Resultado da geração"></section>
+
+      <p class="rodape-honesto">O texto vem de um modelo de IA e pode errar preço, data e nome. Revise sempre antes de agendar.</p>
+    </div>
+    <div id="nav-raiz"></div>
+  </main>
+</div>
+<script src="js/dados.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/api.js"></script>
+<script src="js/store.js"></script>
+<script src="js/camadas.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/imagem.js"></script>
+<script src="js/editor-valida.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/brief.js"></script>
+</body>
+</html>

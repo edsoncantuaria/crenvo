@@ -1,0 +1,168 @@
+import { expect, test } from '@playwright/test';
+import { criarConta, trocarCliente, vigiar } from './helpers';
+
+test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
+  test('brief gera texto e hashtags, vai para a grade com horário editável e aparece na escaleta', async ({ page }) => {
+    const request = page.request;
+    await criarConta(request, { negocio: 'Doceria Fluxo' });
+    const vigia = vigiar(page);
+    await page.goto('/brief.html');
+    await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
+    await expect(page.getByText('Conte um pouco mais')).toBeVisible();
+
+    await page.locator('#brief').fill('Promoção de brigadeiro gourmet, 6 por R$ 15, só hoje até as 18h');
+    await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
+    await expect(page.getByText('Rascunho gerado')).toBeVisible();
+    await expect(page.locator('#br-texto')).not.toHaveValue('');
+    await expect(page.locator('#br-dia')).toBeVisible();
+    await expect(page.locator('#br-canal')).toBeVisible();
+
+    await page.locator('#br-titulo').fill('Brigadeiro 6 por R$ 15');
+    await page.locator('#br-nova').fill('doce');
+    await page.getByRole('button', { name: 'Adicionar' }).click();
+    await expect(page.locator('.chip', { hasText: '#doce' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Colocar na grade' }).click();
+    await expect(page.locator('.sucesso .status--grade')).toBeVisible();
+
+    await page.goto('/escaleta.html');
+    const faixa = page.locator('.faixa', { hasText: 'Brigadeiro 6 por R$ 15' });
+    await expect(faixa).toBeVisible();
+    await expect(faixa.locator('.trecho')).not.toBeEmpty();
+    expect(vigia.erros).toEqual([]);
+    expect(vigia.externas).toEqual([]);
+  });
+
+  test('validação do editor: texto vazio, acima de 500 caracteres e horário com menos de 60 min do vizinho', async ({ page }) => {
+    const request = page.request;
+    await criarConta(request, { demo: true });
+    await page.goto('/escaleta.html');
+    await trocarCliente(page, 'Padaria Trigo & Brasa');
+    await page.locator('.faixa__abrir', { hasText: '10 pães por R$ 12' }).click();
+    await page.locator('#ed-texto').fill('');
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(page.locator('#ed-texto')).toHaveAttribute('aria-invalid', 'true');
+    await page.locator('#ed-texto').fill('x'.repeat(501));
+    await expect(page.locator('#ed-cont')).toHaveClass(/estouro/);
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(page.locator('#ed-texto')).toHaveAttribute('aria-invalid', 'true');
+    await page.locator('#ed-texto').fill('Texto curto e válido para a vitrine.');
+    await page.locator('#ed-hora').selectOption('17:00');
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(page.getByText(/Já existe um post às 17:00/)).toBeVisible();
+  });
+
+  test('editar dia, horário e canal na gaveta e salvar; excluir pede confirmação no modal do sistema', async ({ page }) => {
+    const request = page.request;
+    await criarConta(request, { demo: true });
+    await page.goto('/escaleta.html');
+    await trocarCliente(page, 'Padaria Trigo & Brasa');
+    await page.locator('.faixa__abrir', { hasText: '10 pães por R$ 12' }).click();
+    await page.locator('#ed-hora').selectOption('16:00');
+    await page.locator('#ed-canal').selectOption({ index: 1 });
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(page.locator('.slot[data-hora="16:00"] .faixa', { hasText: '10 pães' })).toBeVisible();
+
+    await page.locator('.faixa__abrir', { hasText: '10 pães por R$ 12' }).click();
+    await page.locator('#p-mais').click();
+    await page.getByRole('menuitem', { name: /Excluir post/ }).click();
+    const modal = page.getByRole('alertdialog');
+    await expect(modal).toBeVisible();
+    await modal.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page.locator('.faixa', { hasText: '10 pães' })).toBeVisible();
+    await page.locator('#p-mais').click();
+    await page.getByRole('menuitem', { name: /Excluir post/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Excluir post' }).click();
+    await expect(page.locator('.faixa', { hasText: '10 pães' })).toHaveCount(0);
+  });
+
+  test('a agulha avança: o post vira No ar, entra no mural e fica no histórico; falha tem retentativa', async ({ page }) => {
+    const request = page.request;
+    await criarConta(request, { demo: true });
+    await page.goto('/escaleta.html');
+    await trocarCliente(page, 'Padaria Trigo & Brasa');
+    await expect(page.locator('.faixa[data-status="falha"]')).toHaveCount(1);
+    await page.locator('[data-retentar]').click();
+    await expect(page.locator('.faixa[data-status="falha"]')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Avançar até as 14:30' }).click();
+    await expect(page.locator('.slot .faixa[data-status="no-ar"]', { hasText: 'Pão de queijo recheado' })).toBeVisible();
+    await page.getByRole('button', { name: 'Avançar até as 15:30' }).click();
+    await expect(page.locator('.slot .faixa[data-status="no-ar"]', { hasText: '10 pães' })).toBeVisible();
+
+    await page.goto('/mural.html');
+    await expect(page.getByText(/10 pães franceses/).first()).toBeVisible();
+    await page.locator('#q').fill('zzz-nada');
+    await expect(page.getByText('Nenhum post encontrado')).toBeVisible();
+
+    await page.goto('/conta.html');
+    await expect(page.locator('#atividade li').first()).toBeVisible();
+  });
+
+  test('busca e filtros da escaleta; troca de cliente; novo cliente', async ({ page }) => {
+    const request = page.request;
+    await criarConta(request, { demo: true });
+    await page.goto('/escaleta.html');
+    await trocarCliente(page, 'Studio Lume Pilates');
+    await page.locator('#q').fill('zzz-sem-resultado');
+    await expect(page.locator('.faixa:visible')).toHaveCount(0);
+    await page.locator('#q').fill('');
+    await page.locator('#filtro label', { hasText: 'No ar' }).click();
+    await expect(page.locator('.faixa:visible[data-status="grade"]')).toHaveCount(0);
+
+    await page.locator('.mast .cliente').click();
+    await page.getByRole('menuitemradio', { name: /Novo cliente/ }).or(page.getByRole('menuitem', { name: /Novo cliente/ })).click();
+    await page.getByRole('dialog').getByLabel('Nome do negócio').fill('Oficina do Zé com um nome bem comprido para testar o corte');
+    await page.getByRole('dialog').getByRole('button', { name: 'Criar cliente' }).click();
+    await expect(page.locator('.mast .cliente')).toContainText('Oficina do Zé');
+  });
+
+  test('foto do celular é reduzida no navegador e anexada ao post', async ({ page }) => {
+    const request = page.request;
+    await criarConta(request, { negocio: 'Loja Foto' });
+    await page.goto('/brief.html');
+    await page.locator('#brief').fill('Chegou coleção nova de verão, venha conferir hoje');
+    await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
+    await expect(page.getByText('Rascunho gerado')).toBeVisible();
+    const grande = await page.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 3000; c.height = 2000;
+      const g = c.getContext('2d')!;
+      for (let i = 0; i < 4000; i += 1) { g.fillStyle = `hsl(${i % 360} 80% ${20 + (i % 60)}%)`; g.fillRect((i * 37) % 3000, (i * 53) % 2000, 60, 60); }
+      const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/png'));
+      return Array.from(new Uint8Array(await blob.arrayBuffer()));
+    });
+    await page.locator('#br-arquivo').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from(grande) });
+    await expect(page.locator('.anexo__mini')).toBeVisible();
+    await page.getByRole('button', { name: 'Salvar na gaveta' }).click();
+    await expect(page.locator('.sucesso .status--gaveta')).toBeVisible();
+    const lista = await (await request.get('/api/clientes')).json();
+    const estado = await (await request.get(`/api/clientes/${lista.clientes[0].id}/estado`)).json();
+    expect(estado.posts[0].imagem).toBeTruthy();
+  });
+
+  test('conta: exporta CSV e JSON, carrega demonstração e exclui cliente e conta com confirmação', async ({ page }) => {
+    const request = page.request;
+    await criarConta(request, { negocio: 'Loja Conta' });
+    await page.goto('/conta.html');
+    const [csv] = await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
+    expect(csv.suggestedFilename()).toBe('dial-escaleta.csv');
+    const [json] = await Promise.all([page.waitForEvent('download'), page.locator('#json').click()]);
+    expect(json.suggestedFilename()).toBe('dial-escaleta.json');
+
+    await page.locator('#mais').click();
+    await page.getByRole('menuitem', { name: /Carregar dados de demonstração/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Carregar demonstração' }).click();
+    await expect(page).toHaveURL(/escaleta/);
+
+    await page.goto('/conta.html');
+    await page.locator('#mais').click();
+    await page.getByRole('menuitem', { name: /Excluir conta/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
+    await page.locator('#mais').click();
+    await page.getByRole('menuitem', { name: /Excluir conta/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Excluir conta' }).click();
+    await expect(page).toHaveURL(/\/($|index)/);
+    expect((await request.get('/api/clientes')).status()).toBe(401);
+  });
+});

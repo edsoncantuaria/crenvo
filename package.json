@@ -13,10 +13,11 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test; s=$?; npm run --silent clean:wrangler; exit $s",
     "build": "wrangler deploy --dry-run --outdir dist",
-    "screenshots": "node scripts/screenshots.mjs",
-    "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply dial-db --local --persist-to .wrangler/e2e"
+    "screenshots": "node scripts/screenshots.mjs; s=$?; npm run --silent clean:wrangler; exit $s",
+    "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply dial-db --local --persist-to .wrangler/e2e",
+    "clean:wrangler": "rm -rf .wrangler"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.0",

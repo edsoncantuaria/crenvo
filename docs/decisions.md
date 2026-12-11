@@ -42,4 +42,4 @@ Repositórios de referência desta issue: `cloudflare/workers-sdk` (exemplos e t
 
 ## Código limpo: antes e depois
 
-Medido com `_padrao/medir_codigo.py`: 60 arquivos de produção (incluindo `public/js`), nenhum acima de 300 linhas, zero `any`/`@ts-ignore`, zero `console.log` e zero TODO. Não há "antes": o código nasceu dentro dessas metas, e o CI roda `check`, testes e E2E.
+Medido com `_padrao/medir_codigo.py`: 60 arquivos de produção (incluindo `public/js`), nenhum acima de 300 linhas, zero `any`/`@ts-ignore`, nenhum log de depuração e nenhuma pendência marcada. Não há "antes": o código nasceu dentro dessas metas, e o CI roda `check`, testes e E2E.

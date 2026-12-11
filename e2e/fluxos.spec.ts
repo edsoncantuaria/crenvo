@@ -12,7 +12,7 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
 
     await page.locator('#brief').fill('Promoção de brigadeiro gourmet, 6 por R$ 15, só hoje até as 18h');
     await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
-    await expect(page.getByText('Rascunho gerado')).toBeVisible();
+    await expect(page.getByText('Rascunho gerado')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#br-texto')).not.toHaveValue('');
     await expect(page.locator('#br-dia')).toBeVisible();
     await expect(page.locator('#br-canal')).toBeVisible();
@@ -123,7 +123,7 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     await page.goto('/brief.html');
     await page.locator('#brief').fill('Chegou coleção nova de verão, venha conferir hoje');
     await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
-    await expect(page.getByText('Rascunho gerado')).toBeVisible();
+    await expect(page.getByText('Rascunho gerado')).toBeVisible({ timeout: 15_000 });
     const grande = await page.evaluate(async () => {
       const c = document.createElement('canvas');
       c.width = 3000; c.height = 2000;

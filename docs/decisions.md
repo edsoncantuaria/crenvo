@@ -1,5 +1,14 @@
 # Decisões
 
+## Revisão de UX após a reprovação do app
+
+- Área de trabalho em manteiga (`--campo: #f8f0b0`), não creme: a identidade do Dial é a mesma da landing, com menos saturação.
+- Nome de cliente é único por conta (`nome_repetido`); se a conta já usa o nome de um exemplo, a demonstração entra como "(exemplo)".
+- Na gaveta lateral e no rascunho, canal, dia, horário e imagem vêm antes do texto longo: agendar sem ver quando é o erro mais caro.
+- No celular, "Novo brief" mora na barra de baixo (o botão flutuante cobria cartões) e os rascunhos vêm depois da régua.
+- A contagem fica dentro de cada filtro, no lugar de uma frase separada.
+- Imagens da demonstração são ilustrações próprias geradas por `scripts/demo-images.mjs`, sem foto de terceiros.
+
 ## Referências de estrutura
 
 Repositórios de referência desta issue: `cloudflare/workers-sdk` (exemplos e templates de Worker + D1) e `cloudflare/templates`.

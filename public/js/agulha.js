@@ -1,7 +1,6 @@
 /* Dial — agulha da escaleta: mede onde as faixas estão, posiciona a agulha pelo horário e anima o relógio da demonstração. */
 window.Dial = window.Dial || {};
 (function (Dial) {
-  const VAO = 48; // igual a --vao no CSS: o espaço entre faixas é onde a agulha anda
   const PASSA = 10; // minutos que a agulha leva para atravessar uma faixa depois do horário dela
   const $ = (s) => document.querySelector(s);
 
@@ -11,11 +10,12 @@ window.Dial = window.Dial || {};
     const faixas = regua ? [...regua.querySelectorAll(".slot:not([hidden])")] : [];
     if (!faixas.length) return [];
     const base = regua.getBoundingClientRect().top;
+    const vao = parseFloat(getComputedStyle(regua).getPropertyValue("--vao")); // o espaço entre faixas é onde a agulha anda
     const a = faixas.map((s) => { const r = s.querySelector(".faixa").getBoundingClientRect(); return { t: Dial.min(s.dataset.hora), topo: r.top - base, fim: r.bottom - base }; });
-    const lista = [[a[0].t - 60, a[0].topo - VAO / 2]];
+    const lista = [[a[0].t - 60, a[0].topo - vao / 2]];
     a.forEach((f, i) => { lista.push([f.t, f.topo], [a[i + 1] ? Math.min(f.t + PASSA, a[i + 1].t - 1) : f.t + PASSA, f.fim]); });
     const ult = a[a.length - 1];
-    lista.push([ult.t + PASSA + 60, ult.fim + VAO / 2]);
+    lista.push([ult.t + PASSA + 60, ult.fim + vao / 2]);
     return lista;
   }
   function yDe(min, p) {

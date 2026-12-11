@@ -42,12 +42,12 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 700; letter-spacing: -0.01em; lin
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--e2);
   min-height: var(--alvo); padding: 0 var(--e5) 0 var(--e5);
-  border: 2px solid var(--tinta); border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--tinta) 48%, transparent); border-radius: 999px;
   background: var(--folha); color: var(--tinta);
   font-weight: 700; font-size: var(--fs-1); text-decoration: none; cursor: pointer;
   transition: transform var(--t-rapido) var(--ease), opacity var(--t-rapido) var(--ease);
 }
-.btn:hover { transform: translateY(-1px); }
+.btn:hover { transform: translateY(-1px); border-color: var(--tinta); }
 .btn:active { transform: translateY(1px); }
 .btn--primary { background: var(--acao); border-color: var(--acao); color: var(--sobre-acao); }
 .btn--primary:hover { background: var(--acao-escura); border-color: var(--acao-escura); }
@@ -101,7 +101,7 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 700; letter-spacing: -0.01em; lin
 .seg { display: flex; flex-wrap: wrap; gap: var(--e1) var(--e4); border: 0; padding: 0; margin: 0; min-width: 0; }
 .seg label { position: relative; display: inline-flex; justify-content: center; min-width: var(--alvo); align-items: center; min-height: var(--alvo); cursor: pointer; font-weight: 600; color: var(--tinta-2); }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg span { padding: var(--e2) 0; border-bottom: 3px solid transparent; }
+.seg label > span { padding: var(--e2) 0; border-bottom: 3px solid transparent; }
 .seg input:checked + span { color: var(--tinta); font-weight: 800; border-bottom-color: var(--tinta); }
 .seg input:focus-visible + span { outline: 2px solid var(--acao); outline-offset: 4px; }
 
@@ -172,10 +172,10 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 700; letter-spacing: -0.01em; lin
   .nav--topo .conta { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--tinta); color: var(--campo); font-size: 12px; font-variant-numeric: tabular-nums; }
   .nav--topo .conta.bump { animation: salta 520ms var(--ease); }
 }
-#nav-raiz::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -20px; bottom: calc(var(--e4) * -1 - env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--campo) 45%); pointer-events: none; }
+#nav-raiz::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -32px; bottom: calc(var(--e4) * -1 - env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--campo) 55%); pointer-events: none; }
 #nav-raiz { position: sticky; bottom: calc(var(--e4) + env(safe-area-inset-bottom)); z-index: 40; margin-top: var(--e6); }
 .nav {
-  display: grid; grid-template-columns: repeat(3, 1fr); background: var(--nav-fundo); color: var(--nav-ativo);
+  display: grid; grid-template-columns: 1fr 1fr 1.25fr; background: var(--nav-fundo); color: var(--nav-ativo);
   border-radius: 999px; padding: 0 var(--e2);
 }
 .nav a { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 52px; text-decoration: none; font-weight: 650; color: var(--nav-texto); }
@@ -186,6 +186,11 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 700; letter-spacing: -0.01em; lin
 .nav .conta b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--nav-marca); color: var(--nav-marca-texto); font-size: 12px; transition: transform var(--t-medio) var(--ease); }
 .nav .conta b.bump { animation: salta 520ms var(--ease); }
 @keyframes salta { 40% { transform: scale(1.35); } }
+.nav a.nav__novo { margin: 4px 0; min-height: 44px; border-radius: 999px; background: var(--acao); color: var(--sobre-acao); font-weight: 800; }
+.nav a.nav__novo .ic { width: 18px; height: 18px; }
+.nav a.nav__novo[aria-current="page"] { background: transparent; color: var(--nav-ativo); }
+.nav a.nav__novo[aria-current="page"]::after { bottom: 4px; }
+.nav a.nav__novo:active { transform: scale(0.96); }
 .nav :focus-visible { outline-color: var(--nav-marca); outline-offset: -4px; }
 
 /* ---------- marca ---------- */

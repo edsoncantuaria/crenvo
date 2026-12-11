@@ -10,6 +10,7 @@
   let filtro = "";
   let tudo = false; // mostra a manhã que já passou
   let painel = null;
+  let diaPintado = ""; // as faixas só deslizam quando o dia muda, não a cada tecla da busca
 
   const estado = () => Dial.store.estado;
   const doDia = () => estado().posts.filter((p) => p.dia === dia && p.status !== "rascunho").sort((a, b) => a.hora.localeCompare(b.hora));
@@ -66,9 +67,15 @@
     if (filtro === "rascunho") return busca ? `${naGaveta} de ${rascunhos} na gaveta` : `${rascunhos} na gaveta`;
     if (filtro) return `${visiveis.length} de ${posts.length} posts neste dia`;
     if (busca) return `${visiveis.length} de ${posts.length} posts neste dia · ${naGaveta} de ${rascunhos} na gaveta`;
-    const n = (st) => posts.filter((p) => p.status === st).length;
-    const partes = [`${n("no-ar")} no ar`, `${n("grade")} na grade`].concat(n("falha") ? [`${n("falha")} falhou`] : []);
-    return `${Dial.sozinho(posts.length, "post", "posts")} neste dia: ${partes.join(", ")} · ${rascunhos} na gaveta`;
+    return "";
+  }
+  /** O número de cada filtro fica no próprio filtro: posts do dia e, na gaveta, todos os rascunhos. */
+  function pintarContas(posts) {
+    document.querySelectorAll("#filtro [data-n]").forEach((el) => {
+      const st = el.dataset.n;
+      const gaveta = estado().posts.filter((p) => p.status === "rascunho").length;
+      el.textContent = st === "rascunho" ? gaveta : st ? posts.filter((p) => p.status === st).length : posts.length + gaveta;
+    });
   }
   const botaoRetentar = (p) => {
     const hora = Dial.store.proximoLivre(estado().hoje, p.id);
@@ -80,7 +87,7 @@
     const falha = p.status === "falha" ? `<span class="motivo">${Dial.esc(p.erro)}</span>` : "";
     const miniatura = p.imagem ? `<img class="miniatura" src="${p.imagem.url}" alt="" width="64" height="64" loading="lazy" decoding="async">` : "";
     const acao = p.status === "no-ar" ? "Ver post" : "Editar";
-    return `<li class="slot" data-hora="${p.hora}" ${casa(p) ? "" : "hidden"}><span class="slot__hora num">${p.hora}</span><div class="faixa" data-id="${p.id}" data-status="${p.status}"><button type="button" class="faixa__abrir" aria-label="${acao}: ${Dial.esc(p.titulo)}, ${st.rotulo}, às ${p.hora}"><span class="linha1"><span class="status status--${st.classe}">${st.rotulo}</span><span class="etiqueta">${Dial.icone("canal")}${Dial.canalDe(p.canal)}</span></span><span class="faixa__corpo"><span class="faixa__texto"><span class="tit">${Dial.esc(p.titulo)}</span><span class="trecho">${Dial.esc(p.texto)}</span>${falha}</span>${miniatura}</span><span class="faixa__editar">${acao}${Dial.icone("dir")}</span></button>${p.status === "falha" ? botaoRetentar(p) : ""}</div></li>`;
+    return `<li class="slot" data-hora="${p.hora}" ${casa(p) ? "" : "hidden"}><span class="slot__hora num">${p.hora}</span><div class="faixa" data-id="${p.id}" data-status="${p.status}"><button type="button" class="faixa__abrir" aria-label="${acao}: ${Dial.esc(p.titulo)}, ${st.rotulo}, às ${p.hora}"><span class="linha1"><span class="status status--${st.classe}">${st.rotulo}</span><span class="etiqueta">${Dial.icone("canal")}${Dial.canalDe(p.canal)}</span></span><span class="faixa__corpo"><span class="faixa__texto"><span class="tit">${Dial.esc(p.titulo)}</span><span class="trecho">${Dial.esc(p.texto)}</span><span class="marcas">${p.tags.map((t) => `#${Dial.esc(t)}`).join(" ")}</span>${falha}</span>${miniatura}</span><span class="faixa__editar">${acao}${Dial.icone("dir")}</span></button>${p.status === "falha" ? botaoRetentar(p) : ""}</div></li>`;
   }
   function vazioDoDia() {
     const vazia = estado().posts.length === 0;
@@ -101,12 +108,14 @@
     const posts = doDia();
     const visiveis = posts.filter(casa);
     $("#contagem").textContent = contagem(posts, visiveis, naGaveta);
+    pintarContas(posts);
     pintarMini();
     if (!posts.length) { palco.innerHTML = vazioDoDia(); const c = $("#carregar-demo"); if (c) c.addEventListener("click", carregarDemo); return; }
     const corte = corteDaManha() * 60;
     const agulha = dia === estado().hoje ? `<div class="agulha" id="agulha" aria-hidden="true"><b id="agulha-hora">${estado().relogio}</b></div>` : "";
     const nada = (busca || filtro) && !visiveis.length ? `<div class="vazio" style="margin-bottom:16px"><h3>Nenhum post encontrado</h3><p>Nada neste dia combina com a busca ou o filtro atual.</p><button class="btn" type="button" id="limpar">Limpar busca e filtro</button></div>` : "";
     palco.innerHTML = `${nada}${resumoDaManha(posts, corte)}<div class="regua"><ol class="slots">${posts.filter((p) => Dial.min(p.hora) >= corte).map(faixaHtml).join("")}</ol>${agulha}</div>`;
+    if (dia !== diaPintado) { diaPintado = dia; $(".slots").classList.add("entrando"); }
     Dial.agulha.observar(agulha ? $(".regua") : null);
     Dial.agulha.posicionar(estado().relogio);
     const liga = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
@@ -132,6 +141,7 @@
     pintarDias();
     pintar();
     Dial.atualizarConta(false);
+    if (resultado && resultado.id) document.querySelector(`.faixa[data-id="${resultado.id}"]`)?.classList.add("chegou");
     if (resultado && resultado.aviso) Dial.aviso(resultado.aviso);
   }
   async function retentar(id) {

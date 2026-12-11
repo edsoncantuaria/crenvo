@@ -55,14 +55,14 @@ window.Dial = window.Dial || {};
       const e = aberto.editor;
       if (post.status === "falha") {
         if (!e.validar(post.id, false)) return;
-        return executar(botao, async () => { const r = await Dial.store.salvarPost(post.id, e.valores(), { tipo: "proximo-livre" }); return { dia: Dial.store.estado.hoje, aviso: `Reagendado para hoje às ${r.hora}.` }; });
+        return executar(botao, async () => { const r = await Dial.store.salvarPost(post.id, e.valores(), { tipo: "proximo-livre" }); return { dia: Dial.store.estado.hoje, id: post.id, aviso: `Reagendado para hoje às ${r.hora}.` }; });
       }
       if (!e.validar(post.id, true)) return;
       const v = e.valores();
       const novo = post.status === "rascunho";
       return executar(botao, async () => {
         await Dial.store.salvarPost(post.id, v, { tipo: "grade", dia: v.dia, hora: v.hora });
-        return { dia: v.dia, aviso: novo ? `Na grade: ${Dial.rotuloDia(v.dia)} às ${v.hora}.` : "Alterações salvas." };
+        return { dia: v.dia, id: post.id, aviso: novo ? `Na grade: ${Dial.rotuloDia(v.dia)} às ${v.hora}.` : "Alterações salvas." };
       });
     };
     const salvarRascunho = (post, botao) => {
@@ -103,7 +103,7 @@ window.Dial = window.Dial || {};
       $("#p-titulo").textContent = TITULO[post.status](post);
       $("#p-corpo").innerHTML = `${post.status === "falha" ? `<div class="aviso-erro" role="alert"><strong>Não foi publicado</strong><span>${Dial.esc(post.erro)}</span></div>` : ""}${soLeitura ? `<p class="aviso-nota">No ar na demo desde ${post.hora}. Para reaproveitar o texto, duplique como rascunho.</p>` : ""}<div id="p-editor" style="display:grid;gap:16px"></div>`;
       $("#p-sujo").hidden = true;
-      aberto.editor = Dial.editor($("#p-editor"), post, { prefixo: "ed", somenteLeitura: soLeitura, aoMudar: () => { if (aberto) $("#p-sujo").hidden = !aberto.editor.sujo(); } });
+      aberto.editor = Dial.editor($("#p-editor"), post, { prefixo: "ed", agendaPrimeiro: true, somenteLeitura: soLeitura, aoMudar: () => { if (aberto) $("#p-sujo").hidden = !aberto.editor.sujo(); } });
       cb.marcar(post.id);
       rodape(post);
       painel.classList.add("aberto");
@@ -111,7 +111,8 @@ window.Dial = window.Dial || {};
       $("#cobertura").classList.add("ativa");
       $("#shell").classList.toggle("com-painel", window.innerWidth >= 1100);
       if (window.innerWidth < 1100) document.body.style.overflow = "hidden";
-      setTimeout(() => { if (!aberto) return; if (soLeitura) $("#p-fechar").focus(); else aberto.editor.foco(); }, 60);
+      setTimeout(() => { if (!aberto) return; /* no celular, focar o texto abriria o teclado por cima do agendamento */
+        if (soLeitura || window.innerWidth < 700) $("#p-fechar").focus(); else aberto.editor.foco({ preventScroll: true }); }, 60);
     }
 
     $("#p-fechar").addEventListener("click", fecharSeguro);

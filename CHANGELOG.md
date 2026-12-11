@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## Não lançado
+
+- Interface: área de trabalho em manteiga, agendamento no topo da edição, "Novo brief" na barra do celular, contagem nos filtros, hashtags nos cartões, prévia no formato de publicação, ações do rascunho fixas e exemplos de brief.
+- Clientes com nome repetido passam a ser recusados.
+- Novas ilustrações da demonstração.
+
 ## [1.0.0] - 2026-12-11
 
 ### Adicionado

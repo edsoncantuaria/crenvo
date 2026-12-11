@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escaleta · Dial</title>
 <meta name="description" content="A escaleta do dia: cada post é uma faixa na régua de horas e entra no ar quando a agulha passa.">
-<meta name="theme-color" content="#f4efe3">
+<meta name="theme-color" content="#f8f0b0">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -33,7 +33,7 @@
       </div>
       <button class="icon-btn" type="button" id="mini-abrir-busca" aria-label="Buscar posts" data-icone="busca"></button>
       <button class="icon-btn" type="button" id="mini-filtro" aria-label="Filtrar por status" data-icone="filtro"></button>
-      <a class="icon-btn" href="conta.html" aria-label="Conta e custo" data-icone="conta"></a>
+      <a class="icon-btn" href="conta.html" aria-label="Conta e uso" data-icone="conta"></a>
     </div>
 
     <div class="conteudo">
@@ -60,12 +60,12 @@
           </div>
         </div>
         <div class="barra__linha">
-          <fieldset class="seg" id="filtro" aria-label="Filtrar por status">
-            <label><input type="radio" name="st" value="" checked><span>Todos</span></label>
-            <label><input type="radio" name="st" value="rascunho"><span>Na gaveta</span></label>
-            <label><input type="radio" name="st" value="grade"><span>Na grade</span></label>
-            <label><input type="radio" name="st" value="no-ar"><span>No ar</span></label>
-            <label><input type="radio" name="st" value="falha"><span>Falhou</span></label>
+          <fieldset class="seg seg--contas" id="filtro" aria-label="Filtrar por status">
+            <label><input type="radio" name="st" value="" checked><span>Todos <b class="seg__n num" data-n=""></b></span></label>
+            <label><input type="radio" name="st" value="rascunho"><span><span class="d-longo">Na gaveta</span><span class="d-curto">Gaveta</span> <b class="seg__n num" data-n="rascunho"></b></span></label>
+            <label><input type="radio" name="st" value="grade"><span><span class="d-longo">Na grade</span><span class="d-curto">Grade</span> <b class="seg__n num" data-n="grade"></b></span></label>
+            <label><input type="radio" name="st" value="no-ar"><span>No ar <b class="seg__n num" data-n="no-ar"></b></span></label>
+            <label><input type="radio" name="st" value="falha"><span>Falhou <b class="seg__n num" data-n="falha"></b></span></label>
           </fieldset>
           <p class="contagem" id="contagem" aria-live="polite"></p>
         </div>
@@ -84,7 +84,6 @@
       <p class="rodape-honesto">Demonstração: o canal é um mural dentro do Dial. Nada é publicado em contas reais.</p>
     </div>
     <div id="nav-raiz"></div>
-    <a class="btn btn--primary fab" href="brief.html"><span data-icone="mais"></span>Novo brief</a>
   </main>
 </div>
 

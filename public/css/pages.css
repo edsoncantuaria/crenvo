@@ -126,9 +126,13 @@
 .brief[hidden], .resumo[hidden] { display: none; }
 .resumo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e4); margin-bottom: var(--e3); padding: var(--e3) var(--e5); }
 .resumo p { display: grid; flex: 1 1 260px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+/* canal, dia e horário logo abaixo do título: ninguém agenda sem ver quando */
+.rascunho-gerado .ed { grid-template-areas: "titulo" "agenda" "texto" "tags" "imagem" "previa"; grid-template-columns: minmax(0, 1fr); }
+.rascunho-gerado .ed > [data-campo] { grid-area: var(--area); }
 @media (min-width: 700px) {
-  .rascunho-gerado .ed { grid-template-columns: 1.15fr 1fr; grid-template-areas: "titulo titulo" "texto tags" "texto imagem" "previa agenda"; align-items: start; gap: var(--e4) var(--e5); margin: var(--e4) 0; }
-  .rascunho-gerado .ed > [data-campo] { grid-area: var(--area); }
+  .rascunho-gerado .ed { grid-template-columns: 1.15fr 1fr; grid-template-areas: "titulo titulo" "agenda agenda" "texto tags" "texto imagem" "previa previa"; align-items: start; gap: var(--e4) var(--e5); margin: var(--e4) 0; }
+  .rascunho-gerado .agenda { grid-template-columns: 1.4fr 2fr; align-items: end; column-gap: var(--e3); gap: var(--e2) var(--e3); }
+  .rascunho-gerado .agenda > .hint, .rascunho-gerado .agenda > .err { grid-column: 1 / -1; }
   .rascunho-gerado .ed .textarea { min-height: 150px; }
 }
 
@@ -138,3 +142,20 @@
 .cliente-nome { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
 .selo-demo { display: inline-block; margin-left: var(--e1); padding: 0 var(--e2); background: var(--recuo); border: 1px solid var(--tinta-2); font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: middle; }
 .vazio__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3); }
+
+/* geração: a agulha varre o mostrador enquanto o modelo escreve; o rascunho entra em sequência */
+.sintonia { position: relative; height: 28px; margin-top: var(--e3); overflow: hidden; background: repeating-linear-gradient(90deg, var(--tinta-2) 0 2px, transparent 2px 14px) bottom / 100% 12px no-repeat; border-bottom: 2px solid var(--tinta); }
+.sintonia i { position: absolute; inset: 0; animation: varre 1.3s var(--ease) infinite alternate; }
+.sintonia i::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--acao); }
+@keyframes varre { to { transform: translateX(calc(100% - 4px)); } }
+.rascunho-gerado .ed > * { animation: sobe var(--t-medio) var(--ease) backwards; }
+.rascunho-gerado .ed > :nth-child(2) { animation-delay: 60ms; }
+.rascunho-gerado .ed > :nth-child(3) { animation-delay: 120ms; }
+.rascunho-gerado .ed > :nth-child(n+4) { animation-delay: 180ms; }
+@keyframes sobe { from { transform: translateY(14px); } }
+
+/* as ações do rascunho ficam à mão sem precisar rolar até o fim */
+.rascunho-gerado .acoes-linha { position: sticky; bottom: 0; z-index: 3; margin: 0 calc(var(--e5) * -1) calc(var(--e5) * -1); padding: var(--e3) var(--e5); background: var(--folha); border-top: 2px solid var(--recuo); box-shadow: 0 -10px 14px -10px rgb(29 27 18 / 0.28); }
+@media (max-width: 699px) { .rascunho-gerado .acoes-linha { bottom: calc(var(--nav-h) + var(--e5)); flex-wrap: nowrap; gap: var(--e2); padding: var(--e2) var(--e3); margin-inline: calc(var(--e5) * -1); } .rascunho-gerado .acoes-linha .btn { flex: 1 1 0; padding: 0 var(--e2); white-space: nowrap; } }
+/* com as ações fixas na tela, o degradê da barra de baixo não pode desbotar o botão */
+body:has(.rascunho-gerado) #nav-raiz::before { top: -8px; background: var(--campo); }

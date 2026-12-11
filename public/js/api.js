@@ -53,6 +53,7 @@ window.Dial = window.Dial || {};
     token_invalido: () => "Este link expirou ou já foi usado.",
     email_indisponivel: () => "Não consegui enviar o e-mail agora. Tente de novo em instantes.",
     limite_de_clientes: (e) => `Você chegou ao limite de ${e.dados.limite} clientes.`,
+    nome_repetido: () => "Você já tem um cliente com esse nome. Use um nome diferente.",
     ultimo_cliente: () => "A conta precisa de pelo menos um cliente.",
     relogio_real: () => "Só os clientes de demonstração têm relógio simulado.",
     dados_invalidos: (e) => ((e.dados.detalhes || [])[0] || {}).mensagem || "Confira os campos e tente de novo.",

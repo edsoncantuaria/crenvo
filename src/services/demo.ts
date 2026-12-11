@@ -11,13 +11,13 @@ import { removeClientData } from './clients';
 import { DEMO_CLIENTS, type DemoClient } from './demo-data';
 import { DEMO_IMAGES } from './demo-images';
 
-async function seedClient(db: AppDb, userId: string, demo: DemoClient, base: number): Promise<void> {
+async function seedClient(db: AppDb, userId: string, demo: DemoClient, base: number, taken: Set<string>): Promise<void> {
   const today = localParts(base).dia;
   const id = crypto.randomUUID();
   await db.insert(clients).values({
     id,
     userId,
-    name: demo.nome,
+    name: taken.has(demo.nome.toLocaleLowerCase('pt-BR')) ? `${demo.nome} (exemplo)` : demo.nome,
     tagsJson: JSON.stringify(demo.tags),
     demo: true,
     clockOffsetMs: instantOf(today, demo.relogio) - base,
@@ -58,7 +58,9 @@ export async function loadDemo(db: AppDb, userId: string, env: Pick<Env, 'NOW_IS
   const existing = await db.select().from(clients).where(and(eq(clients.userId, userId), eq(clients.demo, true)));
   for (const c of existing) await removeClientData(db, c.id);
   const base = baseNow(env);
-  for (const demo of DEMO_CLIENTS) await seedClient(db, userId, demo, base);
+  const real = await db.select().from(clients).where(eq(clients.userId, userId));
+  const taken = new Set(real.map((c) => c.name.toLocaleLowerCase('pt-BR')));
+  for (const demo of DEMO_CLIENTS) await seedClient(db, userId, demo, base, taken);
 }
 
 export interface Advance extends PublishOutcome {

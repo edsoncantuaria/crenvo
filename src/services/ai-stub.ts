@@ -9,7 +9,7 @@ const TONES: Record<Tone, { opens: string; closes: string }> = {
   divertido: { opens: 'Alerta de coisa boa! ', closes: 'Corre que vale a pena.' },
 };
 const ORDER = Object.keys(TONES) as Tone[];
-const STOP = new Set(['promoção', 'hoje', 'até', 'para', 'com', 'uma', 'pelo', 'pela', 'mais', 'desde', 'quando', 'sobre']);
+const STOP = new Set(['promoção', 'hoje', 'até', 'para', 'com', 'uma', 'pelo', 'pela', 'mais', 'desde', 'quando', 'sobre', 'balcão']);
 
 const mainSentence = (text: string): string =>
   (text.replace(/^Alerta de coisa boa!\s*/, '').split(/(?<=[.!?])\s+/)[0] ?? text).replace(/[.!?]+$/, '');

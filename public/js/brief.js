@@ -12,7 +12,7 @@
     $("#resumo-texto").textContent = briefAtual;
   }
   function esqueleto() {
-    $("#resultado").innerHTML = `<div class="sheet" aria-busy="true"><p class="eyebrow">Gerando</p><div class="esq" style="margin-top:12px"><i></i><i></i></div><p class="hint" style="margin-top:12px">O modelo está escrevendo. Leva alguns segundos e nada é cobrado se falhar.</p></div>`;
+    $("#resultado").innerHTML = `<div class="sheet" aria-busy="true"><p class="eyebrow">Sintonizando o rascunho</p><div class="sintonia" aria-hidden="true"><i></i></div><div class="esq" style="margin-top:12px"><i></i><i></i></div><p class="hint" style="margin-top:12px">O modelo está escrevendo. Leva alguns segundos e nada é cobrado se falhar.</p></div>`;
   }
   function erroDaIa(erro) {
     $("#resultado").innerHTML = `<div class="sheet erro-ia" role="alert"><h2 class="h3">A IA não respondeu</h2><p>${Dial.esc(Dial.mensagemDe(erro))}</p><div><button class="btn btn--primary" type="button" id="repetir">Tentar de novo</button></div></div>`;
@@ -90,6 +90,11 @@
 
   Dial.montar("brief").then(() => {
     Dial.atualizarConta(false);
+    document.querySelectorAll("[data-exemplo]").forEach((b) => b.addEventListener("click", () => {
+      $("#brief").value = b.dataset.exemplo;
+      Dial.erroCampo($("#brief-erro"), $("#brief"), "");
+      $("#brief").focus();
+    }));
     $("#editar-brief").addEventListener("click", () => { recolher(false); $("#brief").focus(); });
     $("#form").addEventListener("submit", (ev) => { ev.preventDefault(); gerar(); });
     $("#custo").textContent = `Custo estimado: ${Dial.dolar(Dial.regras.custoPorGeracao, 5)}`;

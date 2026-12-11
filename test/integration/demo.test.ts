@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { listActivity } from '../../src/services/activity';
-import { createClient, deleteClient, listClients } from '../../src/services/clients';
+import { createClient, deleteClient, listClients, renameClient } from '../../src/services/clients';
 import { advanceClock, loadDemo } from '../../src/services/demo';
 import { listPosts } from '../../src/services/posts';
 import { buildState } from '../../src/services/state';
@@ -37,6 +37,17 @@ describe('clientes de demonstração', () => {
     const todos = await listClients(t.db, userId);
     expect(todos).toHaveLength(4);
     expect(todos.some((c) => c.id === client.id)).toBe(true);
+  });
+
+  it('cliente real com o nome de um exemplo não gera duas linhas iguais, e nome repetido é recusado', async () => {
+    const { userId, client } = await createUserWithClient(t.db);
+    await createClient(t.db, userId, 'Padaria Trigo & Brasa', NOW);
+    await loadDemo(t.db, userId, t.env);
+    const nomes = (await listClients(t.db, userId)).map((c) => c.name);
+    expect(nomes).toContain('Padaria Trigo & Brasa (exemplo)');
+    expect(new Set(nomes).size).toBe(nomes.length);
+    await expect(createClient(t.db, userId, 'studio lume pilates', NOW)).rejects.toMatchObject({ code: 'nome_repetido' });
+    await expect(renameClient(t.db, client, 'Brechó Fio & Linha', NOW)).rejects.toMatchObject({ code: 'nome_repetido' });
   });
 
   it('"avançar" move o relógio, publica o que venceu e recusa voltar no tempo', async () => {

@@ -69,11 +69,14 @@
   transition: opacity var(--t-medio) var(--ease), transform var(--t-rapido) var(--ease);
 }
 .faixa__abrir { display: grid; align-content: center; gap: var(--e2); min-width: 0; min-height: 76px; padding: var(--e3) var(--e4); background: none; border: 0; text-align: left; cursor: pointer; color: inherit; }
-.faixa__acao { margin-right: var(--chanfro); white-space: nowrap; }
+.faixa__acao { justify-self: start; margin: 0 var(--e4) var(--e3); white-space: nowrap; }
+.faixa[data-status="falha"] { grid-template-columns: minmax(0, 1fr); }
 .faixa .motivo { font-size: var(--fs-0); line-height: 1.3; color: var(--falha); font-weight: 600; overflow-wrap: anywhere; }
 .faixa:hover { transform: translateX(2px); }
 .faixa__abrir:focus-visible { outline: 3px solid var(--acao); outline-offset: -5px; }
 .faixa.ativa { position: relative; z-index: 46; box-shadow: inset 0 0 0 3px var(--tinta); background: var(--folha); }
+/* o contorno acompanha o chanfro: sem isto a diagonal fica aberta */
+.faixa.ativa::after { content: ""; position: absolute; top: 0; right: 0; width: var(--chanfro); height: var(--chanfro); background: linear-gradient(45deg, transparent calc(50% - 3px), var(--tinta) calc(50% - 3px), var(--tinta) 50%, transparent 50%); pointer-events: none; }
 .faixa .linha1 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e3); }
 .etiqueta { display: inline-flex; align-items: center; gap: var(--e1); font-size: var(--fs-0); font-weight: 600; color: var(--tinta-2); }
 .etiqueta .ic { width: 14px; height: 14px; }
@@ -81,7 +84,7 @@
 .faixa[data-status="grade"] { border-left-color: var(--agendado); }
 .faixa[data-status="no-ar"] { border-left-color: var(--no-ar); background: var(--recuo); }
 .faixa[data-status="falha"] { border-left-color: var(--falha); }
-@media (max-width: 699px) { .faixa[data-status="falha"] { grid-template-columns: 1fr; } .faixa__acao { margin: 0 var(--e4) var(--e3); justify-self: start; } .slots { margin-right: var(--e2); } }
+@media (max-width: 699px) { }
 .faixa.some { opacity: 0.25; }
 .voo { position: fixed; z-index: 70; margin: 0; pointer-events: none; transform-origin: 0 0; transition: transform 720ms var(--ease), opacity 720ms var(--ease); }
 
@@ -156,18 +159,22 @@
 /* editor: ajuste com IA, anexo e prévia */
 .ia-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3); }
 .ia-linha .btn--mini { padding: 0 var(--e3); }
+@media (max-width: 699px) { .ia-linha { gap: var(--e2); } .ia-linha .btn--mini { padding: 0 10px; } }
 .anexo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3); }
 .anexo__mini { width: 48px; height: 48px; object-fit: cover; border: 1px solid var(--tinta-2); }
 .anexo__nome { flex: 1 1 100px; min-width: 0; font-size: var(--fs-0); font-weight: 650; overflow-wrap: anywhere; }
 .anexo input:focus-visible + label { outline: 3px solid var(--acao); outline-offset: 2px; }
-.previa { margin: 0; padding: var(--e3) var(--e4); background: var(--recuo); border-left: 6px solid var(--tinta-2); display: grid; gap: var(--e2); }
-.previa__cab { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); font-size: var(--fs-0); font-weight: 700; }
-.previa__cab .ic { width: 14px; height: 14px; }
-.previa__corpo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e3); align-items: start; }
-.previa__corpo:has(img[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.previa { margin: 0; padding: var(--e3); background: var(--folha); border: 1px solid var(--tinta-2); border-radius: var(--raio); display: grid; gap: var(--e3); }
+.previa__cab { display: flex; align-items: center; gap: var(--e2); font-size: var(--fs-0); line-height: 1.25; }
+.previa__avatar { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--tinta); color: var(--folha); font-weight: 800; }
+.previa__quem { display: grid; min-width: 0; overflow-wrap: anywhere; color: var(--tinta-2); }
+.previa__quem strong { color: var(--tinta); }
+.previa__corpo { display: grid; gap: var(--e3); }
 .previa__corpo p { overflow-wrap: anywhere; font-size: 0.9375rem; line-height: 1.45; }
-.previa__img { width: 72px; height: 72px; object-fit: cover; border: 1px solid var(--tinta-2); }
-.previa .tags { margin-top: var(--e1); color: var(--tinta-2); font-weight: 650; font-size: var(--fs-0); }
+.previa__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.previa .tags { margin-top: var(--e1); color: var(--acao); font-weight: 650; font-size: var(--fs-0); }
+.faixa .marcas { font-size: var(--fs-0); font-weight: 650; color: var(--tinta-2); overflow-wrap: anywhere; }
+.painel__corpo { overscroll-behavior: contain; background: linear-gradient(var(--folha) 30%, transparent) top / 100% 24px no-repeat local, linear-gradient(transparent, var(--folha) 70%) bottom / 100% 24px no-repeat local, radial-gradient(farthest-side at 50% 100%, rgb(29 27 18 / 0.22), transparent) bottom / 100% 14px no-repeat scroll; }
 .cal { background: var(--folha); color: var(--tinta); border: 2px solid var(--tinta); padding: var(--e3); max-width: min(344px, calc(100vw - 16px)); }
 .agenda { display: grid; gap: var(--e4); }
 
@@ -191,18 +198,50 @@
 .faixa__editar .ic { width: 14px; height: 14px; transition: transform var(--t-rapido) var(--ease); }
 .faixa:hover .faixa__editar .ic { transform: translateX(3px); }
 
-/* novo brief: botão primário no topo (desktop) e flutuante (celular) */
+/* topo do app alinhado à coluna da escaleta */
+.topo-fixo .faixa-demo { padding-inline: max(var(--e4), calc((100% - var(--coluna)) / 2)); }
+.mast__in { max-width: var(--coluna); }
+.seg__n { margin-left: 2px; font-size: var(--fs-0); font-weight: 700; color: var(--tinta-2); }
+.exemplos { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e4); }
+
+/* novo brief: botão no topo (desktop) e dentro da barra de baixo (celular) */
 .cta-topo { flex: none; }
-.fab { position: fixed; z-index: 41; right: var(--e4); bottom: calc(var(--nav-h) + var(--e4) + var(--e4) + env(safe-area-inset-bottom)); display: none; }
 @media (max-width: 699px) {
   .cta-topo { display: none; }
-  .fab { display: inline-flex; }
+  .shell { padding-top: var(--e4); }
+  .topo { margin-bottom: var(--e2); }
+  .topo .eyebrow { display: none; }
+  .topo h1 { font-size: var(--fs-3); }
   .mast { padding: 0 var(--e3); }
   .mast__in { gap: var(--e2); }
   .mast .cliente { flex: 1 1 auto; max-width: none; }
   .mast .brand span { display: none; }
-  .coluna > .conteudo { padding-bottom: calc(var(--nav-h) + var(--e8) + var(--e7)); }
+  .barra { margin-bottom: var(--e3); }
+  .barra .busca { max-width: none; }
+  .seg--contas { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+  .seg--contas label > span { display: grid; justify-items: center; line-height: 1.2; font-size: 0.875rem; }
+  .seg--contas .seg__n { margin: 0; }
+  .contagem:empty { display: none; }
+  /* a régua vem antes dos rascunhos: o dia é o que se abre o celular para ver */
+  .coluna > .conteudo { display: flex; flex-direction: column; }
+  .gaveta-lista { order: 1; }
+  .rodape-honesto { order: 2; }
+  .regua { --vao: 32px; }
+  .slot { grid-template-columns: 48px minmax(0, 1fr); }
+  .slots::before { left: 43px; }
+  .slot__hora { width: 40px; padding-right: 0; }
+  .faixa .miniatura { width: 52px; height: 52px; }
+  .faixa__abrir { padding-inline: var(--e3); }
 }
+
+/* movimento: as faixas deslizam ao trocar de dia e a que acabou de ser salva "pousa" no horário */
+.slots.entrando .faixa { animation: desliza var(--t-medio) var(--ease) backwards; }
+.slots.entrando .slot:nth-child(2) .faixa { animation-delay: 60ms; }
+.slots.entrando .slot:nth-child(3) .faixa { animation-delay: 120ms; }
+.slots.entrando .slot:nth-child(n+4) .faixa { animation-delay: 180ms; }
+@keyframes desliza { from { transform: translateX(28px); } }
+.faixa.chegou { animation: pousa var(--t-lento) var(--ease); }
+@keyframes pousa { from { transform: translateY(-18px) scale(1.03); } 60% { transform: translateY(2px); } }
 
 /* a imagem enviada é reduzida no navegador: o resultado aparece ao lado do nome */
 .anexo__info { font-size: var(--fs-0); color: var(--tinta-2); }

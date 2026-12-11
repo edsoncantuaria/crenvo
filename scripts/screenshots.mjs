@@ -53,6 +53,11 @@ async function app(browser, largura) {
   await page.waitForTimeout(600);
   await capturar(page, 'gaveta', largura);
   await page.keyboard.press('Escape');
+  await page.goto(`${BASE}/brief.html`);
+  await page.locator('#brief').fill('Promoção de pão de queijo: 6 por R$ 9, só hoje até as 18h, no balcão');
+  await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
+  await page.locator('#br-texto').waitFor();
+  await capturar(page, 'rascunho', largura);
   for (const tela of ['brief', 'mural', 'conta']) {
     await page.goto(`${BASE}/${tela}.html`);
     await capturar(page, tela, largura, { fullPage: tela === 'conta' });

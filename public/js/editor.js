@@ -6,7 +6,7 @@ window.Dial = window.Dial || {};
   function opcoes(valores, escolhido, vazio) {
     return `${vazio ? '<option value="">Escolher</option>' : ""}${valores.map(([v, rotulo]) => `<option value="${v}" ${v === escolhido ? "selected" : ""}>${rotulo}</option>`).join("")}`;
   }
-  const opcoesDia = (dia) => opcoes(Array.from({ length: Dial.regras.diasAFrente + 1 }, (_, n) => { const i = Dial.diaInfo(Dial.somarDias(Dial.hoje, n)); return [i.id, `${i.sel}${i.hoje ? " · hoje" : ""}`]; }), dia, true);
+  const opcoesDia = (dia) => opcoes(Array.from({ length: Dial.regras.diasAFrente + 1 }, (_, n) => { const i = Dial.diaInfo(Dial.somarDias(Dial.hoje, n)); return [i.id, i.hoje ? i.sel.replace(/^\S+/, "Hoje,").replace(",,", ",") : i.sel]; }), dia, true);
 
   function html(o, post, id, lock) {
     const ia = o.somenteLeitura ? "" : `
@@ -16,7 +16,23 @@ window.Dial = window.Dial || {};
           <button type="button" class="link link--quiet" data-desfazer hidden>Desfazer</button>
           <button data-info="${Dial.esc(o.origemDaVersao)} Cada versão nova conta no teto de ${Dial.regras.tetoDia} gerações por dia. Revise antes de salvar." data-rotulo="Como funciona gerar outra versão"></button>
         </div>`;
-    return `
+    const agenda = `
+      <div class="agenda${o.agendaPrimeiro ? " agenda--topo" : ""}" data-campo style="--area: agenda">
+        <div class="field"><label for="${id("canal")}">Canal de destino <button data-info="Para onde o post vai quando a agulha passar. Na demo, todos os canais caem no mural do Dial e nada é publicado em contas reais." data-rotulo="Sobre o canal de destino"></button></label><select class="select" id="${id("canal")}" ${lock}>${opcoes(Dial.regras.canais.map((c) => [c.id, c.label]), post.canal)}</select></div>
+        <div class="dupla">
+          <div class="field"><label for="${id("dia")}">Dia</label><select class="select" id="${id("dia")}" ${lock}>${opcoesDia(post.dia)}</select></div>
+          <div class="field"><label for="${id("hora")}">Horário</label><select class="select" id="${id("hora")}" ${lock}>${opcoes(Dial.regras.horarios.map((h) => [h, h]), post.hora, true)}</select></div>
+        </div>
+        ${o.dica ? `<p class="hint" id="${id("dica")}">${Dial.esc(o.dica)}</p>` : ""}
+        <p class="err" id="${id("erro-agenda")}" hidden></p>
+      </div>`;
+    const anexo = `
+      <div class="field" data-campo style="--area: imagem">
+        <span class="label" id="${id("lbl-img")}">Imagem <span class="hint">· opcional</span></span>
+        <div class="anexo" data-anexo aria-labelledby="${id("lbl-img")}"></div>
+        <p class="err" id="${id("erro-img")}" hidden></p>
+      </div>`;
+    return `${o.agendaPrimeiro ? agenda + anexo : ""}
       <div class="field" data-campo style="--area: titulo">
         <label for="${id("titulo")}">Título na escaleta</label>
         <input class="input" id="${id("titulo")}" maxlength="${Dial.regras.tituloMax}" autocomplete="off" ${lock} aria-describedby="${id("erro-titulo")}">
@@ -33,33 +49,20 @@ window.Dial = window.Dial || {};
         <ul class="chips" aria-labelledby="${id("lbl-tags")}" data-chips></ul>
         ${o.somenteLeitura ? "" : `<div class="add"><label class="visually-hidden" for="${id("nova")}">Nova hashtag</label><input class="input" id="${id("nova")}" placeholder="Nova hashtag" autocomplete="off" maxlength="30"><button type="button" class="btn" data-add>Adicionar</button></div>`}
       </div>
-      <div class="field" data-campo style="--area: imagem">
-        <span class="label" id="${id("lbl-img")}">Imagem <span class="hint">· opcional</span></span>
-        <div class="anexo" data-anexo aria-labelledby="${id("lbl-img")}"></div>
-        <p class="err" id="${id("erro-img")}" hidden></p>
-      </div>
+${o.agendaPrimeiro ? "" : anexo}
       <div class="field" data-campo style="--area: previa">
         <span class="label">Prévia final <button data-info="Como o post fica quando vai ao ar: imagem, texto e hashtags juntos, no canal escolhido. Atualiza enquanto você edita." data-rotulo="Sobre a prévia final"></button></span>
         <figure class="previa" data-previa>
           <figcaption class="previa__cab" data-previa-cab></figcaption>
           <div class="previa__corpo"><img class="previa__img" data-previa-img alt="" hidden><div><p data-previa-texto></p><p class="tags" data-previa-tags></p></div></div>
         </figure>
-      </div>
-      <div class="agenda" data-campo style="--area: agenda">
-        <div class="field"><label for="${id("canal")}">Canal de destino <button data-info="Para onde o post vai quando a agulha passar. Na demo, todos os canais caem no mural do Dial e nada é publicado em contas reais." data-rotulo="Sobre o canal de destino"></button></label><select class="select" id="${id("canal")}" ${lock}>${opcoes(Dial.regras.canais.map((c) => [c.id, c.label]), post.canal)}</select></div>
-        <div class="dupla">
-          <div class="field"><label for="${id("dia")}">Dia</label><select class="select" id="${id("dia")}" ${lock}>${opcoesDia(post.dia)}</select></div>
-          <div class="field"><label for="${id("hora")}">Horário</label><select class="select" id="${id("hora")}" ${lock}>${opcoes(Dial.regras.horarios.map((h) => [h, h]), post.hora, true)}</select></div>
-        </div>
-        ${o.dica ? `<p class="hint" id="${id("dica")}">${Dial.esc(o.dica)}</p>` : ""}
-        <p class="err" id="${id("erro-agenda")}" hidden></p>
-      </div>`;
+      </div>${o.agendaPrimeiro ? "" : agenda}`;
   }
 
   /** Monta o editor em `raiz`. Opções: prefixo (evita ids repetidos), somenteLeitura, limite (minutos do prazo do brief),
    *  dica, aoMudar, gerarOutra (async; devolve { texto } a partir do brief; sem ela, reescreve o texto atual). */
   Dial.editor = function (raiz, post, opcoesEditor) {
-    const o = Object.assign({ prefixo: "ed", somenteLeitura: false, aoMudar: null, gerarOutra: null, origemDaVersao: "Reescreve o texto atual com outra redação." }, opcoesEditor);
+    const o = Object.assign({ prefixo: "ed", somenteLeitura: false, aoMudar: null, gerarOutra: null, agendaPrimeiro: false, origemDaVersao: "Reescreve o texto atual com outra redação." }, opcoesEditor);
     const id = (n) => `${o.prefixo}-${n}`;
     raiz.innerHTML = html(o, post, id, o.somenteLeitura ? "disabled" : "");
     const $ = (s) => raiz.querySelector(s);
@@ -94,7 +97,7 @@ window.Dial = window.Dial || {};
         : `${escolher}<span class="hint">${o.somenteLeitura ? "Sem imagem." : "Pode ser uma foto do celular: o Dial reduz sozinho."}</span>`;
     }
     function pintarPrevia() {
-      $("[data-previa-cab]").innerHTML = `${Dial.icone("canal")}<span>${Dial.canalDe(canal.value)}</span><span class="mute">· ${Dial.esc(Dial.store.ativo.nome)}</span>`;
+      $("[data-previa-cab]").innerHTML = `<span class="previa__avatar" aria-hidden="true">${Dial.esc(Dial.store.ativo.nome.charAt(0))}</span><span class="previa__quem"><strong>${Dial.esc(Dial.store.ativo.nome)}</strong><span>${Dial.canalDe(canal.value)}</span></span>`;
       const img = $("[data-previa-img]");
       img.hidden = !imagem;
       if (imagem) img.src = imagem.url;
@@ -186,7 +189,7 @@ window.Dial = window.Dial || {};
     inicial = assinatura();
 
     return {
-      foco: () => texto.focus(),
+      foco: (opcoesDeFoco) => texto.focus(opcoesDeFoco),
       valores,
       /** Há alteração ainda não salva? */
       sujo: () => assinatura() !== inicial,

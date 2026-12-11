@@ -17,14 +17,24 @@ export async function findClient(db: AppDb, userId: string, id: string): Promise
   return (await db.select().from(clients).where(and(eq(clients.id, id), eq(clients.userId, userId))).get()) ?? null;
 }
 
+const sameName = (a: string, b: string): boolean => a.localeCompare(b, 'pt-BR', { sensitivity: 'accent' }) === 0;
+
+/** Duas marcas com o mesmo nome ficam indistinguíveis no seletor e na lista: o servidor recusa. */
+function assertNameFree(existing: ClientRow[], name: string, ignoreId?: string): void {
+  if (existing.some((c) => c.id !== ignoreId && sameName(c.name, name))) throw new AppError('nome_repetido', 409);
+}
+
 export async function createClient(db: AppDb, userId: string, name: string, now: number): Promise<ClientRow> {
-  if ((await listClients(db, userId)).length >= MAX_CLIENTS) throw new AppError('limite_de_clientes', 409, { limite: MAX_CLIENTS });
+  const existing = await listClients(db, userId);
+  if (existing.length >= MAX_CLIENTS) throw new AppError('limite_de_clientes', 409, { limite: MAX_CLIENTS });
+  assertNameFree(existing, name);
   const row: ClientRow = { id: crypto.randomUUID(), userId, name, tagsJson: '[]', demo: false, clockOffsetMs: 0, createdAt: now };
   await db.insert(clients).values(row);
   return row;
 }
 
 export async function renameClient(db: AppDb, client: ClientRow, name: string, now: number): Promise<void> {
+  assertNameFree(await listClients(db, client.userId), name, client.id);
   await db.update(clients).set({ name }).where(eq(clients.id, client.id));
   await logActivity(db, client.id, now, `Nome do negócio alterado para ${name}`);
 }

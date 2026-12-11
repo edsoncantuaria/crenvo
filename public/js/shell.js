@@ -50,10 +50,20 @@ window.Dial = window.Dial || {};
     }
   }
 
-  function navegacao(ativa) {
+  /** Na barra de baixo (celular), "Brief" vira o botão "Novo brief": a ação principal sempre à mão, sem cobrir cartões. */
+  function navegacao(ativa, base) {
     const item = (id, href, texto, extra) => `<a href="${href}" ${ativa === id ? 'aria-current="page"' : ""}>${texto}${extra || ""}</a>`;
     const n = Dial.store.noArHoje();
-    return `${item("escaleta", "escaleta.html", "Escaleta")}${item("brief", "brief.html", "Brief")}${item("mural", "mural.html", "Mural", ` <b class="conta" data-conta aria-label="${n} no ar hoje">${n}</b>`)}`;
+    const escaleta = item("escaleta", "escaleta.html", "Escaleta");
+    const mural = item("mural", "mural.html", "Mural", ` <b class="conta" data-conta aria-label="${n} no ar hoje">${n}</b>`);
+    if (!base) return `${escaleta}${item("brief", "brief.html", "Brief")}${mural}`;
+    return `${escaleta}${mural}<a class="nav__novo" href="brief.html" ${ativa === "brief" ? 'aria-current="page"' : ""}>${Dial.icone("mais")}Novo brief</a>`;
+  }
+
+  /** Fora da escaleta o aviso de demonstração continua no topo, com o mesmo relógio simulado. */
+  function faixaDemo(topo) {
+    if (!Dial.store.ativo.demo || topo.querySelector(".faixa-demo")) return;
+    topo.insertAdjacentHTML("afterbegin", `<div class="faixa-demo" role="region" aria-label="Modo demonstração"><p class="faixa-demo__info"><span class="faixa-demo__selo">Demo</span><span class="faixa-demo__rot">Relógio simulado</span><span class="num faixa-demo__hora">${Dial.store.estado.relogio}</span><button data-info="Este cliente é de demonstração: os dados são fictícios e o relógio é simulado. Você avança o relógio pela escaleta." data-rotulo="Sobre o modo demonstração"></button></p></div>`);
   }
 
   /** Mantém `--topo-h` igual à altura real do topo fixo: a gaveta, a barra compacta e o rolar usam essa medida. */
@@ -72,10 +82,12 @@ window.Dial = window.Dial || {};
     Dial.marcar();
     mast.querySelector("[data-cliente]").replaceWith(seletorDeCliente());
     const raiz = document.getElementById("nav-raiz");
-    if (raiz) raiz.innerHTML = `<nav class="nav" aria-label="Seções">${navegacao(ativa)}</nav>`;
+    if (raiz) raiz.innerHTML = `<nav class="nav" aria-label="Seções">${navegacao(ativa, true)}</nav>`;
     document.querySelectorAll("[data-negocio]").forEach((el) => { el.textContent = Dial.store.ativo.nome; });
     document.querySelectorAll("[data-so-demo]").forEach((el) => { el.hidden = !Dial.store.ativo.demo; });
-    medirTopo(document.getElementById("topo-fixo"));
+    const topo = document.getElementById("topo-fixo");
+    faixaDemo(topo);
+    medirTopo(topo);
     Dial.iniciarInfo();
   };
 

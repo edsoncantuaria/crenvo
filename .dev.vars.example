@@ -8,3 +8,5 @@ SMTP_PASS=
 MAIL_FROM=
 # Só para testes e demonstração local sem chave: troca a IA por um gerador determinístico.
 AI_STUB=
+# Cadastros por hora e IP (padrão 10).
+# REGISTER_LIMIT_PER_HOUR=10

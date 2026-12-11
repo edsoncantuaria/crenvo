@@ -14,6 +14,8 @@ export interface Env {
   /** `starttls` (porta 587), `implicit` (465) ou `none` (só no dublê local dos testes). */
   SMTP_TLS?: string;
   MAIL_FROM?: string;
+  /** Cadastros por hora e IP (padrão 10). Os testes E2E, que criam muitas contas do mesmo IP, aumentam. */
+  REGISTER_LIMIT_PER_HOUR?: string;
   /** Só para testes: relógio fixo (ISO 8601 com fuso). */
   NOW_ISO?: string;
 }

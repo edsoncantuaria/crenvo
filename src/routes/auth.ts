@@ -30,7 +30,7 @@ authRoutes.post('/registrar', async (c) => {
   if ('response' in body) return body.response;
   const db = getDb(c.env.DB);
   const now = baseNow(c.env);
-  if (!(await hit(db, `registrar:${clientIp(c)}`, 10, HOUR, now))) return c.json({ erro: 'muitas_tentativas' }, 429);
+  if (!(await hit(db, `registrar:${clientIp(c)}`, Number(c.env.REGISTER_LIMIT_PER_HOUR) || 10, HOUR, now))) return c.json({ erro: 'muitas_tentativas' }, 429);
   const result = await register(db, body.data, now);
   if ('error' in result) return c.json({ erro: result.error }, 409);
   startCookie(c, result.token);

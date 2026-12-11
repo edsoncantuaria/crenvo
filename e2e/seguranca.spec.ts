@@ -5,15 +5,17 @@ test.describe('dono, sessão e limites', () => {
   test('outro usuário não vê, edita nem apaga clientes e posts alheios (404)', async ({ playwright, baseURL }) => {
     const dono = await playwright.request.newContext({ baseURL });
     const intruso = await playwright.request.newContext({ baseURL });
-    await criarConta(dono, { demo: true });
+    await criarConta(dono, { semear: true });
     await criarConta(intruso, { negocio: 'Loja Intrusa' });
     const { clientes } = await (await dono.get('/api/clientes')).json();
-    const cid = clientes.find((c: { demo: boolean }) => c.demo).id as string;
+    const cid = clientes[0].id as string;
     const { posts } = await (await dono.get(`/api/clientes/${cid}/estado`)).json();
     const pid = posts[0].id as string;
 
     expect((await intruso.get(`/api/clientes/${cid}/estado`)).status()).toBe(404);
     expect((await intruso.get(`/api/clientes/${cid}/exportar.csv`)).status()).toBe(404);
+    expect((await intruso.delete(`/api/clientes/${cid}/canal`)).status()).toBe(404);
+    expect((await intruso.get(`/midia/${pid}?exp=9999999999999&sig=falsa`)).status()).toBe(403);
     expect((await intruso.delete(`/api/clientes/${cid}/posts/${pid}`)).status()).toBe(404);
     expect((await intruso.post(`/api/clientes/${cid}/gerar`, { data: { brief: 'um brief qualquer bem longo', tom: 'direto' } })).status()).toBe(404);
     expect((await dono.get(`/api/clientes/${cid}/estado`)).status()).toBe(200);

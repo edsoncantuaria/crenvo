@@ -36,9 +36,9 @@ for (const largura of LARGURAS) {
       }
     });
 
-    test('telas do app com demonstração e nome de cliente muito longo; gaveta aberta', async ({ page }) => {
+    test('telas do app cheias e nome de cliente muito longo; gaveta aberta', async ({ page }) => {
       const request = page.request;
-      await criarConta(request, { demo: true, negocio: NOME_LONGO });
+      await criarConta(request, { semear: true, negocio: NOME_LONGO });
       const vigia = vigiar(page);
       const { clientes } = await (await request.get('/api/clientes')).json();
       for (const url of DO_APP) {
@@ -46,8 +46,7 @@ for (const largura of LARGURAS) {
         await page.waitForLoadState('networkidle');
         await confere(page, vigia, url);
       }
-      const demo = clientes.find((c: { demo: boolean }) => c.demo);
-      await page.evaluate((id) => localStorage.setItem('dial-cliente', id), demo.id);
+      await page.evaluate((id) => localStorage.setItem('dial-cliente', id), clientes[0].id);
       await page.goto('/escaleta.html');
       await page.locator('.faixa__abrir').first().click();
       await expect(page.locator('#ed-texto')).toBeVisible();

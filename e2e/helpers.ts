@@ -1,18 +1,25 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { NEGOCIO } from './dados.mjs';
+import { seed } from './seed.mjs';
 
-export const MAILS = 'http://127.0.0.1:28793/_mails';
+export const BASE = 'http://127.0.0.1:47610';
+export const PERSIST = '.wrangler/e2e';
+export const PUBLICADOS = 'http://127.0.0.1:47613/_publicados';
+
+export const MAILS = 'http://127.0.0.1:47613/_mails';
 export const SENHA = 'senha-e2e-1234';
 export const LARGURAS = [390, 768, 1366, 1440] as const;
 
 let contador = 0;
 export const novoEmail = (): string => `e2e-${Date.now()}-${(contador += 1)}@exemplo.test`;
 
-/** Cria a conta pela API (o `request` guarda o cookie) e, se pedido, carrega os clientes de demonstração. */
-export async function criarConta(request: APIRequestContext, opcoes: { demo?: boolean; negocio?: string } = {}): Promise<string> {
+/** Cria a conta pela API (o `request` guarda o cookie) e, se pedido, já com canal conectado e escaleta cheia. */
+export async function criarConta(request: APIRequestContext, opcoes: { semear?: boolean; negocio?: string } = {}): Promise<string> {
   const email = novoEmail();
-  const res = await request.post('/api/auth/registrar', { data: { negocio: opcoes.negocio ?? 'Loja E2E', email, senha: SENHA } });
+  const negocio = opcoes.negocio ?? (opcoes.semear ? NEGOCIO : 'Loja E2E');
+  const res = await request.post('/api/auth/registrar', { data: { negocio, email, senha: SENHA } });
   expect(res.status()).toBe(201);
-  if (opcoes.demo) expect((await request.post('/api/conta/demo')).status()).toBe(201);
+  if (opcoes.semear) await seed(request, BASE, PERSIST);
   return email;
 }
 

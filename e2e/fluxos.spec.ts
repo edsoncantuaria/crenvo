@@ -1,18 +1,33 @@
 import { expect, test } from '@playwright/test';
-import { criarConta, trocarCliente, vigiar } from './helpers';
+import { SEGUNDO_CLIENTE } from './dados.mjs';
+import { BASE, PUBLICADOS, criarConta, trocarCliente, vigiar } from './helpers';
+import { PAGINA, dispararCron } from './seed.mjs';
 
 test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
   test('brief gera texto e hashtags, vai para a grade com horário editável e aparece na escaleta', async ({ page }) => {
     const request = page.request;
     await criarConta(request, { negocio: 'Doceria Fluxo' });
     const vigia = vigiar(page);
+    await page.goto('/escaleta.html');
+    await expect(page.getByText('Falta conectar a Página.')).toBeVisible();
+    await page.getByRole('link', { name: 'Conectar' }).click();
+    await page.getByLabel('ID da Página').fill(PAGINA.pageId);
+    await page.getByLabel('Token de acesso da Página').fill('token-recusado-pela-meta-000000');
+    const vigiaRecusa = page.waitForResponse((r) => r.url().endsWith('/canal') && r.status() === 422);
+    await page.getByRole('button', { name: 'Conectar', exact: true }).click();
+    await vigiaRecusa;
+    await expect(page.locator('#canal-erro')).toContainText('expirou');
+    await page.getByLabel('Token de acesso da Página').fill(PAGINA.token);
+    await page.getByRole('button', { name: 'Conectar', exact: true }).click();
+    await expect(page.locator('#d-instagram')).toHaveText('@trigoebrasa');
+    vigia.erros.length = 0; // o 422 da recusa aparece no console do navegador
     await page.goto('/brief.html');
     await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
     await expect(page.getByText('Conte um pouco mais')).toBeVisible();
 
     await page.locator('#brief').fill('Promoção de brigadeiro gourmet, 6 por R$ 15, só hoje até as 18h');
     await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
-    await expect(page.getByText('Rascunho gerado')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Revise e escolha o horário' })).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#br-texto')).not.toHaveValue('');
     await expect(page.locator('#br-dia')).toBeVisible();
     await expect(page.locator('#br-canal')).toBeVisible();
@@ -22,6 +37,9 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     await page.getByRole('button', { name: 'Adicionar' }).click();
     await expect(page.locator('.chip', { hasText: '#doce' })).toBeVisible();
 
+    await expect(page.getByRole('button', { name: 'Colocar na grade' })).toBeDisabled();
+    await expect(page.getByText('O Instagram exige uma imagem.')).toBeVisible();
+    await page.locator('#br-canal').selectOption('fb');
     await page.getByRole('button', { name: 'Colocar na grade' }).click();
     await expect(page.locator('.sucesso .status--grade')).toBeVisible();
 
@@ -35,9 +53,8 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
 
   test('validação do editor: texto vazio, acima de 500 caracteres e horário com menos de 60 min do vizinho', async ({ page }) => {
     const request = page.request;
-    await criarConta(request, { demo: true });
+    await criarConta(request, { semear: true });
     await page.goto('/escaleta.html');
-    await trocarCliente(page, 'Padaria Trigo & Brasa');
     await page.locator('.faixa__abrir', { hasText: '10 pães por R$ 12' }).click();
     await page.locator('#ed-texto').fill('');
     await page.getByRole('button', { name: 'Salvar alterações' }).click();
@@ -54,9 +71,8 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
 
   test('editar dia, horário e canal na gaveta e salvar; excluir pede confirmação no modal do sistema', async ({ page }) => {
     const request = page.request;
-    await criarConta(request, { demo: true });
+    await criarConta(request, { semear: true });
     await page.goto('/escaleta.html');
-    await trocarCliente(page, 'Padaria Trigo & Brasa');
     await page.locator('.faixa__abrir', { hasText: '10 pães por R$ 12' }).click();
     await page.locator('#ed-hora').selectOption('16:00');
     await page.locator('#ed-canal').selectOption({ index: 1 });
@@ -76,34 +92,44 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     await expect(page.locator('.faixa', { hasText: '10 pães' })).toHaveCount(0);
   });
 
-  test('a agulha avança: o post vira No ar, entra no mural e fica no histórico; falha tem retentativa', async ({ page }) => {
+  test('no horário o post sai pela API da Meta, vira No ar na tela e vai para o mural; falha tem retentativa', async ({ page }) => {
     const request = page.request;
-    await criarConta(request, { demo: true });
+    await criarConta(request, { semear: true });
     await page.goto('/escaleta.html');
-    await trocarCliente(page, 'Padaria Trigo & Brasa');
     await expect(page.locator('.faixa[data-status="falha"]')).toHaveCount(1);
     await page.locator('[data-retentar]').click();
     await expect(page.locator('.faixa[data-status="falha"]')).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Avançar até as 14:30' }).click();
-    await expect(page.locator('.slot .faixa[data-status="no-ar"]', { hasText: 'Pão de queijo recheado' })).toBeVisible();
-    await page.getByRole('button', { name: 'Avançar até as 15:30' }).click();
-    await expect(page.locator('.slot .faixa[data-status="no-ar"]', { hasText: '10 pães' })).toBeVisible();
+    await dispararCron(request, BASE, '15:30');
+    // A aba relê o estado ao voltar a ficar visível (e a cada 20 s).
+    await expect(async () => {
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await expect(page.locator('.slot .faixa[data-status="no-ar"]', { hasText: '10 pães' })).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
+    const enviados = (await (await request.get(PUBLICADOS)).json()) as Array<{ edge: string; body: string }>;
+    expect(enviados.some((e) => e.edge === 'media_publish')).toBe(true);
 
     await page.goto('/mural.html');
-    await expect(page.getByText(/10 pães franceses/).first()).toBeVisible();
+    const cartao = page.locator('.folha-post', { hasText: '10 pães franceses' });
+    await expect(cartao.getByRole('link', { name: 'Ver publicação' })).toHaveAttribute('href', /instagram\.com/);
     await page.locator('#q').fill('zzz-nada');
     await expect(page.getByText('Nenhum post encontrado')).toBeVisible();
 
     await page.goto('/conta.html');
     await expect(page.locator('#atividade li').first()).toBeVisible();
+    await page.locator('#mais-canal').click();
+    await page.getByRole('menuitem', { name: /Desconectar/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Desconectar' }).click();
+    await expect(page.getByLabel('ID da Página')).toBeVisible();
   });
 
   test('busca e filtros da escaleta; troca de cliente; novo cliente', async ({ page }) => {
     const request = page.request;
-    await criarConta(request, { demo: true });
+    await criarConta(request, { semear: true });
     await page.goto('/escaleta.html');
-    await trocarCliente(page, 'Studio Lume Pilates');
+    await trocarCliente(page, SEGUNDO_CLIENTE);
+    await expect(page.getByRole('heading', { name: 'Sua escaleta está vazia' })).toBeVisible();
+    await trocarCliente(page, 'Padaria Trigo & Brasa');
     await page.locator('#q').fill('zzz-sem-resultado');
     await expect(page.locator('.faixa:visible')).toHaveCount(0);
     await page.locator('#q').fill('');
@@ -123,7 +149,7 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     await page.goto('/brief.html');
     await page.locator('#brief').fill('Chegou coleção nova de verão, venha conferir hoje');
     await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
-    await expect(page.getByText('Rascunho gerado')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Revise e escolha o horário' })).toBeVisible({ timeout: 15_000 });
     const grande = await page.evaluate(async () => {
       const c = document.createElement('canvas');
       c.width = 3000; c.height = 2000;
@@ -141,7 +167,7 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     expect(estado.posts[0].imagem).toBeTruthy();
   });
 
-  test('conta: exporta CSV e JSON, carrega demonstração e exclui cliente e conta com confirmação', async ({ page }) => {
+  test('conta: exporta CSV e JSON e exclui a conta com confirmação', async ({ page }) => {
     const request = page.request;
     await criarConta(request, { negocio: 'Loja Conta' });
     await page.goto('/conta.html');
@@ -150,12 +176,6 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     const [json] = await Promise.all([page.waitForEvent('download'), page.locator('#json').click()]);
     expect(json.suggestedFilename()).toBe('dial-escaleta.json');
 
-    await page.locator('#mais').click();
-    await page.getByRole('menuitem', { name: /Carregar dados de demonstração/ }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Carregar demonstração' }).click();
-    await expect(page).toHaveURL(/escaleta/);
-
-    await page.goto('/conta.html');
     await page.locator('#mais').click();
     await page.getByRole('menuitem', { name: /Excluir conta/ }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();

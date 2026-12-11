@@ -1,16 +1,20 @@
-/* Gera capturas/<tela>-<largura>.png nas quatro larguras, com servidor local próprio e relógio fixo. */
+/* Gera capturas/<tela>-<largura>.png nas quatro larguras, com servidor local próprio, dublês de provedores e relógio fixo. */
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { NEGOCIO } from '../e2e/dados.mjs';
+import { seed } from '../e2e/seed.mjs';
+import { serverVars } from '../e2e/server-vars.mjs';
 
-const PORT = 18791;
+const PORT = 47611;
 const BASE = `http://127.0.0.1:${PORT}`;
 const LARGURAS = [390, 768, 1366, 1440];
 const ALTURAS = { 390: 844, 768: 1024, 1366: 800, 1440: 900 };
 const PERSIST = '.wrangler/shots';
 
 execSync(`rm -rf ${PERSIST} && npx wrangler d1 migrations apply dial-db --local --persist-to ${PERSIST}`, { stdio: 'ignore' });
-const vars = ['AI_STUB:1', 'REGISTER_LIMIT_PER_HOUR:1000', 'NOW_ISO:2026-12-11T14:20:00-03:00', `APP_URL:${BASE}`].flatMap((v) => ['--var', v]);
+const vars = serverVars(BASE).flatMap((v) => ['--var', v]);
+const dubles = spawn('node', ['e2e/stub-server.mjs'], { stdio: 'ignore' });
 const servidor = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', PERSIST, ...vars], { stdio: 'ignore', detached: true });
 
 async function esperarServidor() {
@@ -22,7 +26,7 @@ async function esperarServidor() {
 }
 
 async function capturar(page, nome, largura, opcoes = {}) {
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1000);
   await page.screenshot({ path: `capturas/${nome}-${largura}.png`, fullPage: opcoes.fullPage ?? false });
 }
 
@@ -32,6 +36,7 @@ async function publicas(browser, largura) {
   for (const [nome, url] of [['landing', '/'], ['login', '/login.html'], ['registro', '/registro.html'], ['recuperar', '/recuperar.html']]) {
     await page.goto(BASE + url);
     await capturar(page, nome, largura, { fullPage: nome === 'landing' });
+    if (nome === 'landing') await capturar(page, 'inicio', largura);
   }
   await ctx.close();
 }
@@ -39,17 +44,14 @@ async function publicas(browser, largura) {
 async function app(browser, largura) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: ALTURAS[largura] }, locale: 'pt-BR' });
   const email = `capturas-${largura}-${Date.now()}@exemplo.test`;
-  const reg = await ctx.request.post(`${BASE}/api/auth/registrar`, { data: { negocio: "Doceria Alvorada", email, senha: "senha-capturas-1" } });
+  const reg = await ctx.request.post(`${BASE}/api/auth/registrar`, { data: { negocio: NEGOCIO, email, senha: 'senha-capturas-1' } });
   if (reg.status() !== 201) throw new Error(`registro: ${reg.status()} ${await reg.text()}`);
-  await ctx.request.post(`${BASE}/api/conta/demo`);
-  const { clientes } = await (await ctx.request.get(`${BASE}/api/clientes`)).json();
-  const demo = clientes.find((c) => c.demo);
-  await ctx.addInitScript((id) => localStorage.setItem('dial-cliente', id), demo.id);
+  await seed(ctx.request, BASE, PERSIST);
   const page = await ctx.newPage();
   await page.goto(`${BASE}/escaleta.html`);
   await page.locator('.faixa').first().waitFor();
   await capturar(page, 'escaleta', largura);
-  await page.locator('.faixa__abrir').nth(1).click();
+  await page.locator('.faixa__abrir', { hasText: '10 pães' }).click();
   await page.waitForTimeout(600);
   await capturar(page, 'gaveta', largura);
   await page.keyboard.press('Escape');
@@ -81,5 +83,6 @@ try {
   console.error(erro);
 } finally {
   try { process.kill(-servidor.pid, 'SIGTERM'); } catch { /* já encerrou */ }
+  dubles.kill('SIGTERM');
 }
 process.exit(falhou ? 1 : 0);

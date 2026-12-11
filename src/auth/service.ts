@@ -17,7 +17,8 @@ const password = z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres.
 
 export const registerInput = z.object({
   negocio: z.string().trim().min(2, 'Diga o nome do negócio.').max(80),
-  nome: z.string().trim().min(2).max(60),
+  /** Opcional: sem nome, a conta usa o nome do negócio. */
+  nome: z.string().trim().min(2).max(60).optional(),
   email: z.string().trim().toLowerCase().email().max(120),
   senha: password,
 });
@@ -38,7 +39,7 @@ export async function register(db: AppDb, input: RegisterInput, now: number): Pr
   const taken = await db.select({ id: users.id }).from(users).where(eq(users.email, input.email)).get();
   if (taken) return { error: 'email_em_uso' };
   const userId = newId();
-  await db.insert(users).values({ id: userId, email: input.email, name: input.nome, passwordHash: await hashPassword(input.senha), createdAt: now });
+  await db.insert(users).values({ id: userId, email: input.email, name: input.nome ?? input.negocio, passwordHash: await hashPassword(input.senha), createdAt: now });
   await db.insert(clients).values({ id: newId(), userId, name: input.negocio, createdAt: now });
   return { token: await startSession(db, userId, now) };
 }

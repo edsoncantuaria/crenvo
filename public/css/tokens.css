@@ -75,13 +75,13 @@
   --nav-h: 52px;
 }
 
-/* área de trabalho (escaleta, brief, mural, conta): neutro quente em vez do amarelo da landing, para cansar menos a vista */
+/* área de trabalho (escaleta, brief, mural, conta): manteiga clara, a mesma família da landing com menos saturação, para cansar menos a vista */
 :root[data-tema="claro"] body.app {
-  --campo: #f4efe3;
-  --folha: #fffefa;
-  --recuo: #ebe4d0;
-  --linha: #d2c8a8;
-  --tinta-2: #3d3a22;
+  --campo: #f8f0b0;
+  --folha: #fffdf2;
+  --recuo: #efe596;
+  --linha: #cbbe5a;
+  --tinta-2: #3f3b1f;
 }
 
 

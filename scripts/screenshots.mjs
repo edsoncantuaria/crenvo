@@ -39,7 +39,7 @@ async function publicas(browser, largura) {
 async function app(browser, largura) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: ALTURAS[largura] }, locale: 'pt-BR' });
   const email = `capturas-${largura}-${Date.now()}@exemplo.test`;
-  const reg = await ctx.request.post(`${BASE}/api/auth/registrar`, { data: { negocio: "Padaria Trigo & Brasa", email, senha: "senha-capturas-1" } });
+  const reg = await ctx.request.post(`${BASE}/api/auth/registrar`, { data: { negocio: "Doceria Alvorada", email, senha: "senha-capturas-1" } });
   if (reg.status() !== 201) throw new Error(`registro: ${reg.status()} ${await reg.text()}`);
   await ctx.request.post(`${BASE}/api/conta/demo`);
   const { clientes } = await (await ctx.request.get(`${BASE}/api/clientes`)).json();

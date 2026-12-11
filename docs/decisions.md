@@ -1,0 +1,45 @@
+# Decisões
+
+## Referências de estrutura
+
+Repositórios de referência desta issue: `cloudflare/workers-sdk` (exemplos e templates de Worker + D1) e `cloudflare/templates`.
+
+| Referência | O que espelhei | Onde | Divergência |
+|---|---|---|---|
+| cloudflare/templates | Worker em `src/index.ts` com Hono, `wrangler.toml` com `[assets]`, `[[d1_databases]]` e `[triggers]` | `wrangler.toml`, `src/index.ts` | `run_worker_first` só nas rotas que exigem sessão; as demais páginas saem direto dos assets |
+| cloudflare/workers-sdk (D1) | Migrations SQL em `migrations/` aplicadas por `wrangler d1 migrations apply`; schema tipado com Drizzle | `migrations/`, `src/db/schema.ts` | Banco local em arquivo para E2E (`--persist-to`), em memória (Miniflare) para Vitest |
+| cloudflare/workers-sdk (testes) | Vitest com D1 em memória, sem rede | `test/helpers/db.ts`, `vitest.config.ts` | `cloudflare:sockets` trocado por um dublê via alias, porque o Vitest roda em Node |
+| cloudflare/workers-sdk (cron) | Handler `scheduled` no mesmo Worker | `src/index.ts`, `src/scheduler.ts` | A publicação também roda a cada leitura de estado, então não depende só do cron |
+| cloudflare/templates | Rotas em arquivos finos por assunto, regra em serviços | `src/routes/*`, `src/services/*` | Regras puras (limites, grade, validação) ficam em `src/domain`, sem acesso a banco |
+
+## Decisões de produto e técnica
+
+- **Fuso fixo.** O negócio roda em America/Sao_Paulo (UTC-3). O post guarda `dia` e `hora` locais e o relógio é injetável (`NOW_ISO`), o que permite testar a agulha sem esperar.
+- **Publicar na leitura e no cron.** Um post vence quando a hora chega; `publishDue` roda em toda leitura do estado e no cron de 1 minuto. O mural é o canal da demonstração: publicar é trocar o status para "No ar · demo". Falha do canal é um caminho testado com canal injetado.
+- **Relógio simulado só nos clientes de demonstração.** "Avançar até HH:MM" mexe num deslocamento por cliente; clientes reais usam o relógio real.
+- **IA por variável de ambiente.** `OPENROUTER_MODEL` (gratuito) e `OPENROUTER_FALLBACK_MODEL` (barato); timeout de 20 s; erros `ia_indisponivel` e `ia_nao_configurada` com mensagem clara. `AI_STUB=1` troca por um gerador determinístico, usado só em testes e em demonstração local.
+- **Teto de gerações por dia e cliente (30).** A reserva é atômica e é devolvida se a IA falhar. O custo mostrado (US$ 0,00004 por geração) é estimativa, não fatura.
+- **E-mail por SMTP nativo.** Cliente SMTP pequeno sobre `cloudflare:sockets` (STARTTLS, TLS implícito ou sem TLS), com proteção contra injeção de cabeçalho. Em vez de um relay externo, a recuperação de senha depende só de variáveis de ambiente.
+- **Imagens no D1 em base64.** Limite de 600 KB no servidor; o navegador reduz fotos do celular (WebP/JPEG, até 1280 px, ~420 KB) antes de enviar. Evita um segundo serviço (R2) para o volume deste produto. Validação por assinatura do arquivo.
+- **Interface só em português.** A UI não tem EN/ES: o público é de pequenos negócios e social media no Brasil. Os READMEs existem em PT e EN. Adicionar idiomas é trabalho de tradução dos textos em `public/` e das mensagens em `src/`.
+- **Frontend estático sem framework.** HTML, CSS e JS puro servidos pelo Workers Assets, com CSP sem script inline. Uma família tipográfica (Bricolage Grotesque, auto-hospedada).
+- **Sem pagamento.** O produto não cobra; não há integração de pagamento.
+
+## Itens do portão de qualidade anterior
+
+| Item | Como ficou |
+|---|---|
+| Dia, horário e canal editáveis no editor | Três seletores no drawer de edição e no brief |
+| "+ Novo brief" visível na escaleta | Botão no topo (desktop) e botão flutuante (celular) |
+| Cliente ativo no cabeçalho do celular | Seletor de cliente no topo, com "Novo cliente…" |
+| "Regerar com IA" × "Gerar de novo" | Dois rótulos distintos: "Gerar outra versão" (novo texto do brief) e "Ajustar tom" (reescreve o texto atual) |
+| Limite de 400 KB na imagem | Aceita foto comum e reduz sozinho |
+| Amarelo saturado no app | Fundo neutro quente (creme) nas telas internas; cor primária só na ação principal |
+| Drawer abaixo do cabeçalho, com cobertura leve | Drawer e cobertura começam abaixo do topo fixo; chanfro do card selecionado preservado |
+| Navegação fixa ao rolar | Topo fixo (cabeçalho + faixa de demonstração) |
+| Trecho e miniatura nos cards | Card mostra trecho, miniatura real e "Editar" |
+| Cartão cortado pela barra do celular | Espaço inferior reservado |
+
+## Código limpo: antes e depois
+
+Medido com `_padrao/medir_codigo.py`: 60 arquivos de produção (incluindo `public/js`), nenhum acima de 300 linhas, zero `any`/`@ts-ignore`, zero `console.log` e zero TODO. Não há "antes": o código nasceu dentro dessas metas, e o CI roda `check`, testes e E2E.

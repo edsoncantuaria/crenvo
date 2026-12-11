@@ -1,0 +1,15 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
+
+## [1.0.0] - 2026-12-11
+
+### Adicionado
+- Cadastro, login, saída e recuperação de senha por e-mail (SMTP próprio sobre `cloudflare:sockets`).
+- Contas com vários clientes (marcas), cada um com escaleta, mural, atividade e uso de IA.
+- Brief → texto e hashtags pela IA (OpenRouter: modelo gratuito primeiro, barato como reserva), editáveis antes de agendar.
+- Escaleta por horário (07:00–20:30, passo de 30 min, 1 h entre posts), gaveta de rascunhos, drawer de edição com dia, horário e canal.
+- Publicação no mural de demonstração pelo relógio (cron a cada minuto e a cada leitura), com falha e "Tentar de novo".
+- Foto do celular reduzida no navegador antes do envio; busca em todas as listas; exportação CSV e JSON.
+- Dados de demonstração rotulados (3 clientes fictícios, relógio simulado).
+- Testes: unitários e de integração (Vitest + D1 em memória) e E2E (Playwright, 4 larguras, axe).

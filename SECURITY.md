@@ -14,6 +14,8 @@ Abra um aviso privado de vulnerabilidade na aba **Security** do repositório, ou
 - Imagens validadas por assinatura do arquivo (PNG, JPEG, WebP) e por tamanho antes de gravar.
 - Nenhum segredo no repositório: `.dev.vars` e `.env*` ficam fora do git; só os nomes das variáveis aparecem nos `.example`.
 
-## Fora de escopo
+## Canal Meta
 
-O canal de publicação é um mural dentro do Dial (demonstração). Nenhuma rede social real é acessada e nenhum dado de terceiros é coletado.
+- O token da Página é cifrado (AES-GCM) com chave derivada de `CHANNEL_SECRET`, não volta para o navegador e é apagado ao desconectar ou excluir o cliente. Vai para a Meta no cabeçalho, nunca na URL.
+- A imagem enviada à Meta sai por um link assinado que expira em 1 hora.
+- Não há webhook: o Dial não recebe chamadas de provedores.

@@ -2,7 +2,9 @@ import { z } from 'zod';
 import { RULES, cleanTags } from '../domain/rules';
 import type { Env } from '../env';
 import { AppError } from '../lib/errors';
-import { stubGenerate, stubRewrite, type RewriteMode, type Tone } from './ai-stub';
+
+export type Tone = 'caloroso' | 'direto' | 'divertido';
+export type RewriteMode = Tone | 'curto' | 'regerar';
 
 export interface GeneratedText {
   texto: string;
@@ -10,7 +12,7 @@ export interface GeneratedText {
 }
 
 const TIMEOUT_MS = 20_000;
-const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+const DEFAULT_BASE = 'https://openrouter.ai/api/v1';
 
 const SYSTEM = [
   'Você escreve posts curtos de redes sociais em português do Brasil para pequenos negócios.',
@@ -33,7 +35,7 @@ function parseAnswer(raw: string): GeneratedText {
 }
 
 async function callModel(env: Env, model: string, userPrompt: string): Promise<GeneratedText> {
-  const response = await fetch(ENDPOINT, {
+  const response = await fetch(`${env.OPENROUTER_URL || DEFAULT_BASE}/chat/completions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${env.OPENROUTER_API_KEY ?? ''}` },
     body: JSON.stringify({
@@ -73,7 +75,6 @@ const TONE_HINT: Record<Tone, string> = {
 };
 
 export async function generatePost(env: Env, input: { brief: string; tone: Tone; clientName: string; baseTags: string[] }): Promise<GeneratedText> {
-  if (env.AI_STUB) return stubGenerate(input.brief, input.tone, input.baseTags);
   const prompt = `Negócio: ${input.clientName}\nTom: ${TONE_HINT[input.tone]}\n<brief>${input.brief}</brief>\nEscreva o post e de 3 a 6 hashtags.`;
   const out = await ask(env, prompt);
   return { texto: out.texto, tags: cleanTags([...out.tags, ...input.baseTags]) };
@@ -88,7 +89,6 @@ const MODE_HINT: Record<RewriteMode, string> = {
 };
 
 export async function rewritePost(env: Env, input: { texto: string; mode: RewriteMode; tags: string[] }): Promise<GeneratedText> {
-  if (env.AI_STUB) return { texto: stubRewrite(input.texto, input.mode), tags: input.tags };
   const out = await ask(env, `Reescreva o post abaixo ${MODE_HINT[input.mode]}, sem mudar fatos nem números.\n<brief>${input.texto}</brief>`);
   return { texto: out.texto, tags: input.tags };
 }

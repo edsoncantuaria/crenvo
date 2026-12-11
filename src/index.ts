@@ -10,11 +10,13 @@ import { publishAllDue } from './scheduler';
 import { accountRoutes } from './routes/account';
 import { authRoutes } from './routes/auth';
 import { clientRoutes } from './routes/clients';
+import { mediaRoutes } from './routes/media';
 
 export const app = new Hono<AppBindings>();
 
 app.use('*', securityHeaders);
 app.get('/api/saude', (c) => c.json({ ok: true }));
+app.route('/midia', mediaRoutes);
 app.use('/api/*', sameOriginOnly);
 app.route('/api/auth', authRoutes);
 
@@ -44,7 +46,7 @@ app.get('/*', async (c) => {
 export default {
   fetch: app.fetch,
   /** Cron de 1 minuto: publica os posts agendados que já chegaram na hora. */
-  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(publishAllDue(getDb(env.DB), env));
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(publishAllDue(getDb(env.DB), env, controller.scheduledTime));
   },
 };

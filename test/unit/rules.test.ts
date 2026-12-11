@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checkSchedule, cleanTags, conflict, nextFree, normalizeTag, titleOf, type Slot } from '../../src/domain/rules';
+import { channelProblem, checkSchedule, cleanTags, deadlineOf, conflict, nextFree, normalizeTag, titleOf, type Slot } from '../../src/domain/rules';
 import { addDays, hhmmOf, instantOf, localParts, minutesOf } from '../../src/lib/time';
-import { deadlineOf, stubGenerate, stubRewrite } from '../../src/services/ai-stub';
 import { csvCell, postsToCsv } from '../../src/services/export';
 import { parseImage } from '../../src/services/images';
 
@@ -56,19 +55,20 @@ describe('grade e intervalo', () => {
   });
 });
 
-describe('gerador de demonstração e prazo do brief', () => {
-  it('gera texto e hashtags do brief e do cliente', () => {
-    const g = stubGenerate('promoção de pão de queijo, 6 por R$ 9, só hoje até as 18h', 'caloroso', ['padaria']);
-    expect(g.texto).toContain('R$ 9');
-    expect(g.tags).toContain('padaria');
+describe('prazo do brief e regras do canal', () => {
+  it('lê o prazo do brief', () => {
     expect(deadlineOf('só hoje até as 18h')).toBe(18 * 60);
-    expect(deadlineOf('até às 17h30')).toBe(17 * 60 + 30);
+    expect(deadlineOf('pedidos até às 11h30')).toBe(11 * 60 + 30);
     expect(deadlineOf('sem prazo')).toBe(0);
   });
-  it('reescreve mantendo a primeira frase e troca o tom', () => {
-    const base = stubGenerate('Pão quente agora', 'caloroso', []).texto;
-    expect(stubRewrite(base, 'curto')).toBe('Pão quente agora.');
-    expect(stubRewrite(base, 'regerar')).toContain('Só enquanto durar.');
+  it('só deixa agendar o que a rede aceita', () => {
+    const comIg = { igUserId: '1' };
+    expect(channelProblem('fb', null, '')).toBe('canal_nao_conectado');
+    expect(channelProblem('fb', { igUserId: '' }, '')).toBeNull();
+    expect(channelProblem('ig-feed', { igUserId: '' }, 'image/jpeg')).toBe('instagram_nao_vinculado');
+    expect(channelProblem('ig-feed', comIg, '')).toBe('imagem_obrigatoria');
+    expect(channelProblem('ig-stories', comIg, 'image/png')).toBe('imagem_nao_jpeg');
+    expect(channelProblem('ig-feed', comIg, 'image/jpeg')).toBeNull();
   });
 });
 
@@ -77,7 +77,7 @@ describe('exportação CSV', () => {
     expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"');
     expect(csvCell('+1')).toBe('"\'+1"');
     expect(csvCell('normal')).toBe('"normal"');
-    const csv = postsToCsv([{ id: '1', status: 'grade', dia: '2026-12-11', hora: '15:30', titulo: '@x', texto: 'a, b', tags: ['p'], canal: 'fb', erro: '', imagem: null }]);
+    const csv = postsToCsv([{ id: '1', status: 'grade', dia: '2026-12-11', hora: '15:30', titulo: '@x', texto: 'a, b', tags: ['p'], canal: 'fb', erro: '', link: '', imagem: null }]);
     expect(csv).toContain('"Na grade","Facebook","\'@x","a, b","p"');
   });
 });

@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { AppDb } from '../db/client';
-import { activity, clients, posts, usage } from '../db/schema';
+import { activity, clients, connections, posts, usage } from '../db/schema';
 import type { ClientRow } from '../env';
 import { AppError } from '../lib/errors';
 import { logActivity } from './activity';
@@ -28,7 +28,7 @@ export async function createClient(db: AppDb, userId: string, name: string, now:
   const existing = await listClients(db, userId);
   if (existing.length >= MAX_CLIENTS) throw new AppError('limite_de_clientes', 409, { limite: MAX_CLIENTS });
   assertNameFree(existing, name);
-  const row: ClientRow = { id: crypto.randomUUID(), userId, name, tagsJson: '[]', demo: false, clockOffsetMs: 0, createdAt: now };
+  const row: ClientRow = { id: crypto.randomUUID(), userId, name, tagsJson: '[]', createdAt: now };
   await db.insert(clients).values(row);
   return row;
 }
@@ -50,6 +50,7 @@ export async function removeClientData(db: AppDb, clientId: string): Promise<voi
     db.delete(posts).where(eq(posts.clientId, clientId)),
     db.delete(activity).where(eq(activity.clientId, clientId)),
     db.delete(usage).where(eq(usage.clientId, clientId)),
+    db.delete(connections).where(eq(connections.clientId, clientId)),
     db.delete(clients).where(eq(clients.id, clientId)),
   ]);
 }

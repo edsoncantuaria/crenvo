@@ -1,11 +1,11 @@
-import { eq } from 'drizzle-orm';
 import { register } from '../../src/auth/service';
 import type { AppDb } from '../../src/db/client';
-import { clients } from '../../src/db/schema';
+import { clients, connections } from '../../src/db/schema';
 import type { ClientRow } from '../../src/env';
 import { localParts } from '../../src/lib/time';
 import type { ClientCtx } from '../../src/services/posts';
-import { NOW } from './db';
+import { seal } from '../../src/lib/seal';
+import { NOW, type TestDb } from './db';
 
 export const input = { negocio: 'Padaria Teste', nome: 'Carla', email: 'carla@exemplo.test', senha: 'senha-segura-1' };
 
@@ -19,15 +19,18 @@ export async function createUserWithClient(db: AppDb, email = input.email): Prom
   return { userId: row.userId, client: row };
 }
 
-/** Contexto de operação com o relógio do cliente em `now` (padrão: 11/12/2026 14:20). */
-export const ctxFor = (db: AppDb, client: ClientRow, now = NOW): ClientCtx => ({
-  db,
-  client,
-  nowMs: now + client.clockOffsetMs,
-  clock: localParts(now + client.clockOffsetMs),
-});
+/** Contexto de operação no instante `now` (padrão: 11/12/2026 14:20). */
+export const ctxFor = (db: AppDb, client: ClientRow, now = NOW): ClientCtx => ({ db, client, nowMs: now, clock: localParts(now) });
 
-export async function setOffset(db: AppDb, client: ClientRow, offsetMs: number): Promise<ClientRow> {
-  await db.update(clients).set({ clockOffsetMs: offsetMs }).where(eq(clients.id, client.id));
-  return { ...client, clockOffsetMs: offsetMs };
+/** Grava a conta conectada direto no banco (token cifrado como em produção). */
+export async function connectClient(t: TestDb, client: ClientRow, igUserId = '17840000000001'): Promise<void> {
+  await t.db.insert(connections).values({
+    clientId: client.id,
+    pageId: '100200300',
+    pageName: 'Padaria Teste',
+    igUserId,
+    igUsername: igUserId ? 'padariateste' : '',
+    tokenSealed: await seal(t.env.CHANNEL_SECRET ?? '', 'token-de-pagina-de-teste-123456'),
+    createdAt: NOW,
+  });
 }

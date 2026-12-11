@@ -2,17 +2,16 @@ import { Hono } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import { getDb } from '../db/client';
 import type { AppBindings } from '../env';
-import { baseNow } from '../lib/clock';
+import { baseNow, usageDay } from '../lib/clock';
 import { AppError } from '../lib/errors';
 import { listActivity } from '../services/activity';
+import { accountOf } from '../services/connections';
 import { createClient, clientInput, deleteClient, findClient, listClients, renameClient } from '../services/clients';
-import { advanceClock } from '../services/demo';
 import { postsToCsv, postsToJson } from '../services/export';
 import { listPosts } from '../services/posts';
 import { buildState, clientDto } from '../services/state';
 import { usageSummary } from '../services/usage';
-import { usageDay } from '../lib/clock';
-import { z } from 'zod';
+import { channelRoutes } from './channel';
 import { generateRoutes } from './generate';
 import { ctxOf, readBody } from './http';
 import { postRoutes } from './posts';
@@ -64,6 +63,7 @@ clientRoutes.get('/:cid/conta', async (c) => {
     negocio: ctx.client.name,
     uso: { geracoes: uso.total, geracoesHoje: uso.hoje },
     atividade: await listActivity(ctx.db, ctx.client.id),
+    canal: await accountOf(ctx.db, ctx.client.id),
   });
 });
 
@@ -77,12 +77,6 @@ clientRoutes.get('/:cid/exportar.json', async (c) => {
   return c.body(body, 200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="dial-escaleta.json"' });
 });
 
-const advanceInput = z.object({ para: z.string() });
-clientRoutes.post('/:cid/demo/avancar', async (c) => {
-  const body = await readBody(c, advanceInput);
-  if ('response' in body) return body.response;
-  return c.json(await advanceClock(getDb(c.env.DB), c.env, c.get('client'), body.data.para));
-});
-
+clientRoutes.route('/:cid/canal', channelRoutes);
 clientRoutes.route('/:cid/posts', postRoutes);
 clientRoutes.route('/:cid', generateRoutes);

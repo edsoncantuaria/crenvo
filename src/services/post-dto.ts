@@ -14,6 +14,7 @@ export interface PostDto {
   tags: string[];
   canal: string;
   erro: string;
+  link: string;
   imagem: { nome: string; url: string } | null;
 }
 
@@ -28,6 +29,7 @@ export function toPostDto(row: PostListRow): PostDto {
     tags: JSON.parse(row.tagsJson) as string[],
     canal: row.channel,
     erro: row.error,
+    link: row.externalUrl,
     imagem: row.imageName
       ? { nome: row.imageName, url: `/api/clientes/${row.clientId}/posts/${row.id}/imagem?v=${row.updatedAt}` }
       : null,

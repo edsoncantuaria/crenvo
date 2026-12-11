@@ -14,13 +14,22 @@ CREATE TABLE `clients` (
 	`user_id` text NOT NULL,
 	`name` text NOT NULL,
 	`tags_json` text DEFAULT '[]' NOT NULL,
-	`demo` integer DEFAULT false NOT NULL,
-	`clock_offset_ms` integer DEFAULT 0 NOT NULL,
 	`created_at` integer NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE INDEX `clients_user_idx` ON `clients` (`user_id`);--> statement-breakpoint
+CREATE TABLE `connections` (
+	`client_id` text PRIMARY KEY NOT NULL,
+	`page_id` text NOT NULL,
+	`page_name` text NOT NULL,
+	`ig_user_id` text DEFAULT '' NOT NULL,
+	`ig_username` text DEFAULT '' NOT NULL,
+	`token_sealed` text NOT NULL,
+	`created_at` integer NOT NULL,
+	FOREIGN KEY (`client_id`) REFERENCES `clients`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
 CREATE TABLE `password_resets` (
 	`token_hash` text PRIMARY KEY NOT NULL,
 	`user_id` text NOT NULL,
@@ -40,6 +49,7 @@ CREATE TABLE `posts` (
 	`tags_json` text DEFAULT '[]' NOT NULL,
 	`channel` text NOT NULL,
 	`error` text DEFAULT '' NOT NULL,
+	`external_url` text DEFAULT '' NOT NULL,
 	`image_name` text DEFAULT '' NOT NULL,
 	`image_mime` text DEFAULT '' NOT NULL,
 	`image_data` text DEFAULT '' NOT NULL,

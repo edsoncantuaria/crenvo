@@ -23,7 +23,7 @@ export const CHANNELS = [
 export const CHANNEL_IDS = ['ig-feed', 'ig-stories', 'fb'] as const;
 export type ChannelId = (typeof CHANNEL_IDS)[number];
 
-export const STATUSES = ['rascunho', 'grade', 'no-ar', 'falha'] as const;
+export const STATUSES = ['rascunho', 'grade', 'enviando', 'no-ar', 'falha'] as const;
 export type Status = (typeof STATUSES)[number];
 
 export interface Slot {
@@ -105,8 +105,26 @@ export function checkSchedule(
 const STATUS_LABELS: Record<Status, string> = {
   rascunho: 'Na gaveta',
   grade: 'Na grade',
-  'no-ar': 'No ar · demo',
+  enviando: 'Enviando',
+  'no-ar': 'No ar',
   falha: 'Falhou',
 };
 export const statusLabel = (s: Status): string => STATUS_LABELS[s];
 export const channelLabel = (id: string): string => CHANNELS.find((c) => c.id === id)?.label ?? CHANNELS[0].label;
+
+/** Prazo do brief ("até as 18h", "até às 18h30") em minutos desde 00:00; 0 quando não há. */
+export function deadlineOf(brief: string): number {
+  const m = /até (?:as|às) (\d{1,2})h(?:(\d{2}))?/i.exec(brief);
+  return m ? Number(m[1]) * 60 + Number(m[2] ?? 0) : 0;
+}
+
+export type ChannelProblem = 'canal_nao_conectado' | 'instagram_nao_vinculado' | 'imagem_obrigatoria' | 'imagem_nao_jpeg';
+
+/** O que impede um post de entrar na grade, dado a conta conectada e a imagem. */
+export function channelProblem(channel: string, account: { igUserId: string } | null, imageMime: string): ChannelProblem | null {
+  if (!account) return 'canal_nao_conectado';
+  if (channel === 'fb') return null;
+  if (!account.igUserId) return 'instagram_nao_vinculado';
+  if (!imageMime) return 'imagem_obrigatoria';
+  return imageMime === 'image/jpeg' ? null : 'imagem_nao_jpeg';
+}

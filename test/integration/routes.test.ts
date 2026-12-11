@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../../src/index';
 import { createTestDb, type TestDb } from '../helpers/db';
 
@@ -7,6 +7,7 @@ beforeEach(async () => {
   t = await createTestDb();
 });
 afterEach(async () => {
+  vi.restoreAllMocks();
   await t.close();
 });
 
@@ -30,7 +31,7 @@ const firstClient = async (cookie: string): Promise<string> => {
   const list = await call('/api/clientes', { cookie });
   return ((list.json.clientes as Array<{ id: string }>)[0] as { id: string }).id;
 };
-const post = { titulo: 'Pão novo', texto: 'Pão novo saindo às 17h.', tags: ['padaria'], canal: 'ig-feed' };
+const post = { titulo: 'Pão novo', texto: 'Pão novo saindo às 17h.', tags: ['padaria'], canal: 'fb' };
 
 describe('autenticação e autorização por dono', () => {
   it('as rotas do app exigem sessão e o cookie é HttpOnly', async () => {
@@ -87,6 +88,18 @@ describe('posts, geração e exportação pela API', () => {
   it('fluxo: gerar, salvar, agendar, ver no estado e exportar', async () => {
     const cookie = await signUp('a@exemplo.test');
     const cid = await firstClient(cookie);
+    t.env.OPENROUTER_API_KEY = 'k';
+    t.env.OPENROUTER_MODEL = 'modelo';
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
+      new Response(
+        String(url).startsWith('https://graph.teste')
+          ? '{"name":"Padaria Teste"}'
+          : JSON.stringify({ choices: [{ message: { content: '{"texto":"Pão de queijo quentinho.","hashtags":["padaria"]}' } }] }),
+      ),
+    );
+    const conectado = await call(`/api/clientes/${cid}/canal`, { method: 'PUT', cookie, body: { pageId: '100200300', token: 'token-de-pagina-de-teste-123456' } });
+    expect(conectado).toMatchObject({ status: 200, json: { canal: { pageName: 'Padaria Teste' } } });
+    expect(conectado.text).not.toContain('token-de-pagina');
     const gerado = await call(`/api/clientes/${cid}/gerar`, { method: 'POST', cookie, body: { brief: 'promoção de pão de queijo, 6 por R$ 9, só hoje até as 18h', tom: 'direto' } });
     expect(gerado.status).toBe(200);
     expect(gerado.json).toMatchObject({ prazo: 18 * 60 });

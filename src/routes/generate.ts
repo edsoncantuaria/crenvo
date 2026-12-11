@@ -1,13 +1,12 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppBindings } from '../env';
-import { RULES, titleOf } from '../domain/rules';
+import { RULES, deadlineOf, titleOf } from '../domain/rules';
 import { usageDay } from '../lib/clock';
 import { AppError } from '../lib/errors';
 import { hit } from '../lib/rate-limit';
 import { MINUTE } from '../lib/time';
 import { generatePost, rewritePost, type GeneratedText } from '../services/ai';
-import { deadlineOf } from '../services/ai-stub';
 import { refundGeneration, reserveGeneration } from '../services/usage';
 import { ctxOf, readBody } from './http';
 

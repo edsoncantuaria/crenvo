@@ -2,15 +2,16 @@ import { and, eq, getTableColumns } from 'drizzle-orm';
 import type { AppDb } from '../db/client';
 import { posts } from '../db/schema';
 import type { CreatePostInput, UpdatePostInput, WhenInput } from '../domain/post-input';
-import { RULES, checkSchedule, nextFree, type Slot, type Status } from '../domain/rules';
+import { RULES, channelProblem, checkSchedule, nextFree, type Slot, type Status } from '../domain/rules';
 import type { ClientRow } from '../env';
 import { AppError } from '../lib/errors';
 import { addDays, minutesOf } from '../lib/time';
 import { logActivity } from './activity';
+import { accountOf } from './connections';
 import { parseImage } from './images';
 import { toPostDto, type PostListRow } from './post-dto';
 
-/** Tudo que uma operação precisa saber do cliente e do relógio dele. */
+/** Tudo que uma operação precisa saber do cliente e do instante atual. */
 export interface ClientCtx {
   db: AppDb;
   client: ClientRow;
@@ -63,9 +64,17 @@ async function place(ctx: ClientCtx, when: WhenInput, ignoreId?: string): Promis
   return { status: 'grade', dia: when.dia, hora: when.hora };
 }
 
+/** Só entra na grade o que a rede vai aceitar: conta conectada e, no Instagram, imagem JPEG. */
+async function assertPublishable(ctx: ClientCtx, placement: Placement, channel: string, imageMime: string): Promise<void> {
+  if (placement.status !== 'grade') return;
+  const problem = channelProblem(channel, await accountOf(ctx.db, ctx.client.id), imageMime);
+  if (problem) throw new AppError(problem, 422);
+}
+
 export async function createPost(ctx: ClientCtx, input: CreatePostInput) {
   const placement = await place(ctx, input.quando ?? { tipo: 'gaveta' });
   const image = input.imagem ? parseImage(input.imagem) : null;
+  await assertPublishable(ctx, placement, input.canal, image?.mime ?? '');
   const id = crypto.randomUUID();
   await ctx.db.insert(posts).values({
     id,
@@ -86,6 +95,11 @@ export async function createPost(ctx: ClientCtx, input: CreatePostInput) {
   return toPostDto(await loadRow(ctx, id));
 }
 
+function assertEditable(status: string): void {
+  if (status === 'no-ar') throw new AppError('post_no_ar', 409);
+  if (status === 'enviando') throw new AppError('post_enviando', 409);
+}
+
 const ACTIVITY_VERB: Record<string, string> = {
   'rascunho>grade': 'Agendado',
   'falha>grade': 'Reagendado após falha',
@@ -97,7 +111,7 @@ const ACTIVITY_VERB: Record<string, string> = {
 
 export async function updatePost(ctx: ClientCtx, id: string, input: UpdatePostInput) {
   const row = await loadRow(ctx, id);
-  if (row.status === 'no-ar') throw new AppError('post_no_ar', 409);
+  assertEditable(row.status);
   const placement: Placement = input.quando
     ? await place(ctx, input.quando, id)
     : { status: row.status as Status, dia: row.dia, hora: row.hora };
@@ -106,7 +120,8 @@ export async function updatePost(ctx: ClientCtx, id: string, input: UpdatePostIn
     input.imagem === undefined
       ? {}
       : { imageName: image?.name ?? '', imageMime: image?.mime ?? '', imageData: image?.data ?? '' };
-  await ctx.db
+  await assertPublishable(ctx, placement, input.canal, input.imagem === undefined ? row.imageMime : (image?.mime ?? ''));
+  const changed = await ctx.db
     .update(posts)
     .set({
       ...placement,
@@ -118,7 +133,9 @@ export async function updatePost(ctx: ClientCtx, id: string, input: UpdatePostIn
       updatedAt: ctx.nowMs,
       ...imageChange,
     })
-    .where(eq(posts.id, id));
+    .where(and(eq(posts.id, id), eq(posts.status, row.status)))
+    .returning({ id: posts.id });
+  if (changed.length === 0) throw new AppError('post_enviando', 409);
   const verb = ACTIVITY_VERB[`${row.status}>${placement.status}`] ?? 'Editado';
   await logActivity(ctx.db, ctx.client.id, ctx.nowMs, `${verb}: ${input.titulo}`);
   return toPostDto(await loadRow(ctx, id));
@@ -129,6 +146,7 @@ export async function retryPost(ctx: ClientCtx, id: string) {
   const row = await loadRow(ctx, id);
   if (row.status !== 'falha') throw new AppError('post_nao_falhou', 409);
   const placement = await place(ctx, { tipo: 'proximo-livre' }, id);
+  await assertPublishable(ctx, placement, row.channel, row.imageMime);
   await ctx.db.update(posts).set({ ...placement, error: '', updatedAt: ctx.nowMs }).where(eq(posts.id, id));
   await logActivity(ctx.db, ctx.client.id, ctx.nowMs, `Reagendado após falha: ${row.title}`);
   return toPostDto(await loadRow(ctx, id));
@@ -136,6 +154,7 @@ export async function retryPost(ctx: ClientCtx, id: string) {
 
 export async function removePost(ctx: ClientCtx, id: string, verb = 'Excluído'): Promise<void> {
   const row = await loadRow(ctx, id);
+  if (row.status === 'enviando') throw new AppError('post_enviando', 409);
   await ctx.db.delete(posts).where(eq(posts.id, id));
   await logActivity(ctx.db, ctx.client.id, ctx.nowMs, `${verb}: ${row.title}`);
 }
@@ -153,6 +172,7 @@ export async function duplicatePost(ctx: ClientCtx, id: string) {
     dia: '',
     hora: '',
     error: '',
+    externalUrl: '',
     createdAt: ctx.nowMs,
     updatedAt: ctx.nowMs,
   });

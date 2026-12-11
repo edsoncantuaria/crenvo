@@ -2,7 +2,7 @@ import type { Context } from 'hono';
 import type { ZodType, ZodTypeDef } from 'zod';
 import { getDb } from '../db/client';
 import type { AppBindings } from '../env';
-import { clientNow } from '../lib/clock';
+import { baseNow } from '../lib/clock';
 import { localParts } from '../lib/time';
 import type { ClientCtx } from '../services/posts';
 
@@ -22,9 +22,9 @@ export async function readBody<T>(
 
 export const clientIp = (c: Ctx): string => c.req.header('cf-connecting-ip') ?? 'local';
 
-/** Contexto da operação: banco, cliente da URL e o relógio dele. */
+/** Contexto da operação: banco, cliente da URL e o instante atual. */
 export function ctxOf(c: Ctx): ClientCtx {
   const client = c.get('client');
-  const nowMs = clientNow(c.env, client);
+  const nowMs = baseNow(c.env);
   return { db: getDb(c.env.DB), client, nowMs, clock: localParts(nowMs) };
 }

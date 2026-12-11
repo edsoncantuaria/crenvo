@@ -28,7 +28,7 @@ export async function createTestDb(overrides: Partial<Env> = {}): Promise<TestDb
   for (const statement of MIGRATION.split('--> statement-breakpoint')) {
     if (statement.trim()) await d1.prepare(statement).run();
   }
-  const env = { DB: d1, APP_URL: 'http://localhost:8790', AI_STUB: '1', NOW_ISO: NOW_ISO, ...overrides } as Env;
+  const env = { DB: d1, APP_URL: 'http://localhost:8790', NOW_ISO, CHANNEL_PROVIDER: 'meta', CHANNEL_SECRET: 'segredo-de-teste-com-32-caracteres', META_GRAPH_URL: 'https://graph.teste', ...overrides } as Env;
   return { db: getDb(d1), d1, env, close: () => mf.dispose() };
 }
 

@@ -33,7 +33,7 @@ describe('teto diário de gerações', () => {
 });
 
 describe('geração com modelo (OpenRouter por variável de ambiente)', () => {
-  const env = () => ({ ...t.env, AI_STUB: undefined, OPENROUTER_API_KEY: 'k', OPENROUTER_MODEL: 'free/modelo:free', OPENROUTER_FALLBACK_MODEL: 'barato/modelo' });
+  const env = () => ({ ...t.env, OPENROUTER_API_KEY: 'k', OPENROUTER_MODEL: 'free/modelo:free', OPENROUTER_FALLBACK_MODEL: 'barato/modelo' });
 
   it('usa o modelo gratuito e normaliza as hashtags', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(answer('Pão de queijo quentinho.'));

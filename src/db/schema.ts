@@ -47,10 +47,6 @@ export const clients = sqliteTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     tagsJson: text('tags_json').notNull().default('[]'),
-    /** Cliente de demonstração: mostra o relógio simulado. */
-    demo: integer('demo', { mode: 'boolean' }).notNull().default(false),
-    /** Deslocamento do relógio simulado (só clientes de demonstração). */
-    clockOffsetMs: integer('clock_offset_ms').notNull().default(0),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [index('clients_user_idx').on(t.userId)],
@@ -63,7 +59,7 @@ export const posts = sqliteTable(
     clientId: text('client_id')
       .notNull()
       .references(() => clients.id, { onDelete: 'cascade' }),
-    /** rascunho | grade | no-ar | falha */
+    /** rascunho | grade | enviando | no-ar | falha */
     status: text('status').notNull(),
     /** Dia e hora locais (America/Sao_Paulo) no formato AAAA-MM-DD e HH:MM; vazios no rascunho. */
     dia: text('dia').notNull().default(''),
@@ -73,6 +69,8 @@ export const posts = sqliteTable(
     tagsJson: text('tags_json').notNull().default('[]'),
     channel: text('channel').notNull(),
     error: text('error').notNull().default(''),
+    /** Endereço do post publicado na rede. */
+    externalUrl: text('external_url').notNull().default(''),
     imageName: text('image_name').notNull().default(''),
     imageMime: text('image_mime').notNull().default(''),
     /** Imagem em base64; fica fora das listagens e sai por rota própria. */
@@ -110,3 +108,16 @@ export const usage = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.clientId, t.dia] })],
 );
+
+/** Conta da rede conectada a um cliente. O token fica cifrado e nunca volta para o navegador. */
+export const connections = sqliteTable('connections', {
+  clientId: text('client_id')
+    .primaryKey()
+    .references(() => clients.id, { onDelete: 'cascade' }),
+  pageId: text('page_id').notNull(),
+  pageName: text('page_name').notNull(),
+  igUserId: text('ig_user_id').notNull().default(''),
+  igUsername: text('ig_username').notNull().default(''),
+  tokenSealed: text('token_sealed').notNull(),
+  createdAt: integer('created_at').notNull(),
+});

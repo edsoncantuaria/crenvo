@@ -35,7 +35,7 @@ function historySql(clientId) {
 }
 
 function writeHistory(persist, clientId) {
-  const dir = mkdtempSync(join(tmpdir(), 'dial-seed-'));
+  const dir = mkdtempSync(join(tmpdir(), 'tavri-seed-'));
   const file = join(dir, 'historico.sql');
   writeFileSync(file, historySql(clientId));
   execFileSync('npx', ['wrangler', 'd1', 'execute', 'tavri-db', '--local', '--persist-to', persist, '--file', file], { stdio: 'pipe' });

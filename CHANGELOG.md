@@ -9,6 +9,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Publicação só pelo cron, sem envio duplicado.
 - Interface: área de trabalho em manteiga, agendamento no topo da edição, "Novo brief" na barra do celular, contagem nos filtros, hashtags nos cartões, prévia no formato de publicação, ações do rascunho fixas e exemplos de brief.
 - Clientes com nome repetido passam a ser recusados.
+- **Renomeação do projeto: Dial → Tavri** — novo nome, cookie de sessão alterado de `dial_session` para `tavri_session`, banco D1 renomeado para `tavri-db`, e-mail `MAIL_FROM` atualizado para `tavri@exemplo.test`.
 
 ## [1.0.0] - 2026-12-11
 

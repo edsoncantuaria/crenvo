@@ -2,7 +2,7 @@
 
 ## Revisão de UX após a reprovação do app
 
-- Área de trabalho em manteiga (`--campo: #f8f0b0`), não creme: a identidade do Dial é a mesma da landing, com menos saturação.
+- Área de trabalho em manteiga (`--campo: #f8f0b0`), não creme: a identidade do Tavri é a mesma da landing, com menos saturação.
 - Nome de cliente é único por conta (`nome_repetido`).
 - Na gaveta lateral e no rascunho, canal, dia, horário e imagem vêm antes do texto longo: agendar sem ver quando é o erro mais caro.
 - No celular, "Novo brief" mora na barra de baixo (o botão flutuante cobria cartões) e os rascunhos vêm depois da régua.
@@ -27,7 +27,7 @@ Repositórios de referência desta issue: `cloudflare/workers-sdk` (exemplos e t
 - **Canal real escolhido por ambiente.** `CHANNEL_PROVIDER=meta` usa a Graph API (Instagram e Página). Os testes apontam `META_GRAPH_URL` para um dublê; não há canal falso no código do app.
 - **Token colado, não OAuth.** A pessoa informa ID e token da Página, verificados na hora e guardados com AES-GCM. OAuth exigiria um app da Meta aprovado do operador.
 - **Imagem por link assinado.** A Meta baixa a imagem de `/midia/:id` com assinatura HMAC válida por 1 hora.
-- **Sem webhook.** O Dial só envia; não recebe eventos da Meta.
+- **Sem webhook.** O Tavri só envia; não recebe eventos da Meta.
 - **IA por variável de ambiente.** `OPENROUTER_MODEL` (gratuito) e `OPENROUTER_FALLBACK_MODEL` (barato); timeout de 20 s; erros `ia_indisponivel` e `ia_nao_configurada` com mensagem clara. Os testes apontam `OPENROUTER_URL` para um dublê.
 - **Teto de gerações por dia e cliente (30).** A reserva é atômica e é devolvida se a IA falhar. O custo mostrado (US$ 0,00004 por geração) é estimativa, não fatura.
 - **E-mail por SMTP nativo.** Cliente SMTP pequeno sobre `cloudflare:sockets` (STARTTLS, TLS implícito ou sem TLS), com proteção contra injeção de cabeçalho. Em vez de um relay externo, a recuperação de senha depende só de variáveis de ambiente.

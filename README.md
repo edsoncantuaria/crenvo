@@ -1,12 +1,12 @@
-# Dial
+# Tavri
 
-> Escreva o brief, revise o texto e as hashtags e deixe o post na grade. O Dial publica no horário, como uma escaleta de rádio.
+> Escreva o brief, revise o texto e as hashtags e deixe o post na grade. O Tavri publica no horário, como uma escaleta de rádio.
 
 [English](README.en.md) · **Português**
 
-![Dial: escaleta do dia, gaveta de edição e mural](docs/assets/preview.gif)
+![Tavri: escaleta do dia, gaveta de edição e mural](docs/assets/preview.gif)
 
-Dial é um gerador e agendador de posts com IA para pequenos negócios e social media freelancers. Você descreve o que quer comunicar (o *brief*), a IA devolve texto e hashtags editáveis, e o post entra numa **escaleta** por horário. Na hora marcada ele é publicado no **Instagram** ou na **Página do Facebook** do cliente pela Graph API da Meta, e o **mural** guarda o histórico com o link da publicação.
+O Tavri é um gerador e agendador de posts com IA para pequenos negócios e social media freelancers. Você descreve o que quer comunicar (o *brief*), a IA devolve texto e hashtags editáveis, e o post entra numa **escaleta** por horário. Na hora marcada ele é publicado no **Instagram** ou na **Página do Facebook** do cliente pela Graph API da Meta, e o **mural** guarda o histórico com o link da publicação.
 
 ## Telas
 
@@ -54,17 +54,17 @@ Sem a configuração de um serviço, a ação que depende dele falha com mensage
 
 1. Tenha uma Página do Facebook. Para o Instagram, ligue a ela uma conta **profissional** (comercial ou criador).
 2. Em developers.facebook.com, crie um app e gere um token de acesso **da Página** com `pages_manage_posts`, `pages_read_engagement`, `instagram_basic` e `instagram_content_publish`. Use um token de longa duração. Para Páginas de terceiros, a Meta exige a análise do app.
-3. No Dial, abra **Conta → Canal de publicação**, informe o ID da Página e o token. O Dial confere os dois na Meta antes de guardar.
+3. No Tavri, abra **Conta → Canal de publicação**, informe o ID da Página e o token. O Tavri confere os dois na Meta antes de guardar.
 
-O Instagram exige imagem; o Facebook publica com ou sem. Não há webhook: o Dial só envia.
+O Instagram exige imagem; o Facebook publica com ou sem. Não há webhook: o Tavri só envia.
 
 ## Publicar em produção (Cloudflare)
 
 ```bash
 npx wrangler login
-npx wrangler d1 create dial-db        # copie o database_id para wrangler.toml
+npx wrangler d1 create tavri-db        # copie o database_id para wrangler.toml
 # em wrangler.toml, [vars]: troque APP_URL pelo endereço https final
-npx wrangler d1 migrations apply dial-db --remote
+npx wrangler d1 migrations apply tavri-db --remote
 for nome in CHANNEL_SECRET OPENROUTER_API_KEY SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS MAIL_FROM; do
   npx wrangler secret put "$nome"
 done

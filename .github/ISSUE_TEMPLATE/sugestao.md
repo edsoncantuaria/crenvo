@@ -1,6 +1,6 @@
 ---
 name: Sugestão
-about: Ideia para o Dial
+about: Ideia para o Tavri
 ---
 
 **Problema que a ideia resolve**

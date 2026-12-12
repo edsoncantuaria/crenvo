@@ -18,4 +18,4 @@ Abra um aviso privado de vulnerabilidade na aba **Security** do repositório, ou
 
 - O token da Página é cifrado (AES-GCM) com chave derivada de `CHANNEL_SECRET`, não volta para o navegador e é apagado ao desconectar ou excluir o cliente. Vai para a Meta no cabeçalho, nunca na URL.
 - A imagem enviada à Meta sai por um link assinado que expira em 1 hora.
-- Não há webhook: o Dial não recebe chamadas de provedores.
+- Não há webhook: o Tavri não recebe chamadas de provedores.

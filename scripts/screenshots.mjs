@@ -1,4 +1,5 @@
-/* Gera capturas/<tela>-<largura>.png nas quatro larguras, com servidor local próprio, dublês de provedores e relógio fixo. */
+/* Gera capturas/<tela>-<largura>.png nas quatro larguras, com servidor local próprio, dublês de provedores e relógio fixo.
+   Também gera public/img/editor.png (1200x750), editor-390.png (390x760) e og.png (1200x630) a partir do app renomeado. */
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -25,9 +26,37 @@ async function esperarServidor() {
   throw new Error('servidor não subiu');
 }
 
+async function esperarStub() {
+  for (let i = 0; i < 60; i += 1) {
+    try { if ((await fetch('http://127.0.0.1:47613/_health')).ok) return; } catch { /* ainda subindo */ }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error('stub não subiu');
+}
+
 async function capturar(page, nome, largura, opcoes = {}) {
   await page.waitForTimeout(1000);
   await page.screenshot({ path: `capturas/${nome}-${largura}.png`, fullPage: opcoes.fullPage ?? false });
+}
+
+/** Captura o editor aberto na escaleta em viewport específica. */
+async function capturarEditor(page, largura, altura, caminho) {
+  await page.goto(`${BASE}/escaleta.html`);
+  await page.locator('.faixa').first().waitFor();
+  await page.locator('.faixa__abrir', { hasText: '10 pães' }).click();
+  await page.waitForTimeout(800);
+  await page.setViewportSize({ width: largura, height: altura });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: caminho });
+}
+
+/** Captura o hero da landing para og.png (1200x630). */
+async function capturarOg(page, caminho) {
+  await page.goto(`${BASE}/`);
+  await page.waitForTimeout(500);
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: caminho, clip: { x: 0, y: 0, width: 1200, height: 630 } });
 }
 
 async function publicas(browser, largura) {
@@ -71,13 +100,39 @@ mkdirSync('capturas', { recursive: true });
 let falhou = false;
 try {
   await esperarServidor();
+  await esperarStub();
   const browser = await chromium.launch();
+
+  // Cria contexto logado e semeia dados uma vez para usar nas capturas do editor
+  const ctxSeed = await browser.newContext({ viewport: { width: 1200, height: 750 }, locale: 'pt-BR' });
+  const email = `capturas-seed-${Date.now()}@exemplo.test`;
+  const reg = await ctxSeed.request.post(`${BASE}/api/auth/registrar`, { data: { negocio: NEGOCIO, email, senha: 'senha-capturas-1' } });
+  if (reg.status() !== 201) throw new Error(`registro seed: ${reg.status()} ${await reg.text()}`);
+  await seed(ctxSeed.request, BASE, PERSIST);
+
+  // Captura editor desktop (1200x750)
+  const pageEditor = await ctxSeed.newPage();
+  await capturarEditor(pageEditor, 1200, 750, 'public/img/editor.png');
+  await pageEditor.close();
+
+  // Captura editor mobile (390x760)
+  const pageEditorMobile = await ctxSeed.newPage({ viewport: { width: 390, height: 760 } });
+  await capturarEditor(pageEditorMobile, 390, 760, 'public/img/editor-390.png');
+  await pageEditorMobile.close();
+
+  await ctxSeed.close();
+
+  // Captura og.png (não precisa de login)
+  const pageOg = await browser.newPage({ viewport: { width: 1200, height: 630 }, locale: 'pt-BR' });
+  await capturarOg(pageOg, 'public/img/og.png');
+  await pageOg.close();
+
   for (const largura of LARGURAS) {
     await publicas(browser, largura);
     await app(browser, largura);
   }
   await browser.close();
-  console.warn(`capturas/ pronto: ${LARGURAS.length} larguras`);
+  console.warn(`capturas/ pronto: ${LARGURAS.length} larguras + public/img/editor.png + public/img/editor-390.png + public/img/og.png`);
 } catch (erro) {
   falhou = true;
   console.error(erro);

@@ -4,9 +4,60 @@ window.Tavri = window.Tavri || {};
   const TIPOS_DE_IMAGEM = "image/*";
 
   function opcoes(valores, escolhido, vazio) {
-    return `${vazio ? '<option value="">Escolher</option>' : ""}${valores.map(([v, rotulo]) => `<option value="${v}" ${v === escolhido ? "selected" : ""}>${rotulo}</option>`).join("")}`;
+    const itens = vazio ? [["", "Escolher"], ...valores] : valores;
+    return itens.map(([v, rotulo]) => `<li role="option" data-valor="${v}" aria-selected="${v === escolhido}">${rotulo}</li>`).join("");
   }
-  const opcoesDia = (dia) => opcoes(Array.from({ length: Tavri.regras.diasAFrente + 1 }, (_, n) => { const i = Tavri.diaInfo(Tavri.somarDias(Tavri.hoje, n)); return [i.id, i.hoje ? i.sel.replace(/^\S+/, "Hoje,").replace(",,", ",") : i.sel]; }), dia, true);
+  function selecao(nome, id, lock, rotuloAtual, lista) {
+    return `<div class="selecao" data-selecao>
+      <button type="button" class="select selecao-botao" id="${id(nome)}" data-selecao-botao aria-haspopup="listbox" aria-expanded="false" ${lock}><span data-selecao-rotulo>${rotuloAtual}</span><span class="selecao-seta" aria-hidden="true"></span></button>
+      <ul class="selecao-lista" data-selecao-lista role="listbox" hidden>${lista}</ul>
+    </div>`;
+  }
+  function rotuloDe(valores, escolhido, vazio) {
+    const achado = valores.find(([v]) => v === escolhido);
+    return achado ? achado[1] : vazio ? "Escolher" : "";
+  }
+  function ligarSelecoes(raiz, valoresIniciais) {
+    raiz.querySelectorAll("[data-selecao]").forEach((caixa) => {
+      const botao = caixa.querySelector("[data-selecao-botao]");
+      const lista = caixa.querySelector("[data-selecao-lista]");
+      const itens = [...lista.querySelectorAll("[role=option]")];
+      botao.value = valoresIniciais[botao.id] ?? "";
+      let ativa = Math.max(0, itens.findIndex((i) => i.getAttribute("aria-selected") === "true"));
+      const pintar = () => itens.forEach((i, n) => i.classList.toggle("ativa", n === ativa));
+      const fechar = () => { lista.hidden = true; botao.setAttribute("aria-expanded", "false"); };
+      const abrir = () => {
+        if (botao.disabled) return;
+        ativa = Math.max(0, itens.findIndex((i) => i.getAttribute("aria-selected") === "true"));
+        pintar(); lista.hidden = false; botao.setAttribute("aria-expanded", "true");
+        const fora = (e) => { if (!caixa.contains(e.target)) { fechar(); document.removeEventListener("mousedown", fora); } };
+        document.addEventListener("mousedown", fora);
+      };
+      const escolher = (item) => {
+        itens.forEach((i) => i.setAttribute("aria-selected", String(i === item)));
+        botao.querySelector("[data-selecao-rotulo]").textContent = item.textContent.trim();
+        botao.value = item.dataset.valor;
+        fechar(); botao.focus();
+        botao.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      botao.addEventListener("click", () => (lista.hidden ? abrir() : fechar()));
+      botao.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (lista.hidden) abrir();
+          else { ativa = Math.min(itens.length - 1, Math.max(0, ativa + (e.key === "ArrowDown" ? 1 : -1))); pintar(); itens[ativa].scrollIntoView({ block: "nearest" }); }
+        } else if (e.key === "Escape") fechar();
+        else if ((e.key === "Enter" || e.key === " ") && !lista.hidden) { e.preventDefault(); escolher(itens[ativa]); }
+        else if (e.key === "Home" && !lista.hidden) { ativa = 0; pintar(); }
+        else if (e.key === "End" && !lista.hidden) { ativa = itens.length - 1; pintar(); }
+      });
+      itens.forEach((item, n) => {
+        item.addEventListener("mouseenter", () => { ativa = n; pintar(); });
+        item.addEventListener("mousedown", (e) => { e.preventDefault(); escolher(item); });
+      });
+    });
+  }
+  const dias = () => Array.from({ length: Tavri.regras.diasAFrente + 1 }, (_, n) => { const i = Tavri.diaInfo(Tavri.somarDias(Tavri.hoje, n)); return [i.id, i.hoje ? i.sel.replace(/^\S+/, "Hoje,").replace(",,", ",") : i.sel]; });
 
   function html(o, post, id, lock) {
     const ia = o.somenteLeitura ? "" : `
@@ -18,10 +69,10 @@ window.Tavri = window.Tavri || {};
         </div>`;
     const agenda = `
       <div class="agenda" data-campo style="--area: agenda">
-        <div class="field"><label for="${id("canal")}">Canal de destino <button data-info="Para onde o post vai quando a agulha passar, na conta conectada em Conta. O Instagram exige uma imagem." data-rotulo="Sobre o canal de destino"></button></label><select class="select" id="${id("canal")}" ${lock}>${opcoes(Tavri.regras.canais.map((c) => [c.id, c.label]), post.canal)}</select></div>
+        <div class="field"><label for="${id("canal")}">Canal de destino <button data-info="Para onde o post vai quando a agulha passar, na conta conectada em Conta. O Instagram exige uma imagem." data-rotulo="Sobre o canal de destino"></button></label>${selecao("canal", id, lock, rotuloDe(Tavri.regras.canais.map((c) => [c.id, c.label]), post.canal), opcoes(Tavri.regras.canais.map((c) => [c.id, c.label]), post.canal))}</div>
         <div class="dupla">
-          <div class="field"><label for="${id("dia")}">Dia</label><select class="select" id="${id("dia")}" ${lock}>${opcoesDia(post.dia)}</select></div>
-          <div class="field"><label for="${id("hora")}">Horário</label><select class="select" id="${id("hora")}" ${lock}>${opcoes(Tavri.regras.horarios.map((h) => [h, h]), post.hora, true)}</select></div>
+          <div class="field"><label for="${id("dia")}">Dia</label>${selecao("dia", id, lock, rotuloDe(dias(), post.dia, true), opcoes(dias(), post.dia, true))}</div>
+          <div class="field"><label for="${id("hora")}">Horário</label>${selecao("hora", id, lock, rotuloDe(Tavri.regras.horarios.map((h) => [h, h]), post.hora, true), opcoes(Tavri.regras.horarios.map((h) => [h, h]), post.hora, true))}</div>
         </div>
         ${o.dica ? `<p class="hint" id="${id("dica")}">${Tavri.esc(o.dica)}</p>` : ""}
         <p class="err" id="${id("erro-agenda")}" hidden></p>
@@ -68,6 +119,7 @@ window.Tavri = window.Tavri || {};
     const campo = (n) => $(`#${id(n)}`);
     const texto = campo("texto");
     const titulo = campo("titulo");
+    ligarSelecoes(raiz, { [id("canal")]: post.canal, [id("dia")]: post.dia, [id("hora")]: post.hora });
     const canal = campo("canal");
     let tags = post.tags.slice();
     let imagem = post.imagem || null;
@@ -90,7 +142,7 @@ window.Tavri = window.Tavri || {};
       $("[data-chips]").innerHTML = tags.length ? tags.map((t, i) => `<li class="chip"><span>#${Tavri.esc(t)}</span>${o.somenteLeitura ? "" : `<button type="button" class="icon-btn" data-rm="${i}" aria-label="Remover #${Tavri.esc(t)}">${Tavri.icone("fechar")}</button>`}</li>`).join("") : '<li class="hint">Sem hashtags.</li>';
     }
     function pintarAnexo(resumo) {
-      const escolher = o.somenteLeitura ? "" : `<input class="visually-hidden" type="file" id="${id("arquivo")}" accept="${TIPOS_DE_IMAGEM}"><label class="btn btn--mini" for="${id("arquivo")}">${Tavri.icone("imagem")}${imagem ? "Trocar" : "Anexar imagem"}</label>`;
+      const escolher = o.somenteLeitura ? "" : `<input class="visually-hidden" type="file" id="${id("arquivo")}" accept="${TIPOS_DE_IMAGEM}" tabindex="-1" aria-hidden="true"><button type="button" class="btn btn--mini" data-escolher-arquivo>${Tavri.icone("imagem")}${imagem ? "Trocar" : "Anexar imagem"}</button>`;
       $("[data-anexo]").innerHTML = imagem
         ? `<img class="anexo__mini" src="${imagem.url}" alt="Imagem anexada: ${Tavri.esc(imagem.nome)}"><span class="anexo__nome">${Tavri.esc(imagem.nome)}${resumo ? `<br><span class="anexo__info">${Tavri.esc(resumo)}</span>` : ""}</span>${escolher}${o.somenteLeitura ? "" : `<button type="button" class="icon-btn" data-sem-imagem aria-label="Remover imagem ${Tavri.esc(imagem.nome)}">${Tavri.icone("fechar")}</button>`}`
         : `${escolher}<span class="hint">${o.somenteLeitura ? "Sem imagem." : "Pode ser uma foto do celular: o Tavri reduz sozinho."}</span>`;
@@ -110,7 +162,7 @@ window.Tavri = window.Tavri || {};
 
     async function anexar(arquivo) {
       if (!arquivo) return;
-      const rotulo = $(`label[for="${id("arquivo")}"]`);
+      const rotulo = $("[data-escolher-arquivo]");
       rotulo.setAttribute("aria-busy", "true");
       try {
         const reduzida = await Tavri.reduzirImagem(arquivo);
@@ -122,7 +174,7 @@ window.Tavri = window.Tavri || {};
         erroImagem(erro.message);
         rotulo.removeAttribute("aria-busy");
       }
-      const novo = $(`label[for="${id("arquivo")}"]`);
+      const novo = $("[data-escolher-arquivo]");
       if (novo) novo.focus();
     }
     function adicionar() {
@@ -156,7 +208,7 @@ window.Tavri = window.Tavri || {};
 
     texto.addEventListener("input", () => { contar(); Tavri.erroCampo($(`#${id("erro-texto")}`), texto, ""); mudou(); });
     titulo.addEventListener("input", () => { Tavri.erroCampo($(`#${id("erro-titulo")}`), titulo, ""); mudou(); });
-    raiz.addEventListener("change", (e) => { if (e.target.matches("select")) mudou(); });
+    raiz.addEventListener("change", (e) => { if (e.target.matches("[data-selecao-botao]")) mudou(); });
     $("[data-chips]").addEventListener("click", (e) => {
       const b = e.target.closest("[data-rm]");
       if (!b) return;
@@ -173,13 +225,14 @@ window.Tavri = window.Tavri || {};
       Tavri.menu($("[data-ajustar]"), Object.entries(Tavri.TONS_ROTULO).map(([modo, rotulo]) => ({ rotulo, icone: "brilho", acao: () => reescrever(modo) })));
       $("[data-desfazer]").addEventListener("click", (e) => { texto.value = anterior; e.currentTarget.hidden = true; contar(); mudou(); texto.focus(); });
       $("[data-anexo]").addEventListener("change", (e) => { if (e.target.type === "file") anexar(e.target.files[0]); });
+      $("[data-anexo]").addEventListener("click", (e) => { if (e.target.closest("[data-escolher-arquivo]")) campo("arquivo").click(); });
       $("[data-anexo]").addEventListener("click", (e) => {
         if (!e.target.closest("[data-sem-imagem]")) return;
         imagem = null;
         erroImagem("");
         pintarAnexo();
         mudou();
-        $(`label[for="${id("arquivo")}"]`).focus();
+        $("[data-escolher-arquivo]").focus();
       });
     }
     contar();

@@ -39,7 +39,8 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
 
     await expect(page.getByRole('button', { name: 'Colocar na grade' })).toBeDisabled();
     await expect(page.getByText('O Instagram exige uma imagem.')).toBeVisible();
-    await page.locator('#br-canal').selectOption('fb');
+    await page.locator('#br-canal').click();
+    await page.locator('[data-selecao-lista] [role=option][data-valor="fb"]').click();
     await page.getByRole('button', { name: 'Colocar na grade' }).click();
     await expect(page.locator('.sucesso .status--grade')).toBeVisible();
 
@@ -64,7 +65,8 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     await page.getByRole('button', { name: 'Salvar alterações' }).click();
     await expect(page.locator('#ed-texto')).toHaveAttribute('aria-invalid', 'true');
     await page.locator('#ed-texto').fill('Texto curto e válido para a vitrine.');
-    await page.locator('#ed-hora').selectOption('17:00');
+    await page.locator('#ed-hora').click();
+    await page.locator('[data-selecao-lista] [role=option][data-valor="17:00"]').click();
     await page.getByRole('button', { name: 'Salvar alterações' }).click();
     await expect(page.getByText(/Já existe um post às 17:00/)).toBeVisible();
   });
@@ -74,8 +76,10 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     await criarConta(request, { semear: true });
     await page.goto('/escaleta.html');
     await page.locator('.faixa__abrir', { hasText: '10 pães por R$ 12' }).click();
-    await page.locator('#ed-hora').selectOption('16:00');
-    await page.locator('#ed-canal').selectOption({ index: 1 });
+    await page.locator('#ed-hora').click();
+    await page.locator('[data-selecao-lista] [role=option][data-valor="16:00"]').click();
+    await page.locator('#ed-canal').click();
+    await page.locator('[data-selecao-lista] [role=option]').nth(1).click();
     await page.getByRole('button', { name: 'Salvar alterações' }).click();
     await expect(page.locator('.slot[data-hora="16:00"] .faixa', { hasText: '10 pães' })).toBeVisible();
 

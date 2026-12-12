@@ -59,7 +59,7 @@
   --e8: 4rem;
 
   /* forma */
-  --raio: 2px;
+  --raio: 6px;
   --chanfro: 14px;
   --alvo: 44px;
 
@@ -76,13 +76,13 @@
   --nav-h: 52px;
 }
 
-/* área de trabalho (escaleta, brief, mural, conta): manteiga clara, a mesma família da landing com menos saturação, para cansar menos a vista */
+/* área de trabalho (escaleta, brief, mural, conta): neutro quente denso; a manteiga fica como acento e na landing */
 :root[data-tema="claro"] body.app {
-  --campo: #f8f0b0;
-  --folha: #fffdf2;
-  --recuo: #efe596;
-  --linha: #cbbe5a;
-  --tinta-2: #3f3b1f;
+  --campo: #EDE8D8;
+  --folha: #FFFFFF;
+  --recuo: #F1ECDC;
+  --linha: #CFC4A0;
+  --tinta-2: #4A4632;
 }
 
 

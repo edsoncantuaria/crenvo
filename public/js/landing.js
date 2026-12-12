@@ -1,8 +1,8 @@
-/* Dial — landing: agulha ligada à rolagem (vai e volta) e exemplos de rascunho. */
-(function (Dial) {
+/* Tavri — landing: agulha ligada à rolagem (vai e volta) e exemplos de rascunho. */
+(function (Tavri) {
   const $ = (s) => document.querySelector(s);
-  Dial.publica = true;
-  Dial.marcar();
+  Tavri.publica = true;
+  Tavri.marcar();
 
   const INI = 7, FIM = 17, DE = 9 * 60 + 30, ATE = 16 * 60 + 20, PARADO = 12 * 60 + 40;
   const horas = $("#horas");
@@ -24,9 +24,9 @@
   function pintar() {
     pendente = false;
     const f = Math.max(0, Math.min(1, progresso()));
-    const min = Dial.reduzMovimento() ? PARADO : Math.round(DE + (ATE - DE) * f);
+    const min = Tavri.reduzMovimento() ? PARADO : Math.round(DE + (ATE - DE) * f);
     $("#agulha").style.transform = `translateY(${((min - INI * 60) / ((FIM - INI) * 60)) * regua.clientHeight}px)`;
-    $("#agulha-hora").textContent = Dial.hhmm(min);
+    $("#agulha-hora").textContent = Tavri.hhmm(min);
     let n = 0;
     faixas.forEach((el) => {
       const noAr = Number(el.dataset.min) <= min;
@@ -48,11 +48,11 @@
 
   function amostra() {
     const dados = new FormData($("#teste"));
-    const g = Dial.amostra(dados.get("recado"), dados.get("tom"));
+    const g = Tavri.amostra(dados.get("recado"), dados.get("tom"));
     $("#saida-texto").textContent = g.texto;
     $("#saida-tags").textContent = g.tags.map((t) => `#${t}`).join(" ");
-    $("#saida-cont").textContent = `${g.texto.length} / ${Dial.LIMITE_AMOSTRA} caracteres`;
+    $("#saida-cont").textContent = `${g.texto.length} / ${Tavri.LIMITE_AMOSTRA} caracteres`;
   }
   $("#teste").addEventListener("change", amostra);
   amostra();
-})(window.Dial);
+})(window.Tavri);

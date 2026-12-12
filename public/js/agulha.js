@@ -1,6 +1,6 @@
-/* Dial — agulha da escaleta: mede onde as faixas estão, posiciona a agulha pelo horário e anima o que entra no ar. */
-window.Dial = window.Dial || {};
-(function (Dial) {
+/* Tavri — agulha da escaleta: mede onde as faixas estão, posiciona a agulha pelo horário e anima o que entra no ar. */
+window.Tavri = window.Tavri || {};
+(function (Tavri) {
   const PASSA = 10; // minutos que a agulha leva para atravessar uma faixa depois do horário dela
   const $ = (s) => document.querySelector(s);
 
@@ -11,7 +11,7 @@ window.Dial = window.Dial || {};
     if (!faixas.length) return [];
     const base = regua.getBoundingClientRect().top;
     const vao = parseFloat(getComputedStyle(regua).getPropertyValue("--vao")); // o espaço entre faixas é onde a agulha anda
-    const a = faixas.map((s) => { const r = s.querySelector(".faixa").getBoundingClientRect(); return { t: Dial.min(s.dataset.hora), topo: r.top - base, fim: r.bottom - base }; });
+    const a = faixas.map((s) => { const r = s.querySelector(".faixa").getBoundingClientRect(); return { t: Tavri.min(s.dataset.hora), topo: r.top - base, fim: r.bottom - base }; });
     const lista = [[a[0].t - 60, a[0].topo - vao / 2]];
     a.forEach((f, i) => { lista.push([f.t, f.topo], [a[i + 1] ? Math.min(f.t + PASSA, a[i + 1].t - 1) : f.t + PASSA, f.fim]); });
     const ult = a[a.length - 1];
@@ -32,14 +32,14 @@ window.Dial = window.Dial || {};
     const p = medidos || pontos();
     a.hidden = !p.length;
     if (!p.length) return;
-    a.style.transform = `translateY(${yDe(Dial.min(hhmm), p)}px)`;
+    a.style.transform = `translateY(${yDe(Tavri.min(hhmm), p)}px)`;
     $("#agulha-hora").textContent = hhmm;
   }
 
-  const observador = new ResizeObserver(() => { if (!Dial.agulha.animando) posicionar(Dial.store.estado.relogio); });
+  const observador = new ResizeObserver(() => { if (!Tavri.agulha.animando) posicionar(Tavri.store.estado.relogio); });
   function voarParaMural(el) {
     const alvo = [...document.querySelectorAll("[data-conta]")].find((x) => x.offsetParent);
-    if (!alvo || !el.offsetParent || Dial.reduzMovimento()) return;
+    if (!alvo || !el.offsetParent || Tavri.reduzMovimento()) return;
     const r = el.getBoundingClientRect();
     const t = alvo.getBoundingClientRect();
     const clone = el.cloneNode(true);
@@ -58,23 +58,23 @@ window.Dial = window.Dial || {};
     if (!el) return;
     const novo = falhou ? "falha" : "no-ar";
     el.dataset.status = novo;
-    el.querySelector(".status").className = `status status--${Dial.STATUS[novo].classe}`;
-    el.querySelector(".status").textContent = Dial.STATUS[novo].rotulo;
+    el.querySelector(".status").className = `status status--${Tavri.STATUS[novo].classe}`;
+    el.querySelector(".status").textContent = Tavri.STATUS[novo].rotulo;
     if (!falhou) voarParaMural(el);
   }
 
   /** Na chegada, o mostrador "sintoniza": a agulha desce do começo da grade visível até a hora atual. */
   function varrer(hhmm) {
     const p = $("#agulha") ? pontos() : [];
-    if (!p.length || Dial.reduzMovimento()) { posicionar(hhmm); return; }
-    const de = p[0][0], para = Dial.min(hhmm);
+    if (!p.length || Tavri.reduzMovimento()) { posicionar(hhmm); return; }
+    const de = p[0][0], para = Tavri.min(hhmm);
     const inicio = performance.now();
-    Dial.agulha.animando = true;
+    Tavri.agulha.animando = true;
     (function tic(t) {
       const f = Math.min(1, Math.max(0, (t - inicio) / 720));
-      posicionar(Dial.hhmm(Math.round(de + (para - de) * (1 - (1 - f) ** 3))), p);
+      posicionar(Tavri.hhmm(Math.round(de + (para - de) * (1 - (1 - f) ** 3))), p);
       if (f < 1) requestAnimationFrame(tic);
-      else { Dial.agulha.animando = false; posicionar(hhmm); }
+      else { Tavri.agulha.animando = false; posicionar(hhmm); }
     })(inicio);
   }
 
@@ -85,5 +85,5 @@ window.Dial = window.Dial || {};
     return mudaram.filter((p) => p.status === "no-ar").length;
   }
 
-  Dial.agulha = { animando: false, posicionar, observar: (el) => { observador.disconnect(); if (el) observador.observe(el); }, varrer, virar };
-})(window.Dial);
+  Tavri.agulha = { animando: false, posicionar, observar: (el) => { observador.disconnect(); if (el) observador.observe(el); }, varrer, virar };
+})(window.Tavri);

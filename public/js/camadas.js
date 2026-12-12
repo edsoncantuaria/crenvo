@@ -1,6 +1,6 @@
-/* Dial — camadas flutuantes: popover ⓘ, menu, calendário, modal próprio e aviso. Fecham com Esc e clique fora. */
-window.Dial = window.Dial || {};
-(function (Dial) {
+/* Tavri — camadas flutuantes: popover ⓘ, menu, calendário, modal próprio e aviso. Fecham com Esc e clique fora. */
+window.Tavri = window.Tavri || {};
+(function (Tavri) {
   /* fechar camadas flutuantes com Esc / clique fora */
   let aberta = null;
   function fechar() { if (aberta) { const { el, gatilho } = aberta; aberta = null; el.remove(); gatilho.setAttribute("aria-expanded", "false"); } }
@@ -27,7 +27,7 @@ window.Dial = window.Dial || {};
   }
 
   /* calendário do mês: dias com posts levam um ponto; as setas andam de mês dentro da janela do servidor */
-  Dial.calendario = function (gatilho, { valor, contagem, aoEscolher }) {
+  Tavri.calendario = function (gatilho, { valor, contagem, aoEscolher }) {
     gatilho.setAttribute("aria-haspopup", "dialog");
     gatilho.setAttribute("aria-expanded", "false");
     gatilho.addEventListener("click", () => {
@@ -40,18 +40,18 @@ window.Dial = window.Dial || {};
       const desenhar = () => {
         const primeiro = `${mes}-01`;
         const total = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0)).getUTCDate();
-        const { de, ate } = Dial.store.estado.janela;
+        const { de, ate } = Tavri.store.estado.janela;
         let dias = "";
         for (let n = 0; n < total; n++) {
-          const id = Dial.somarDias(primeiro, n);
-          const info = Dial.diaInfo(id);
+          const id = Tavri.somarDias(primeiro, n);
+          const info = Tavri.diaInfo(id);
           const q = contagem(id);
           const fora = id < de || id > ate;
-          dias += `<button type="button" data-dia="${id}" ${fora ? "disabled" : ""} aria-pressed="${id === atual}" ${info.hoje ? 'aria-current="date"' : ""} aria-label="${info.longo}${info.hoje ? ", hoje" : ""}, ${q ? Dial.sozinho(q, "post", "posts") : "sem posts"}">${info.d}${q ? "<i></i>" : ""}</button>`;
+          dias += `<button type="button" data-dia="${id}" ${fora ? "disabled" : ""} aria-pressed="${id === atual}" ${info.hoje ? 'aria-current="date"' : ""} aria-label="${info.longo}${info.hoje ? ", hoje" : ""}, ${q ? Tavri.sozinho(q, "post", "posts") : "sem posts"}">${info.d}${q ? "<i></i>" : ""}</button>`;
         }
-        const anterior = Dial.somarDias(primeiro, -1).slice(0, 7);
-        const proximo = Dial.somarDias(primeiro, total).slice(0, 7);
-        el.innerHTML = `<div class="cal__topo"><button type="button" class="icon-btn" data-mes="${anterior}" aria-label="Mês anterior" ${`${anterior}-31` < de ? "disabled" : ""}>${Dial.icone("esq")}</button><p class="cal__mes" aria-live="polite">${Dial.nomeDoMes(primeiro)}</p><button type="button" class="icon-btn" data-mes="${proximo}" aria-label="Próximo mês" ${`${proximo}-01` > ate ? "disabled" : ""}>${Dial.icone("dir")}</button></div><div class="cal__grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((l) => `<span aria-hidden="true">${l}</span>`).join("")}${"<span></span>".repeat(Dial.diaInfo(primeiro).sem)}${dias}</div><p class="cal__legenda"><i></i> dia com posts</p>`;
+        const anterior = Tavri.somarDias(primeiro, -1).slice(0, 7);
+        const proximo = Tavri.somarDias(primeiro, total).slice(0, 7);
+        el.innerHTML = `<div class="cal__topo"><button type="button" class="icon-btn" data-mes="${anterior}" aria-label="Mês anterior" ${`${anterior}-31` < de ? "disabled" : ""}>${Tavri.icone("esq")}</button><p class="cal__mes" aria-live="polite">${Tavri.nomeDoMes(primeiro)}</p><button type="button" class="icon-btn" data-mes="${proximo}" aria-label="Próximo mês" ${`${proximo}-01` > ate ? "disabled" : ""}>${Tavri.icone("dir")}</button></div><div class="cal__grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((l) => `<span aria-hidden="true">${l}</span>`).join("")}${"<span></span>".repeat(Tavri.diaInfo(primeiro).sem)}${dias}</div><p class="cal__legenda"><i></i> dia com posts</p>`;
       };
       desenhar();
       if (abrir(el, gatilho, true)) (el.querySelector('[aria-pressed="true"]') || el.querySelector("[data-dia]:not([disabled])")).focus();
@@ -65,7 +65,7 @@ window.Dial = window.Dial || {};
   };
 
   /* popover ⓘ: <button class="info" data-info="texto"> */
-  Dial.iniciarInfo = function (raiz) {
+  Tavri.iniciarInfo = function (raiz) {
     (raiz || document).querySelectorAll("button[data-info]").forEach((b) => {
       if (b.dataset.pronto) return;
       b.dataset.pronto = "1";
@@ -85,7 +85,7 @@ window.Dial = window.Dial || {};
   };
 
   /* menu ⋯ : itens { rotulo, icone, perigo, marcado, acao }; `itens` pode ser uma função (lida a cada abertura) */
-  Dial.menu = function (gatilho, itens) {
+  Tavri.menu = function (gatilho, itens) {
     gatilho.setAttribute("aria-haspopup", "menu");
     gatilho.setAttribute("aria-expanded", "false");
     gatilho.addEventListener("click", () => {
@@ -99,7 +99,7 @@ window.Dial = window.Dial || {};
         b.setAttribute("role", "menuitem");
         if (it.perigo) b.className = "perigo";
         if (it.marcado !== undefined) { b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", String(it.marcado)); }
-        b.innerHTML = `${Dial.icone(it.marcado === undefined ? it.icone || "seta" : it.marcado ? "check" : "vazio")}<span>${Dial.esc(it.rotulo)}</span>`;
+        b.innerHTML = `${Tavri.icone(it.marcado === undefined ? it.icone || "seta" : it.marcado ? "check" : "vazio")}<span>${Tavri.esc(it.rotulo)}</span>`;
         b.addEventListener("click", () => { fechar(); it.acao(); });
         el.appendChild(b);
       });
@@ -108,13 +108,13 @@ window.Dial = window.Dial || {};
   };
 
   /* modal próprio (alertdialog) — substitui alert/confirm/prompt */
-  Dial.confirmar = function ({ titulo, texto, confirmar, perigo }) {
+  Tavri.confirmar = function ({ titulo, texto, confirmar, perigo }) {
     return new Promise((resolver) => {
       fechar();
       const antes = document.activeElement;
       const scrim = document.createElement("div");
       scrim.className = "scrim";
-      scrim.innerHTML = `<div class="modal ${perigo ? "modal--perigo" : ""}" role="alertdialog" aria-modal="true" aria-labelledby="m-t" aria-describedby="m-d"><h2 id="m-t" class="h3">${Dial.esc(titulo)}</h2><p id="m-d">${Dial.esc(texto)}</p><div class="acoes"><button type="button" class="btn" data-n>Cancelar</button><button type="button" class="btn ${perigo ? "btn--danger-solid" : "btn--primary"}" data-s>${Dial.esc(confirmar)}</button></div></div>`;
+      scrim.innerHTML = `<div class="modal ${perigo ? "modal--perigo" : ""}" role="alertdialog" aria-modal="true" aria-labelledby="m-t" aria-describedby="m-d"><h2 id="m-t" class="h3">${Tavri.esc(titulo)}</h2><p id="m-d">${Tavri.esc(texto)}</p><div class="acoes"><button type="button" class="btn" data-n>Cancelar</button><button type="button" class="btn ${perigo ? "btn--danger-solid" : "btn--primary"}" data-s>${Tavri.esc(confirmar)}</button></div></div>`;
       document.body.appendChild(scrim);
       const sim = scrim.querySelector("[data-s]");
       const nao = scrim.querySelector("[data-n]");
@@ -131,26 +131,26 @@ window.Dial = window.Dial || {};
     });
   };
 
-  Dial.aviso = function (texto, link) {
+  Tavri.aviso = function (texto, link) {
     let raiz = document.querySelector(".toasts");
     if (!raiz) { raiz = document.createElement("div"); raiz.className = "toasts"; raiz.setAttribute("role", "status"); raiz.setAttribute("aria-live", "polite"); document.body.appendChild(raiz); }
     const t = document.createElement("div");
     t.className = "toast";
-    t.innerHTML = `<span>${Dial.esc(texto)}</span>${link ? `<a href="${link.href}">${Dial.esc(link.rotulo)}</a>` : ""}`;
+    t.innerHTML = `<span>${Tavri.esc(texto)}</span>${link ? `<a href="${link.href}">${Tavri.esc(link.rotulo)}</a>` : ""}`;
     raiz.appendChild(t);
     setTimeout(() => t.remove(), 5200);
   };
 
-  document.addEventListener("DOMContentLoaded", () => Dial.iniciarInfo());
+  document.addEventListener("DOMContentLoaded", () => Tavri.iniciarInfo());
 
   /* modal próprio com um campo de texto (novo cliente, por exemplo); resolve com o texto ou null */
-  Dial.pedirTexto = function ({ titulo, rotulo, confirmar, valida }) {
+  Tavri.pedirTexto = function ({ titulo, rotulo, confirmar, valida }) {
     return new Promise((resolver) => {
       fechar();
       const antes = document.activeElement;
       const scrim = document.createElement("div");
       scrim.className = "scrim";
-      scrim.innerHTML = `<form class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t" novalidate><h2 id="m-t" class="h3">${Dial.esc(titulo)}</h2><div class="field"><label for="m-campo">${Dial.esc(rotulo)}</label><input class="input" id="m-campo" maxlength="80" autocomplete="off" aria-describedby="m-erro"><p class="err" id="m-erro" hidden></p></div><div class="acoes"><button type="button" class="btn" data-n>Cancelar</button><button type="submit" class="btn btn--primary">${Dial.esc(confirmar)}</button></div></form>`;
+      scrim.innerHTML = `<form class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t" novalidate><h2 id="m-t" class="h3">${Tavri.esc(titulo)}</h2><div class="field"><label for="m-campo">${Tavri.esc(rotulo)}</label><input class="input" id="m-campo" maxlength="80" autocomplete="off" aria-describedby="m-erro"><p class="err" id="m-erro" hidden></p></div><div class="acoes"><button type="button" class="btn" data-n>Cancelar</button><button type="submit" class="btn btn--primary">${Tavri.esc(confirmar)}</button></div></form>`;
       document.body.appendChild(scrim);
       const campo = scrim.querySelector("#m-campo");
       const erro = scrim.querySelector("#m-erro");
@@ -171,4 +171,4 @@ window.Dial = window.Dial || {};
       campo.focus();
     });
   };
-})(window.Dial);
+})(window.Tavri);

@@ -1,6 +1,6 @@
-/* Dial — chamadas ao servidor e mensagens de erro em português. */
-window.Dial = window.Dial || {};
-(function (Dial) {
+/* Tavri — chamadas ao servidor e mensagens de erro em português. */
+window.Tavri = window.Tavri || {};
+(function (Tavri) {
   class ApiErro extends Error {
     constructor(status, dados) {
       super((dados && dados.erro) || "erro");
@@ -9,10 +9,10 @@ window.Dial = window.Dial || {};
       this.dados = dados || {};
     }
   }
-  Dial.ApiErro = ApiErro;
+  Tavri.ApiErro = ApiErro;
 
   /** Chamada JSON. 401 fora das telas públicas leva ao login e nunca resolve (a página sai). */
-  Dial.api = async function (caminho, { metodo = "GET", corpo } = {}) {
+  Tavri.api = async function (caminho, { metodo = "GET", corpo } = {}) {
     let resposta;
     try {
       resposta = await fetch(caminho, {
@@ -26,7 +26,7 @@ window.Dial = window.Dial || {};
     }
     let dados = null;
     try { dados = await resposta.json(); } catch { /* corpo vazio ou não JSON */ }
-    if (resposta.status === 401 && !Dial.publica) {
+    if (resposta.status === 401 && !Tavri.publica) {
       location.href = `login.html?proximo=${encodeURIComponent(location.pathname + location.search)}`;
       return new Promise(() => {});
     }
@@ -56,17 +56,17 @@ window.Dial = window.Dial || {};
     nome_repetido: () => "Você já tem um cliente com esse nome. Use um nome diferente.",
     ultimo_cliente: () => "A conta precisa de pelo menos um cliente.",
     canal_nao_configurado: () => "A publicação não está configurada neste servidor (CHANNEL_PROVIDER e CHANNEL_SECRET).",
-    canal_nao_conectado: () => Dial.PROBLEMAS.canal_nao_conectado,
-    instagram_nao_vinculado: () => Dial.PROBLEMAS.instagram_nao_vinculado,
-    imagem_obrigatoria: () => Dial.PROBLEMAS.imagem_obrigatoria,
-    imagem_nao_jpeg: () => Dial.PROBLEMAS.imagem_nao_jpeg,
+    canal_nao_conectado: () => Tavri.PROBLEMAS.canal_nao_conectado,
+    instagram_nao_vinculado: () => Tavri.PROBLEMAS.instagram_nao_vinculado,
+    imagem_obrigatoria: () => Tavri.PROBLEMAS.imagem_obrigatoria,
+    imagem_nao_jpeg: () => Tavri.PROBLEMAS.imagem_nao_jpeg,
     conexao_recusada: (e) => e.dados.motivo,
     post_enviando: () => "Este post está sendo enviado agora. Espere um instante.",
     dados_invalidos: (e) => ((e.dados.detalhes || [])[0] || {}).mensagem || "Confira os campos e tente de novo.",
   };
-  Dial.mensagemDe = (erro) => {
+  Tavri.mensagemDe = (erro) => {
     const m = MENSAGENS[erro && erro.codigo];
     if (typeof m === "function") return m(erro);
     return m || "Algo deu errado. Tente de novo.";
   };
-})(window.Dial);
+})(window.Tavri);

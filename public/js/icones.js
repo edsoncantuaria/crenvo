@@ -1,6 +1,6 @@
-/* Dial — ícones e marca (um lugar só). */
-window.Dial = window.Dial || {};
-(function (Dial) {
+/* Tavri — ícones e marca (um lugar só). */
+window.Tavri = window.Tavri || {};
+(function (Tavri) {
   const ICONES = {
     busca: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
     mais: '<path d="M12 5v14M5 12h14"/>',
@@ -26,6 +26,6 @@ window.Dial = window.Dial || {};
     brilho: '<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8L11 3Z"/><path d="M19 15v5M16.5 17.5h5"/>',
     vazio: '',
   };
-  Dial.icone = (nome, classe) => `<svg class="ic ${classe || ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`;
-  Dial.marca = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 4.5v3M6.5 9.2l2.1 2.1M25.5 9.2l-2.1 2.1" stroke="currentColor" stroke-width="2"/><path d="M1 16h30" style="stroke:var(--acao)" stroke-width="3"/></svg>';
-})(window.Dial);
+  Tavri.icone = (nome, classe) => `<svg class="ic ${classe || ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`;
+  Tavri.marca = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 4.5v3M6.5 9.2l2.1 2.1M25.5 9.2l-2.1 2.1" stroke="currentColor" stroke-width="2"/><path d="M1 16h30" style="stroke:var(--acao)" stroke-width="3"/></svg>';
+})(window.Tavri);

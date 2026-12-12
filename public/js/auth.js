@@ -1,20 +1,20 @@
-/* Dial — entrada, cadastro, recuperação e nova senha. O servidor valida de novo; aqui é para avisar sem esperar. */
-(function (Dial) {
-  Dial.publica = true;
+/* Tavri — entrada, cadastro, recuperação e nova senha. O servidor valida de novo; aqui é para avisar sem esperar. */
+(function (Tavri) {
+  Tavri.publica = true;
   const $ = (s) => document.querySelector(s);
   const params = new URLSearchParams(location.search);
   const form = $("#form");
   const fluxo = form.dataset.fluxo;
   const banner = $("#banner");
-  Dial.marcar();
+  Tavri.marcar();
 
   function mostrarBanner(texto, ok) {
     banner.className = `banner ${ok ? "banner--ok" : ""}`;
     banner.setAttribute("role", ok ? "status" : "alert");
-    banner.innerHTML = `${Dial.icone(ok ? "check" : "alerta")}<span>${texto}</span>`;
+    banner.innerHTML = `${Tavri.icone(ok ? "check" : "alerta")}<span>${texto}</span>`;
     banner.hidden = false;
   }
-  function erro(id, texto) { Dial.erroCampo(document.getElementById(`${id}-erro`), document.getElementById(id), texto); }
+  function erro(id, texto) { Tavri.erroCampo(document.getElementById(`${id}-erro`), document.getElementById(id), texto); }
   const regras = {
     negocio: (v) => (v.trim().length < 2 ? "Diga o nome do negócio." : ""),
     email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Confira o e-mail: algo como nome@dominio.com."),
@@ -52,15 +52,15 @@
   const proximo = () => { const p = params.get("proximo"); return p && /^\/[A-Za-z0-9_\-./?=&%]*$/.test(p) && !p.startsWith("//") ? p : "escaleta.html"; };
   const valor = (id) => document.getElementById(id).value;
   const ENVIO = {
-    login: async () => { await Dial.api("/api/auth/entrar", { metodo: "POST", corpo: { email: valor("email"), senha: valor("senha") } }); location.href = proximo(); },
-    registro: async () => { await Dial.api("/api/auth/registrar", { metodo: "POST", corpo: { negocio: valor("negocio"), email: valor("email"), senha: valor("senha") } }); location.href = "escaleta.html"; },
+    login: async () => { await Tavri.api("/api/auth/entrar", { metodo: "POST", corpo: { email: valor("email"), senha: valor("senha") } }); location.href = proximo(); },
+    registro: async () => { await Tavri.api("/api/auth/registrar", { metodo: "POST", corpo: { negocio: valor("negocio"), email: valor("email"), senha: valor("senha") } }); location.href = "escaleta.html"; },
     recuperar: async () => {
-      await Dial.api("/api/auth/esqueci", { metodo: "POST", corpo: { email: valor("email") } });
+      await Tavri.api("/api/auth/esqueci", { metodo: "POST", corpo: { email: valor("email") } });
       form.reset();
       mostrarBanner("Se houver uma conta com esse e-mail, o link chega em instantes. Ele vale por 1 hora e só pode ser usado uma vez.", true);
     },
     nova: async () => {
-      await Dial.api("/api/auth/redefinir", { metodo: "POST", corpo: { token: params.get("token") || "", senha: valor("senha") } });
+      await Tavri.api("/api/auth/redefinir", { metodo: "POST", corpo: { token: params.get("token") || "", senha: valor("senha") } });
       form.reset();
       if (forca) forca.dataset.n = 0;
       mostrarBanner('Senha atualizada. <a class="link" href="login.html">Entrar agora</a>', true);
@@ -68,8 +68,8 @@
   };
   function falha(e) {
     if (fluxo === "nova" && e.codigo === "token_invalido") { linkExpirado(); return; }
-    if (fluxo === "registro" && e.codigo === "email_em_uso") { erro("email", Dial.mensagemDe(e)); $("#email").focus(); return; }
-    mostrarBanner(Dial.esc(Dial.mensagemDe(e)));
+    if (fluxo === "registro" && e.codigo === "email_em_uso") { erro("email", Tavri.mensagemDe(e)); $("#email").focus(); return; }
+    mostrarBanner(Tavri.esc(Tavri.mensagemDe(e)));
   }
   function linkExpirado() {
     mostrarBanner('Este link expirou ou já foi usado. <a class="link" href="recuperar.html">Pedir um novo</a>');
@@ -86,5 +86,5 @@
   });
 
   if (fluxo === "nova" && !params.get("token")) linkExpirado();
-  if (fluxo !== "nova" && fluxo !== "recuperar") Dial.api("/api/auth/sessao").then((s) => { if (s.logado) location.replace("escaleta.html"); }).catch(() => {});
-})(window.Dial);
+  if (fluxo !== "nova" && fluxo !== "recuperar") Tavri.api("/api/auth/sessao").then((s) => { if (s.logado) location.replace("escaleta.html"); }).catch(() => {});
+})(window.Tavri);

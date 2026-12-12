@@ -1,4 +1,4 @@
-name = "dial"
+name = "tavri"
 main = "src/index.ts"
 compatibility_date = "2025-06-01"
 compatibility_flags = ["nodejs_compat"]
@@ -14,10 +14,10 @@ not_found_handling = "404-page"
 [triggers]
 crons = ["* * * * *"]
 
-# database_id é o placeholder do `wrangler dev --local`. O id real entra só no deploy (wrangler d1 create dial-db).
+# database_id é o placeholder do `wrangler dev --local`. O id real entra só no deploy (wrangler d1 create tavri-db).
 [[d1_databases]]
 binding = "DB"
-database_name = "dial-db"
+database_name = "tavri-db"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 

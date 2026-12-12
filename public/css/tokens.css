@@ -1,4 +1,4 @@
-/* Dial — tokens. Uma família tipográfica (Bricolage Grotesque, variável), cor, forma e movimento. */
+/* Tavri — tokens. Uma família tipográfica (Bricolage Grotesque, variável), cor, forma e movimento. */
 @font-face {
   font-family: "Bricolage Grotesque";
   src: url("../fonts/bricolage-latin-ext.woff2") format("woff2");
@@ -24,9 +24,10 @@
   --linha: #cbbe5a;
   --acao: #0a6c7e;
   --acao-escura: #07505e;
-  --no-ar: #1f6b3a;
-  --agendado: #8a3b00;
-  --falha: #a8261f;
+  /* trio semântico: no ar = selo vermelho #C1272D; agendado = ciano da ação vazado; falha = tinta riscada */
+  --no-ar: #c1272d;
+  --agendado: #0a6c7e;
+  --falha: #1d1b12;
   --sobre-acao: #ffffff;
   --sobre-falha: #ffffff;
   --nav-fundo: #1d1b12;
@@ -96,9 +97,10 @@
   --linha: #4c4829;
   --acao: #72cbdb;
   --acao-escura: #98dbe7;
-  --no-ar: #86d49b;
-  --agendado: #f4ac6c;
-  --falha: #ff978d;
+  /* trio semântico modo escuro: no ar = selo vermelho claro; agendado = ciano claro; falha = tinta clara riscada */
+  --no-ar: #ff6b6b;
+  --agendado: #72cbdb;
+  --falha: #f6f0bd;
   --sobre-acao: #06272e;
   --sobre-falha: #3a0603;
   --nav-fundo: #f3e566;
@@ -109,4 +111,3 @@
   --falha-fundo: #43211c;
   --ok-fundo: #1f3524;
 }
-

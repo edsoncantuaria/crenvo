@@ -1,4 +1,4 @@
-/* Dial — base: reset, tipografia, botões, campos, popover, menu, modal, toast, navegação. */
+/* Tavri — base: reset, tipografia, botões, campos, popover, menu, modal, toast, navegação. */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; scroll-padding: calc(var(--topo-h) + 16px) 0 96px; }
 body {
@@ -124,8 +124,8 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 700; letter-spacing: -0.01em; lin
 .status--grade::before { border: 2px solid currentColor; border-radius: 50%; }
 .status--no-ar { color: var(--no-ar); }
 .status--no-ar::before { background: currentColor; border-radius: 50%; }
-.status--falha { color: var(--falha); }
-.status--falha::before { background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.status--falha { color: var(--falha); text-decoration: line-through; text-decoration-thickness: 2px; }
+.status--falha::before { display: none; }
 
 /* ---------- popover ⓘ ---------- */
 .info { display: inline-grid; place-items: center; width: var(--alvo); height: var(--alvo); background: none; border: 0; cursor: pointer; color: var(--tinta-2); margin: calc(var(--e2) * -1); }

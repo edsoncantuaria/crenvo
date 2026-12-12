@@ -1,4 +1,4 @@
-/* Dial — landing: a página é uma escaleta; cada seção ocupa um horário da régua. */
+/* Tavri — landing: a página é uma escaleta; cada seção ocupa um horário da régua. */
 body { overflow-x: clip; }
 .pular { position: absolute; left: var(--e4); top: -100px; z-index: 100; display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0 var(--e4); background: var(--folha); }
 .pular:focus { top: var(--e2); }

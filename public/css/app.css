@@ -1,4 +1,4 @@
-/* Dial — telas do app: coluna, escaleta, faixas, agulha, gaveta e editor. */
+/* Tavri — telas do app: coluna, escaleta, faixas, agulha, gaveta e editor. */
 .shell { min-height: calc(100vh - var(--topo-h)); padding: var(--e5) var(--e4) var(--e4); display: flex; justify-content: center; }
 .coluna { width: 100%; max-width: var(--coluna); display: flex; flex-direction: column; min-width: 0; }
 .coluna > .conteudo { flex: 1; padding-bottom: var(--e6); }

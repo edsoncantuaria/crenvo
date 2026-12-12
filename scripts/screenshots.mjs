@@ -12,7 +12,7 @@ const LARGURAS = [390, 768, 1366, 1440];
 const ALTURAS = { 390: 844, 768: 1024, 1366: 800, 1440: 900 };
 const PERSIST = '.wrangler/shots';
 
-execSync(`rm -rf ${PERSIST} && npx wrangler d1 migrations apply dial-db --local --persist-to ${PERSIST}`, { stdio: 'ignore' });
+execSync(`rm -rf ${PERSIST} && npx wrangler d1 migrations apply tavri-db --local --persist-to ${PERSIST}`, { stdio: 'ignore' });
 const vars = serverVars(BASE).flatMap((v) => ['--var', v]);
 const dubles = spawn('node', ['e2e/stub-server.mjs'], { stdio: 'ignore' });
 const servidor = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', PERSIST, ...vars], { stdio: 'ignore', detached: true });

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { serverVars } from './e2e/server-vars.mjs';
 
-const PORT = 47610;
+const PORT = 47611;
 // Relógio fixo e dublês locais: nada sai da máquina.
 const VARS = serverVars(`http://127.0.0.1:${PORT}`)
   .map((v) => `--var ${v}`)

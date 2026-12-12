@@ -90,7 +90,7 @@ export async function requestReset(
   await db.insert(passwordResets).values({ tokenHash: await sha256Hex(token), userId: user.id, expiresAt: now + RESET_TTL });
   return send({
     to: user.email,
-    subject: 'Redefinir sua senha do Dial',
+    subject: 'Redefinir sua senha do Tavri',
     text: `Use este link para escolher uma nova senha (vale por 1 hora e só pode ser usado uma vez):\n${env.APP_URL}/nova-senha.html?token=${token}`,
   });
 }

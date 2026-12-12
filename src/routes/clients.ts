@@ -69,12 +69,12 @@ clientRoutes.get('/:cid/conta', async (c) => {
 
 clientRoutes.get('/:cid/exportar.csv', async (c) => {
   const body = postsToCsv(await listPosts(getDb(c.env.DB), c.get('client').id));
-  return c.body(body, 200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="dial-escaleta.csv"' });
+  return c.body(body, 200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="tavri-escaleta.csv"' });
 });
 
 clientRoutes.get('/:cid/exportar.json', async (c) => {
   const body = postsToJson(c.get('client').name, await listPosts(getDb(c.env.DB), c.get('client').id));
-  return c.body(body, 200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="dial-escaleta.json"' });
+  return c.body(body, 200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="tavri-escaleta.json"' });
 });
 
 clientRoutes.route('/:cid/canal', channelRoutes);

@@ -5,7 +5,7 @@ import type { AppBindings } from '../env';
 import { baseNow } from '../lib/clock';
 import { sessionUser } from './service';
 
-export const SESSION_COOKIE = 'dial_session';
+export const SESSION_COOKIE = 'tavri_session';
 
 /** Exige sessão válida e coloca o usuário no contexto. */
 export const requireSession = createMiddleware<AppBindings>(async (c, next) => {

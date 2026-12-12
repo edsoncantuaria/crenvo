@@ -83,11 +83,11 @@ export async function sendMail(env: Env, mail: Mail, open: OpenSocket): Promise<
   try {
     session = new Session(open(env.SMTP_HOST, port, tls));
     if ((await session.reply()).code !== 220) throw new Error('smtp: saudação inválida');
-    await session.send('EHLO dial', 250);
+    await session.send('EHLO tavri', 250);
     if (tls === 'starttls') {
       await session.send('STARTTLS', 220);
       session.upgrade();
-      await session.send('EHLO dial', 250);
+      await session.send('EHLO tavri', 250);
     }
     if (env.SMTP_USER) await session.send(`AUTH PLAIN ${b64(`\0${env.SMTP_USER}\0${env.SMTP_PASS ?? ''}`)}`, 235);
     await session.send(`MAIL FROM:<${oneLine(env.MAIL_FROM)}>`, 250);

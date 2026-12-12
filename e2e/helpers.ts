@@ -2,7 +2,7 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { NEGOCIO } from './dados.mjs';
 import { seed } from './seed.mjs';
 
-export const BASE = 'http://127.0.0.1:47610';
+export const BASE = 'http://127.0.0.1:47611';
 export const PERSIST = '.wrangler/e2e';
 export const PUBLICADOS = 'http://127.0.0.1:47613/_publicados';
 

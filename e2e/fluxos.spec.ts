@@ -172,9 +172,9 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     await criarConta(request, { negocio: 'Loja Conta' });
     await page.goto('/conta.html');
     const [csv] = await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
-    expect(csv.suggestedFilename()).toBe('dial-escaleta.csv');
+    expect(csv.suggestedFilename()).toBe('tavri-escaleta.csv');
     const [json] = await Promise.all([page.waitForEvent('download'), page.locator('#json').click()]);
-    expect(json.suggestedFilename()).toBe('dial-escaleta.json');
+    expect(json.suggestedFilename()).toBe('tavri-escaleta.json');
 
     await page.locator('#mais').click();
     await page.getByRole('menuitem', { name: /Excluir conta/ }).click();

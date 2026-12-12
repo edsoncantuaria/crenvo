@@ -38,7 +38,7 @@ function writeHistory(persist, clientId) {
   const dir = mkdtempSync(join(tmpdir(), 'dial-seed-'));
   const file = join(dir, 'historico.sql');
   writeFileSync(file, historySql(clientId));
-  execFileSync('npx', ['wrangler', 'd1', 'execute', 'dial-db', '--local', '--persist-to', persist, '--file', file], { stdio: 'pipe' });
+  execFileSync('npx', ['wrangler', 'd1', 'execute', 'tavri-db', '--local', '--persist-to', persist, '--file', file], { stdio: 'pipe' });
   rmSync(dir, { recursive: true, force: true });
 }
 

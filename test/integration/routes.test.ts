@@ -37,7 +37,7 @@ describe('autenticação e autorização por dono', () => {
   it('as rotas do app exigem sessão e o cookie é HttpOnly', async () => {
     expect((await call('/api/clientes')).status).toBe(401);
     const cookie = await signUp('a@exemplo.test');
-    expect(cookie).toContain('dial_session=');
+    expect(cookie).toContain('tavri_session=');
     expect((await call('/api/clientes', { cookie })).status).toBe(200);
   });
 

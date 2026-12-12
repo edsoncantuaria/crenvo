@@ -46,7 +46,7 @@ for (const largura of LARGURAS) {
         await page.waitForLoadState('networkidle');
         await confere(page, vigia, url);
       }
-      await page.evaluate((id) => localStorage.setItem('dial-cliente', id), clientes[0].id);
+      await page.evaluate((id) => localStorage.setItem('tavri-cliente', id), clientes[0].id);
       await page.goto('/escaleta.html');
       await page.locator('.faixa__abrir').first().click();
       await expect(page.locator('#ed-texto')).toBeVisible();

@@ -20,7 +20,7 @@
     email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Confira o e-mail: algo como nome@dominio.com."),
     senha: (v) => (fluxo === "login" ? (v ? "" : "Digite a sua senha.") : v.length < 8 ? "Use pelo menos 8 caracteres." : ""),
     repetir: (v) => (v && v === $("#senha").value ? "" : "As duas senhas precisam ser iguais."),
-    termos: () => ($("#termos").checked ? "" : "Marque o aceite para criar a conta."),
+    termos: () => ($("#termos").getAttribute("aria-checked") === "true" ? "" : "Marque o aceite para criar a conta."),
   };
   function validar() {
     let primeiro = null;
@@ -35,6 +35,11 @@
     return !primeiro;
   }
   form.addEventListener("input", (e) => { if (regras[e.target.id]) erro(e.target.id, ""); });
+  const termos = $("#termos");
+  if (termos) termos.addEventListener("click", () => {
+    termos.setAttribute("aria-checked", String(termos.getAttribute("aria-checked") !== "true"));
+    erro("termos", "");
+  });
   document.querySelectorAll("[data-ver]").forEach((b) => b.addEventListener("click", () => {
     const campo = document.getElementById(b.dataset.ver);
     const ver = campo.type === "password";

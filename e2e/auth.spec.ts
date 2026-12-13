@@ -11,7 +11,7 @@ test.describe('entrada, cadastro e recuperação de senha', () => {
     await page.getByLabel('E-mail').fill(novoEmail());
     await page.getByLabel('Senha', { exact: true }).fill(SENHA);
     await page.getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Criar minha escaleta' }).click();
+    await page.getByRole('button', { name: 'Criar escaleta' }).click();
     await expect(page).toHaveURL(/\/escaleta/);
     await expect(page.getByRole('heading', { name: 'Sua escaleta está vazia' })).toBeVisible();
     await expect(page.locator('.mast .cliente')).toContainText('Doceria Bela Vista');
@@ -27,20 +27,20 @@ test.describe('entrada, cadastro e recuperação de senha', () => {
     const email = novoEmail();
     await request.post('/api/auth/registrar', { data: { negocio: 'Loja Repetida', email, senha: SENHA } });
     await page.goto('/registro.html');
-    await page.getByRole('button', { name: 'Criar minha escaleta' }).click();
+    await page.getByRole('button', { name: 'Criar escaleta' }).click();
     await expect(page.getByText('Diga o nome do negócio.')).toBeVisible();
     await expect(page.getByText('Use pelo menos 8 caracteres.')).toBeVisible();
     await page.getByLabel('Nome do negócio').fill('Loja Repetida');
     await page.getByLabel('E-mail').fill(email);
     await page.getByLabel('Senha', { exact: true }).fill(SENHA);
     await page.getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Criar minha escaleta' }).click();
+    await page.getByRole('button', { name: 'Criar escaleta' }).click();
     await expect(page.getByText('Já existe uma conta com esse e-mail.')).toBeVisible();
 
     await page.goto('/login.html');
     await page.getByLabel('E-mail').fill(email);
     await page.getByLabel('Senha', { exact: true }).fill('senha-errada-1');
-    await page.getByRole('button', { name: 'Abrir minha escaleta' }).click();
+    await page.getByRole('button', { name: 'Abrir escaleta' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'E-mail ou senha não conferem' })).toBeVisible();
   });
 
@@ -72,7 +72,7 @@ test.describe('entrada, cadastro e recuperação de senha', () => {
     await page.goto('/login.html');
     await page.getByLabel('E-mail').fill(email);
     await page.getByLabel('Senha', { exact: true }).fill('outra-senha-9876');
-    await page.getByRole('button', { name: 'Abrir minha escaleta' }).click();
+    await page.getByRole('button', { name: 'Abrir escaleta' }).click();
     await expect(page).toHaveURL(/\/escaleta/);
   });
 });

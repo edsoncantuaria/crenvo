@@ -55,7 +55,7 @@ window.Tavri = window.Tavri || {};
     const item = (id, href, texto, extra) => `<a href="${href}" ${ativa === id ? 'aria-current="page"' : ""}>${texto}${extra || ""}</a>`;
     const n = Tavri.store.noArHoje();
     const escaleta = item("escaleta", "escaleta.html", "Escaleta");
-    const mural = item("mural", "mural.html", "Mural", ` <b class="conta" data-conta aria-label="${n} no ar hoje">${n}</b>`);
+    const mural = item("mural", "mural.html", "Mural", ` <span class="conta" data-conta aria-label="${n} no ar hoje">${n}</span>`);
     if (!base) return `${escaleta}${item("brief", "brief.html", "Brief")}${mural}`;
     return `${escaleta}${mural}<a class="nav__novo" href="brief.html" ${ativa === "brief" ? 'aria-current="page"' : ""}>${Tavri.icone("mais")}Novo post</a>`;
   }

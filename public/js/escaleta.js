@@ -5,7 +5,7 @@
   const OPCOES = [["", "Todos"], ["rascunho", "Na gaveta"], ["grade", "Na grade"], ["no-ar", "No ar"], ["falha", "Falhou"]];
   let dia = "";
   let janela = ""; // primeiro dos três dias mostrados nas abas
-  let gavetaAberta = window.innerWidth >= 700;
+  let gavetaAberta = false; // colapsada por padrão: a grade do dia vem primeiro
   let busca = "";
   let filtro = "";
   let tudo = false; // mostra a manhã que já passou

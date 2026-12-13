@@ -50,14 +50,14 @@ window.Tavri = window.Tavri || {};
     }
   }
 
-  /** Na barra de baixo (celular), "Brief" vira o botão "Novo brief": a ação principal sempre à mão, sem cobrir cartões. */
+  /** Na barra de baixo (celular), "Brief" vira o botão "Novo post": a ação principal sempre à mão, sem cobrir linhas. */
   function navegacao(ativa, base) {
     const item = (id, href, texto, extra) => `<a href="${href}" ${ativa === id ? 'aria-current="page"' : ""}>${texto}${extra || ""}</a>`;
     const n = Tavri.store.noArHoje();
     const escaleta = item("escaleta", "escaleta.html", "Escaleta");
     const mural = item("mural", "mural.html", "Mural", ` <b class="conta" data-conta aria-label="${n} no ar hoje">${n}</b>`);
     if (!base) return `${escaleta}${item("brief", "brief.html", "Brief")}${mural}`;
-    return `${escaleta}${mural}<a class="nav__novo" href="brief.html" ${ativa === "brief" ? 'aria-current="page"' : ""}>${Tavri.icone("mais")}Novo brief</a>`;
+    return `${escaleta}${mural}<a class="nav__novo" href="brief.html" ${ativa === "brief" ? 'aria-current="page"' : ""}>${Tavri.icone("mais")}Novo post</a>`;
   }
 
   /** Mantém `--topo-h` igual à altura real do topo fixo: a gaveta, a barra compacta e o rolar usam essa medida. */
@@ -87,7 +87,7 @@ window.Tavri = window.Tavri || {};
   Tavri.erroDeCarga = function (erro) {
     const raiz = document.querySelector(".conteudo") || document.body;
     const motivo = erro && erro.codigo === "sem_conexao" ? "A conexão caiu antes da resposta." : "O servidor não respondeu como esperado.";
-    raiz.innerHTML = `<div class="vazio" role="alert"><h2 class="h3">Não consegui carregar esta tela</h2><p>${motivo} Seus posts estão salvos; nada foi perdido nem publicado.</p><button class="btn btn--primary" type="button" data-recarregar>Tentar de novo</button></div>`;
+    raiz.innerHTML = `<div class="vazio" role="alert"><h2 class="h3">Não foi possível carregar esta tela</h2><p>${motivo} Seus posts estão salvos; nada foi perdido nem publicado.</p><button class="btn btn--primary" type="button" data-recarregar>Tentar de novo</button></div>`;
     raiz.querySelector("[data-recarregar]").addEventListener("click", () => location.reload());
   };
 

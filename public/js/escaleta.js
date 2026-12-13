@@ -1,4 +1,4 @@
-/* Tavri — escaleta: régua de horas, faixas, filtros e busca; a gaveta lateral e a agulha moram em painel.js e agulha.js. */
+/* Tavri — escaleta: régua de horas, linhas densas, gaveta integrada, busca e combobox de status. */
 (function (Tavri) {
   const $ = (s) => document.querySelector(s);
   const params = new URLSearchParams(location.search);
@@ -16,6 +16,7 @@
   const doDia = () => estado().posts.filter((p) => p.dia === dia && p.status !== "rascunho").sort((a, b) => a.hora.localeCompare(b.hora));
   const casa = (p) => (!filtro || p.status === filtro) && (!busca || Tavri.norm(`${p.titulo} ${p.texto} ${p.tags.join(" ")}`).includes(busca));
   const corteDaManha = () => (dia !== estado().hoje || tudo || busca || filtro ? Tavri.regras.horaInicio : Math.max(Tavri.regras.horaInicio, Math.floor(Tavri.min(estado().relogio) / 60) - 1));
+  const rotuloFiltro = (valor) => (OPCOES.find((o) => o[0] === valor) || OPCOES[0])[1];
 
   /* ---------- cabeçalho, dias, filtros ---------- */
   function pintarDias() {
@@ -40,28 +41,52 @@
     return true;
   }
   const vizinho = (n) => () => irPara(Tavri.somarDias(dia, n));
-  const definirFiltro = (valor) => { filtro = valor; $(`#filtro input[value="${valor}"]`).checked = true; pintar(); };
+  const definirFiltro = (valor) => { filtro = valor; pintar(); };
   const limparBusca = () => { busca = ""; $("#q").value = ""; $("#q-mini").value = ""; };
 
-  /* ---------- gaveta de rascunhos ---------- */
-  function pintarGaveta() {
-    const mostra = !filtro || filtro === "rascunho";
-    const lista = mostra ? estado().posts.filter((p) => p.status === "rascunho" && casa(p)) : [];
-    $("#gaveta-lista").hidden = !mostra;
-    $("#n-gaveta").textContent = `· ${lista.length}`;
-    $("#rascunhos").innerHTML = lista.length
-      ? lista.map((p) => `<button class="rascunho" type="button" data-id="${p.id}"><span>${Tavri.esc(p.titulo)}</span><span class="rascunho__acao">${Tavri.icone("relogio")}Agendar</span></button>`).join("")
-      : `<p class="hint">${busca ? "Nenhum rascunho com essa busca." : "A gaveta guarda rascunhos sem dia e horário. Um brief novo cria o primeiro."}</p>`;
-    aplicarGaveta();
-    return lista.length;
+  function contasDeStatus(posts) {
+    const gaveta = estado().posts.filter((p) => p.status === "rascunho").length;
+    return {
+      "": posts.length + gaveta,
+      rascunho: gaveta,
+      grade: posts.filter((p) => p.status === "grade").length,
+      "no-ar": posts.filter((p) => p.status === "no-ar").length,
+      falha: posts.filter((p) => p.status === "falha").length,
+    };
   }
-  /** No celular a gaveta começa recolhida e abre pelo título. */
-  function aplicarGaveta() {
-    $("#rascunhos").hidden = !gavetaAberta;
-    $("#gaveta-toggle").setAttribute("aria-expanded", String(gavetaAberta));
+  function opcoesMenuFiltro() {
+    const contas = contasDeStatus(doDia());
+    return OPCOES.map(([valor, rotulo]) => ({
+      rotulo: `${rotulo} (${contas[valor]})`,
+      marcado: filtro === valor,
+      acao: () => definirFiltro(valor),
+    }));
+  }
+  function pintarControlesFiltro(posts, visiveis, naGaveta) {
+    const btn = $("#filtro-status");
+    const rotulo = rotuloFiltro(filtro);
+    $("#filtro-status-rotulo").textContent = filtro ? rotulo : "Status: Todos";
+    btn.classList.toggle("filtro-select--ativo", !!filtro);
+
+    const falhas = posts.filter((p) => p.status === "falha").length;
+    const chips = [];
+    if (filtro) {
+      chips.push(`<button type="button" class="filtro-chip" data-limpar-filtro aria-label="Remover filtro ${Tavri.esc(rotulo)}"><span>${Tavri.esc(rotulo)}</span>${Tavri.icone("fechar")}</button>`);
+    }
+    if (busca) {
+      const termo = $("#q").value.trim();
+      chips.push(`<button type="button" class="filtro-chip" data-limpar-busca aria-label="Limpar busca"><span>“${Tavri.esc(termo)}”</span>${Tavri.icone("fechar")}</button>`);
+    }
+    if (falhas > 0 && filtro !== "falha") {
+      chips.push(`<button type="button" class="kpi-excecao" data-ir-falha><span class="kpi-excecao__ponto" aria-hidden="true"></span>${Tavri.sozinho(falhas, "falhou", "falharam")}</button>`);
+    }
+    const textoContagem = contagem(posts, visiveis, naGaveta);
+    $("#filtro-chips").innerHTML = chips.join("");
+    $("#contagem").textContent = textoContagem;
+    $("#barra-chips").hidden = !chips.length && !textoContagem;
   }
 
-  /* ---------- régua ---------- */
+  /* ---------- régua, linhas densas e gaveta integrada ---------- */
   function contagem(posts, visiveis, naGaveta) {
     const rascunhos = estado().posts.filter((p) => p.status === "rascunho").length;
     if (filtro === "rascunho") return busca ? `${naGaveta} de ${rascunhos} na gaveta` : `${rascunhos} na gaveta`;
@@ -69,29 +94,39 @@
     if (busca) return `${visiveis.length} de ${posts.length} posts neste dia · ${naGaveta} de ${rascunhos} na gaveta`;
     return "";
   }
-  /** O número de cada filtro fica no próprio filtro: posts do dia e, na gaveta, todos os rascunhos. */
-  function pintarContas(posts) {
-    document.querySelectorAll("#filtro [data-n]").forEach((el) => {
-      const st = el.dataset.n;
-      const gaveta = estado().posts.filter((p) => p.status === "rascunho").length;
-      el.textContent = st === "rascunho" ? gaveta : st ? posts.filter((p) => p.status === st).length : posts.length + gaveta;
-    });
-  }
   const botaoRetentar = (p) => {
     const hora = Tavri.store.proximoLivre(estado().hoje, p.id);
-    return `<button type="button" class="btn faixa__acao" data-retentar="${p.id}">${hora ? `Tentar de novo às ${hora}` : "Reagendar"}</button>`;
+    return `<button type="button" class="btn btn--mini faixa__acao" data-retentar="${p.id}">${hora ? `Tentar às ${hora}` : "Reagendar"}</button>`;
   };
-  /** Cartão: status e canal, título, trecho da legenda, miniatura real e a pista de que abre para editar. */
-  function faixaHtml(p) {
+  /** Linha densa da escaleta (ou da gaveta integrada): clique abre o drawer de detalhe/edição. */
+  function faixaHtml(p, naGaveta) {
     const st = Tavri.STATUS[p.status];
     const falha = p.status === "falha" ? `<span class="motivo">${Tavri.esc(p.erro)}</span>` : "";
-    const miniatura = p.imagem ? `<img class="miniatura" src="${p.imagem.url}" alt="" width="64" height="64" loading="lazy" decoding="async">` : "";
-    const acao = p.status === "no-ar" || p.status === "enviando" ? "Ver post" : "Editar";
-    return `<li class="slot" data-hora="${p.hora}" ${casa(p) ? "" : "hidden"}><span class="slot__hora num">${p.hora}</span><div class="faixa" data-id="${p.id}" data-status="${p.status}"><button type="button" class="faixa__abrir" aria-label="${acao}: ${Tavri.esc(p.titulo)}, ${st.rotulo}, às ${p.hora}"><span class="linha1"><span class="status status--${st.classe}">${st.rotulo}</span><span class="etiqueta">${Tavri.icone(Tavri.redeDe(p.canal))}${Tavri.canalDe(p.canal)}</span></span><span class="faixa__corpo"><span class="faixa__texto"><span class="tit">${Tavri.esc(p.titulo)}</span><span class="trecho">${Tavri.esc(p.texto)}</span><span class="marcas">${p.tags.map((t) => `#${Tavri.esc(t)}`).join(" ")}</span>${falha}</span>${miniatura}</span><span class="faixa__editar">${acao}${Tavri.icone("dir")}</span></button>${p.status === "falha" ? botaoRetentar(p) : ""}</div></li>`;
+    const miniatura = p.imagem ? `<img class="miniatura" src="${p.imagem.url}" alt="" width="36" height="36" loading="lazy" decoding="async">` : "";
+    const acao = naGaveta ? "Agendar" : p.status === "no-ar" || p.status === "enviando" ? "Ver post" : "Editar";
+    const horaCol = naGaveta
+      ? `<span class="slot__hora slot__hora--gaveta">Sem hora</span>`
+      : `<span class="slot__hora num">${p.hora}</span>`;
+    const slotAttr = naGaveta ? `class="slot slot--gaveta"` : `class="slot" data-hora="${p.hora}" ${casa(p) ? "" : "hidden"}`;
+    const labelHora = naGaveta ? "Na gaveta" : `${st.rotulo}, às ${p.hora}`;
+    return `<li ${slotAttr}>${horaCol}<div class="faixa ${naGaveta ? "faixa--gaveta" : ""}" data-id="${p.id}" data-status="${p.status}"><button type="button" class="faixa__abrir" aria-label="${acao}: ${Tavri.esc(p.titulo)}, ${labelHora}">${miniatura}<span class="faixa__texto"><span class="tit">${Tavri.esc(p.titulo)}</span><span class="trecho">${Tavri.esc(p.texto)}</span>${falha}</span><span class="faixa__meta"><span class="etiqueta">${Tavri.icone(Tavri.redeDe(p.canal))}<span class="etiqueta__txt">${Tavri.canalDe(p.canal)}</span></span><span class="status status--${st.classe}">${st.rotulo}</span></span></button>${p.status === "falha" ? botaoRetentar(p) : ""}</div></li>`;
+  }
+  function gavetaIntegradaHtml(rascunhos) {
+    if (filtro && filtro !== "rascunho") return "";
+    if (!rascunhos.length) {
+      if (filtro !== "rascunho") return "";
+      if (busca) {
+        return `<div class="vazio"><h3>Nenhum rascunho encontrado</h3><p>Nada na gaveta combina com a busca atual.</p><button class="btn" type="button" id="limpar">Limpar busca e filtro</button></div>`;
+      }
+      return `<div class="vazio"><h3>Gaveta vazia</h3><p>Rascunhos sem dia e horário ficam aqui até entrar na grade.</p><div class="vazio__acoes"><a class="btn btn--primary" href="brief.html">Novo post</a></div></div>`;
+    }
+    const expandida = filtro === "rascunho" || gavetaAberta;
+    const itens = expandida ? rascunhos.map((p) => faixaHtml(p, true)).join("") : "";
+    return `<div class="gaveta-trilha" id="gaveta-lista"><div class="gaveta-trilha__cab"><button class="gaveta-toggle" type="button" id="gaveta-toggle" aria-expanded="${expandida}" aria-controls="rascunhos"><span>Na gaveta</span><span class="num mute" id="n-gaveta">${rascunhos.length}</span>${Tavri.icone("baixo")}</button></div><ol class="slots slots--gaveta" id="rascunhos" ${expandida ? "" : "hidden"}>${itens}</ol></div>`;
   }
   function vazioDoDia() {
     const vazia = estado().posts.length === 0;
-    return `<div class="vazio"><h3>${vazia ? "Sua escaleta está vazia" : "Nada na grade neste dia"}</h3><p>Descreva o que quer comunicar e o Tavri monta o texto e as hashtags. Você revisa e escolhe o horário.</p><div class="vazio__acoes"><a class="btn btn--primary" href="brief.html">Escrever um brief</a></div></div>`;
+    return `<div class="vazio"><h3>${vazia ? "Sua escaleta está vazia" : "Nada na grade neste dia"}</h3><p>Descreva o que quer comunicar e o Tavri monta o texto e as hashtags. Revise e escolha o horário.</p><div class="vazio__acoes"><a class="btn btn--primary" href="brief.html">Novo post</a></div></div>`;
   }
   function resumoDaManha(posts, corte) {
     const antes = posts.filter((p) => Tavri.min(p.hora) < corte);
@@ -101,33 +136,59 @@
     }
     return tudo && dia === estado().hoje && corte < 12 * 60 ? `<div class="passado"><p>Grade completa do dia.</p><button class="link" type="button" id="recolher">Recolher a manhã</button></div>` : "";
   }
-  function pintar() {
-    const naGaveta = pintarGaveta();
-    $("#grade").hidden = filtro === "rascunho";
-    const palco = $("#palco");
-    const posts = doDia();
-    const visiveis = posts.filter(casa);
-    $("#aviso-canal").hidden = !!estado().canal;
-    $("#contagem").textContent = contagem(posts, visiveis, naGaveta);
-    pintarContas(posts);
-    pintarMini();
-    if (!posts.length) { palco.innerHTML = vazioDoDia(); return; }
-    const corte = corteDaManha() * 60;
-    const agulha = dia === estado().hoje ? `<div class="agulha" id="agulha" aria-hidden="true"><b id="agulha-hora">${estado().relogio}</b></div>` : "";
-    const nada = (busca || filtro) && !visiveis.length ? `<div class="vazio" style="margin-bottom:16px"><h3>Nenhum post encontrado</h3><p>Nada neste dia combina com a busca ou o filtro atual.</p><button class="btn" type="button" id="limpar">Limpar busca e filtro</button></div>` : "";
-    palco.innerHTML = `${nada}${resumoDaManha(posts, corte)}<div class="regua"><ol class="slots">${posts.filter((p) => Tavri.min(p.hora) >= corte).map(faixaHtml).join("")}</ol>${agulha}</div>`;
-    const novoDia = dia !== diaPintado;
-    if (novoDia) { diaPintado = dia; $(".slots").classList.add("entrando"); }
-    Tavri.agulha.observar(agulha ? $(".regua") : null);
-    if (novoDia) Tavri.agulha.varrer(estado().relogio);
-    else Tavri.agulha.posicionar(estado().relogio);
+  function ligarAcoesPalco() {
     const liga = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
     liga("#mostrar", () => { tudo = true; pintar(); });
     liga("#recolher", () => { tudo = false; pintar(); });
-    liga("#limpar", () => { limparBusca(); filtro = ""; $("#filtro input[value='']").checked = true; pintar(); });
+    liga("#limpar", () => { limparBusca(); filtro = ""; pintar(); });
+    liga("#gaveta-toggle", () => {
+      gavetaAberta = !gavetaAberta;
+      pintar();
+      const btn = $("#gaveta-toggle");
+      if (btn) btn.focus();
+    });
+  }
+  function pintar() {
+    const palco = $("#palco");
+    const posts = doDia();
+    const visiveis = posts.filter(casa);
+    const mostraGaveta = !filtro || filtro === "rascunho";
+    const rascunhos = mostraGaveta ? estado().posts.filter((p) => p.status === "rascunho" && casa(p)) : [];
+    const naGaveta = rascunhos.length;
+    $("#aviso-canal").hidden = !!estado().canal;
+    pintarControlesFiltro(posts, visiveis, naGaveta);
+    pintarMini();
+
+    const blocoGaveta = gavetaIntegradaHtml(rascunhos);
+    if (filtro === "rascunho") {
+      Tavri.agulha.observar(null);
+      palco.innerHTML = blocoGaveta;
+      ligarAcoesPalco();
+      marcar(painel.aberto() && painel.aberto().post.id);
+      return;
+    }
+    if (!posts.length) {
+      Tavri.agulha.observar(null);
+      palco.innerHTML = `${blocoGaveta}${vazioDoDia()}`;
+      ligarAcoesPalco();
+      marcar(painel.aberto() && painel.aberto().post.id);
+      return;
+    }
+    const corte = corteDaManha() * 60;
+    const agulha = dia === estado().hoje ? `<div class="agulha" id="agulha" aria-hidden="true"><b id="agulha-hora">${estado().relogio}</b></div>` : "";
+    const nada = (busca || filtro) && !visiveis.length && !naGaveta
+      ? `<div class="vazio" style="margin-bottom:16px"><h3>Nenhum post encontrado</h3><p>Nada neste dia combina com a busca ou o filtro atual.</p><button class="btn" type="button" id="limpar">Limpar busca e filtro</button></div>`
+      : "";
+    palco.innerHTML = `${nada}${blocoGaveta}${resumoDaManha(posts, corte)}<div class="regua"><ol class="slots">${posts.filter((p) => Tavri.min(p.hora) >= corte).map((p) => faixaHtml(p, false)).join("")}</ol>${agulha}</div>`;
+    const novoDia = dia !== diaPintado;
+    if (novoDia) { diaPintado = dia; $(".regua .slots").classList.add("entrando"); }
+    Tavri.agulha.observar(agulha ? $(".regua") : null);
+    if (novoDia) Tavri.agulha.varrer(estado().relogio);
+    else Tavri.agulha.posicionar(estado().relogio);
+    ligarAcoesPalco();
     marcar(painel.aberto() && painel.aberto().post.id);
   }
-  /** O card em edição fica marcado enquanto a gaveta lateral está aberta. */
+  /** A linha em edição fica marcada enquanto o drawer lateral está aberto. */
   function marcar(id) {
     document.querySelectorAll("[data-id].ativa").forEach((el) => el.classList.remove("ativa"));
     if (id) document.querySelectorAll(`[data-id="${id}"]`).forEach((el) => el.classList.add("ativa"));
@@ -154,9 +215,8 @@
 
   /* ---------- barra compacta (celular): data, busca e filtro à mão ao rolar ---------- */
   function pintarMini() {
-    const atual = OPCOES.find((o) => o[0] === filtro);
     const d = Tavri.diaInfo(dia);
-    $("#mini-dia").textContent = `${d.curto}${d.hoje ? " · hoje" : ""}${filtro ? ` · ${atual[1]}` : ""}`;
+    $("#mini-dia").textContent = `${d.curto}${d.hoje ? " · hoje" : ""}${filtro ? ` · ${rotuloFiltro(filtro)}` : ""}`;
   }
   function alternarBuscaMini(mostrar) {
     $("#mini-busca").hidden = !mostrar;
@@ -164,7 +224,7 @@
     if (mostrar) $("#q-mini").focus();
   }
   function ligarBarraMini() {
-    Tavri.menu($("#mini-filtro"), () => OPCOES.map(([valor, rotulo]) => ({ rotulo, marcado: filtro === valor, acao: () => definirFiltro(valor) })));
+    Tavri.menu($("#mini-filtro"), opcoesMenuFiltro);
     $("#mini-abrir-busca").addEventListener("click", () => alternarBuscaMini($("#mini-busca").hidden));
     $("#q-mini").addEventListener("input", (e) => { $("#q").value = e.target.value; busca = Tavri.norm(e.target.value.trim()); pintar(); });
     $("#q-mini").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); alternarBuscaMini(false); $("#mini-abrir-busca").focus(); } });
@@ -176,15 +236,18 @@
     ["#dia-ant", "#mini-ant"].forEach((q) => $(q).addEventListener("click", vizinho(-1)));
     ["#dia-prox", "#mini-prox"].forEach((q) => $(q).addEventListener("click", vizinho(1)));
     Tavri.calendario($("#dia-cal"), { valor: () => dia, contagem: (id) => estado().posts.filter((p) => p.dia === id && p.status !== "rascunho").length, aoEscolher: irPara });
-    $("#filtro").addEventListener("change", (e) => definirFiltro(e.target.value));
+    Tavri.menu($("#filtro-status"), opcoesMenuFiltro);
     $("#q").addEventListener("input", (e) => { $("#q-mini").value = e.target.value; busca = Tavri.norm(e.target.value.trim()); pintar(); });
     $("#abrir-busca").addEventListener("click", (e) => {
       const aberta = $(".barra").classList.toggle("com-busca");
       e.currentTarget.setAttribute("aria-expanded", String(aberta));
       if (aberta) $("#q").focus();
     });
-    $("#gaveta-toggle").addEventListener("click", () => { gavetaAberta = !gavetaAberta; aplicarGaveta(); });
-    $("#rascunhos").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) painel.tentarAbrir(b.dataset.id, b); });
+    $("#filtro-chips").addEventListener("click", (e) => {
+      if (e.target.closest("[data-limpar-filtro]")) { definirFiltro(""); return; }
+      if (e.target.closest("[data-limpar-busca]")) { limparBusca(); pintar(); return; }
+      if (e.target.closest("[data-ir-falha]")) { definirFiltro("falha"); }
+    });
     $("#palco").addEventListener("click", (e) => {
       const r = e.target.closest("[data-retentar]");
       if (r) { retentar(r.dataset.retentar); return; }

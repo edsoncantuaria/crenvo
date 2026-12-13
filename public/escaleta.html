@@ -37,7 +37,7 @@
         <div>
           <h1 id="titulo-dia">Escaleta</h1>
         </div>
-        <a class="btn btn--primary cta-topo" href="brief.html"><span data-icone="mais"></span>Novo brief</a>
+        <a class="btn btn--primary cta-topo" href="brief.html"><span data-icone="mais"></span>Novo post</a>
       </div>
 
       <div class="aviso-canal" id="aviso-canal" hidden>
@@ -54,28 +54,20 @@
             <button class="icon-btn" type="button" id="dia-cal" aria-label="Escolher a data no calendário" data-icone="calendario"></button>
             <button class="icon-btn btn-busca" type="button" id="abrir-busca" aria-label="Buscar posts" aria-expanded="false" data-icone="busca"></button>
           </div>
-          <div class="busca">
-            <label class="visually-hidden" for="q">Buscar posts</label>
-            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-            <input class="input" id="q" type="text" placeholder="Buscar por texto ou hashtag" autocomplete="off">
+          <div class="barra__filtros">
+            <div class="busca">
+              <label class="visually-hidden" for="q">Buscar posts</label>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+              <input class="input" id="q" type="text" placeholder="Buscar por texto ou hashtag" autocomplete="off">
+            </div>
+            <button class="select filtro-select" type="button" id="filtro-status" aria-label="Filtrar por status"><span id="filtro-status-rotulo">Status: Todos</span><span class="selecao-seta" aria-hidden="true"></span></button>
           </div>
         </div>
-        <div class="barra__linha">
-          <fieldset class="seg seg--contas" id="filtro" aria-label="Filtrar por status">
-            <label><input type="radio" name="st" value="" checked><span>Todos <b class="seg__n num" data-n=""></b></span></label>
-            <label><input type="radio" name="st" value="rascunho"><span><span class="d-longo">Na gaveta</span><span class="d-curto">Gaveta</span> <b class="seg__n num" data-n="rascunho"></b></span></label>
-            <label><input type="radio" name="st" value="grade"><span><span class="d-longo">Na grade</span><span class="d-curto">Grade</span> <b class="seg__n num" data-n="grade"></b></span></label>
-            <label><input type="radio" name="st" value="no-ar"><span>No ar <b class="seg__n num" data-n="no-ar"></b></span></label>
-            <label><input type="radio" name="st" value="falha"><span>Falhou <b class="seg__n num" data-n="falha"></b></span></label>
-          </fieldset>
+        <div class="barra__chips" id="barra-chips" hidden>
+          <div class="filtro-chips" id="filtro-chips"></div>
           <p class="contagem" id="contagem" aria-live="polite"></p>
         </div>
       </div>
-
-      <section class="gaveta-lista" id="gaveta-lista" aria-labelledby="h-gaveta">
-        <h2 class="h3" id="h-gaveta"><button class="gaveta-toggle" type="button" id="gaveta-toggle" aria-expanded="true" aria-controls="rascunhos">Na gaveta <span class="num mute" id="n-gaveta"></span><span data-icone="baixo"></span></button></h2>
-        <div class="rascunhos" id="rascunhos"></div>
-      </section>
 
       <section id="grade" aria-labelledby="h-grade">
         <h2 class="visually-hidden" id="h-grade">Grade do dia</h2>

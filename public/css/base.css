@@ -183,8 +183,7 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 600; letter-spacing: -0.01em; lin
 .nav a[aria-current="page"] { color: var(--nav-ativo); font-weight: 600; }
 .nav a[aria-current="page"]::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 8px; height: 2px; background: var(--nav-marca); }
 .nav .conta { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--nav-marca); color: var(--nav-marca-texto); font-size: 12px; font-variant-numeric: tabular-nums; }
-.nav .conta b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--nav-marca); color: var(--nav-marca-texto); font-size: 12px; transition: transform var(--t-medio) var(--ease); }
-.nav .conta b.bump { animation: salta 520ms var(--ease); }
+.nav .conta.bump { animation: salta 520ms var(--ease); }
 @keyframes salta { 40% { transform: scale(1.35); } }
 .nav a.nav__novo { margin: 4px 0; min-height: 44px; border-radius: 6px; background: var(--tinta); color: var(--folha); font-weight: 600; }
 .nav a.nav__novo .ic { width: 18px; height: 18px; }

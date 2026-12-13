@@ -137,7 +137,9 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     await expect(page.locator('#gaveta-lista')).toHaveCount(0);
     await trocarCliente(page, 'Padaria Trigo & Brasa');
 
-    // Gaveta integrada à timeline abre o drawer de edição sob demanda
+    // Gaveta integrada nasce colapsada; abre pelo toggle e o rascunho abre o drawer
+    await expect(page.locator('#gaveta-toggle')).toHaveAttribute('aria-expanded', 'false');
+    await page.locator('#gaveta-toggle').click();
     await page.locator('.slot--gaveta .faixa__abrir').first().click();
     await expect(page.locator('#painel')).toHaveClass(/aberto/);
     await page.keyboard.press('Escape');

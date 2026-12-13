@@ -26,8 +26,7 @@
 .dias-nav .icon-btn:last-child { margin-left: var(--e1); border-left: 1px solid var(--linha); border-radius: 0; }
 .d-curto { display: none; }
 @media (max-width: 699px) { .d-longo { display: none; } .d-curto { display: inline; } .dias-nav { width: 100%; justify-content: space-between; } }
-.passado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e4); margin-bottom: var(--e1); padding: 0 0 0 60px; font-size: var(--fs-0); color: var(--tinta-2); }
-.passado p { font-weight: 500; }
+.passado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e3); margin-bottom: var(--e1); padding: 0 0 0 60px; font-size: var(--fs-0); color: var(--tinta-2); }
 .busca { position: relative; }
 .busca .ic { position: absolute; left: var(--e3); top: 14px; pointer-events: none; color: var(--tinta-2); }
 .busca .input { padding-left: 40px; border-color: var(--linha); }
@@ -59,6 +58,7 @@
 .slot__hora { align-self: start; width: 48px; padding: 10px var(--e2) 0 0; border-top: 1px solid var(--linha); font-size: var(--fs-0); font-weight: 500; color: var(--tinta-2); }
 .faixa {
   position: relative; display: flex; align-items: center; gap: var(--e2); background: var(--folha); border: 1px solid var(--linha); border-left: 2px solid var(--tinta-2); border-radius: var(--raio); color: var(--tinta);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   transition: border-color var(--t-rapido) var(--ease), opacity var(--t-medio) var(--ease), transform var(--t-rapido) var(--ease);
 }
 .faixa__abrir { display: flex; align-items: center; gap: var(--e3); flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 8px var(--e3); background: none; border: 0; text-align: left; cursor: pointer; color: inherit; }

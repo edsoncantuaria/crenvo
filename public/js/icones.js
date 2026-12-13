@@ -27,5 +27,5 @@ window.Tavri = window.Tavri || {};
     vazio: '',
   };
   Tavri.icone = (nome, classe) => `<svg class="ic ${classe || ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`;
-  Tavri.marca = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 4.5v3M6.5 9.2l2.1 2.1M25.5 9.2l-2.1 2.1" stroke="currentColor" stroke-width="2"/><path d="M1 16h30" style="stroke:var(--acao)" stroke-width="3"/></svg>';
+  Tavri.marca = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#1A1D21"/><path d="M8 10h16M8 16h16M8 22h10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="23" cy="22" r="2.6" fill="#0E6B7A"/></svg>';
 })(window.Tavri);

@@ -127,18 +127,40 @@ test.describe('uso: brief, edição, grade, agulha, mural e histórico', () => {
     await expect(page.getByLabel('ID da Página')).toBeVisible();
   });
 
-  test('busca e filtros da escaleta; troca de cliente; novo cliente', async ({ page }) => {
+  test('busca, combobox de status, chips, gaveta integrada e troca de cliente', async ({ page }) => {
     const request = page.request;
     await criarConta(request, { semear: true });
     await page.goto('/escaleta.html');
+    await expect(page.getByRole('link', { name: 'Novo post' })).toBeVisible();
     await trocarCliente(page, SEGUNDO_CLIENTE);
     await expect(page.getByRole('heading', { name: 'Sua escaleta está vazia' })).toBeVisible();
+    await expect(page.locator('#gaveta-lista')).toHaveCount(0);
     await trocarCliente(page, 'Padaria Trigo & Brasa');
+
+    // Gaveta integrada à timeline abre o drawer de edição sob demanda
+    await page.locator('.slot--gaveta .faixa__abrir').first().click();
+    await expect(page.locator('#painel')).toHaveClass(/aberto/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#painel')).not.toHaveClass(/aberto/);
+
+    // Busca com chip removível
     await page.locator('#q').fill('zzz-sem-resultado');
     await expect(page.locator('.faixa:visible')).toHaveCount(0);
-    await page.locator('#q').fill('');
-    await page.locator('#filtro label', { hasText: 'No ar' }).click();
+    await page.locator('[data-limpar-busca]').click();
+    await expect(page.locator('#q')).toHaveValue('');
+
+    // KPI clicável de exceção filtra para Falhou e cria chip removível
+    await page.locator('[data-ir-falha]').click();
+    await expect(page.locator('.faixa:visible[data-status="falha"]')).toHaveCount(1);
     await expect(page.locator('.faixa:visible[data-status="grade"]')).toHaveCount(0);
+    await page.locator('[data-limpar-filtro]').click();
+
+    // Combobox próprio de status
+    await page.locator('#filtro-status').click();
+    await page.getByRole('menuitemradio', { name: /^No ar/ }).click();
+    await expect(page.locator('.faixa:visible[data-status="grade"]')).toHaveCount(0);
+    await expect(page.locator('[data-limpar-filtro]')).toContainText('No ar');
+    await page.locator('[data-limpar-filtro]').click();
 
     await page.locator('.mast .cliente').click();
     await page.getByRole('menuitemradio', { name: /Novo cliente/ }).or(page.getByRole('menuitem', { name: /Novo cliente/ })).click();

@@ -106,7 +106,7 @@ Resumo em [`docs/decisions.md`](docs/decisions.md): fuso fixo e relógio injetá
 
 ## Stack
 
-Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; frontend estático em HTML, CSS e JS puro (Bricolage Grotesque auto-hospedada); Vitest e Playwright.
+Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; frontend estático em HTML, CSS e JS puro (Inter auto-hospedada); Vitest e Playwright.
 
 ## Licença
 

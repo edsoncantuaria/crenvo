@@ -106,7 +106,7 @@ Summary in [`docs/decisions.md`](docs/decisions.md) (Portuguese): fixed timezone
 
 ## Stack
 
-Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; static frontend in plain HTML, CSS and JS (self-hosted Bricolage Grotesque); Vitest and Playwright.
+Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; static frontend in plain HTML, CSS and JS (self-hosted Inter); Vitest and Playwright.
 
 ## License
 

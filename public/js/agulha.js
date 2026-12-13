@@ -7,7 +7,7 @@ window.Tavri = window.Tavri || {};
   /** Pontos (minuto, y) da agulha: dentro de uma faixa só depois do horário dela, entre faixas pelo vão. */
   function pontos() {
     const regua = $(".regua");
-    const faixas = regua ? [...regua.querySelectorAll(".slot:not([hidden])")] : [];
+    const faixas = regua ? [...regua.querySelectorAll(".slot[data-hora]:not([hidden])")] : [];
     if (!faixas.length) return [];
     const base = regua.getBoundingClientRect().top;
     const vao = parseFloat(getComputedStyle(regua).getPropertyValue("--vao")); // o espaço entre faixas é onde a agulha anda

@@ -17,7 +17,7 @@ window.Tavri = window.Tavri || {};
     if (!arquivo.type.startsWith("image/")) throw new Error("Escolha uma imagem (foto ou PNG).");
     if (arquivo.size > ORIGINAL_MAX) throw new Error("A foto passa de 25 MB. Escolha uma menor.");
     let bitmap;
-    try { bitmap = await createImageBitmap(arquivo, { imageOrientation: "from-image" }); } catch { throw new Error("Não consegui abrir essa imagem. Use uma foto JPG, PNG ou WebP."); }
+    try { bitmap = await createImageBitmap(arquivo, { imageOrientation: "from-image" }); } catch { throw new Error("Não foi possível abrir essa imagem. Use uma foto JPG, PNG ou WebP."); }
     const proporcao = bitmap.width / bitmap.height;
     const largura = Math.min(bitmap.width, bitmap.height * PROPORCAO_MAX);
     const altura = proporcao < PROPORCAO_MIN ? bitmap.width / PROPORCAO_MIN : bitmap.height;

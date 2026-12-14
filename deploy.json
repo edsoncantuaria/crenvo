@@ -1,0 +1,12 @@
+{
+  "slug": "tavri",
+  "destino": "workers",
+  "subdominio": "tavri.edsondev.com.br",
+  "modo": "demo-publica",
+  "health": "/",
+  "build": "npm run build",
+  "test": "npm test",
+  "env_demo": {
+    "DEMO_MODE": "true"
+  }
+}

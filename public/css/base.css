@@ -235,7 +235,8 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 600; letter-spacing: -0.01em; lin
 .selecao { position: relative; }
 .selecao-botao { display: flex; align-items: center; cursor: pointer; padding-right: var(--e6); }
 .selecao-botao[disabled] { background-color: var(--recuo); color: var(--tinta-2); cursor: not-allowed; }
-.selecao-seta { position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--tinta-2); border-bottom: 2px solid var(--tinta-2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.selecao-seta { position: absolute; right: 10px; top: 50%; width: 16px; height: 16px; display: grid; place-items: center; color: var(--tinta-2); transform: translateY(-50%); pointer-events: none; }
+.selecao-seta svg { display: block; }
 .selecao-lista { position: absolute; z-index: 60; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow: auto; padding: 4px; background: var(--folha); border: 1px solid var(--linha); border-radius: 6px; box-shadow: 0 4px 16px rgb(26 29 33 / .08); }
 .selecao-lista li { padding: 8px 12px; border-radius: 6px; cursor: pointer; min-height: 36px; font-variant-numeric: tabular-nums; }
 .selecao-lista li.ativa { background: var(--recuo); }

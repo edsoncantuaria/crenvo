@@ -236,6 +236,7 @@
     ["#dia-ant", "#mini-ant"].forEach((q) => $(q).addEventListener("click", vizinho(-1)));
     ["#dia-prox", "#mini-prox"].forEach((q) => $(q).addEventListener("click", vizinho(1)));
     Tavri.calendario($("#dia-cal"), { valor: () => dia, contagem: (id) => estado().posts.filter((p) => p.dia === id && p.status !== "rascunho").length, aoEscolher: irPara });
+    Tavri.morphChevron($("#filtro-status"), $("#filtro-status .selecao-seta"), 16, 2.6);
     Tavri.menu($("#filtro-status"), opcoesMenuFiltro);
     $("#q").addEventListener("input", (e) => { $("#q-mini").value = e.target.value; busca = Tavri.norm(e.target.value.trim()); pintar(); });
     $("#abrir-busca").addEventListener("click", (e) => {

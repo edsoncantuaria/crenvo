@@ -93,3 +93,37 @@ legend { padding: 0; margin-bottom: var(--e2); font-weight: 600; font-size: var(
 .fx--cheia { height: 112px; gap: 2px; }
 .fx__x { font-size: var(--fs-0); color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mostrador__horas li { border-top-color: var(--linha); }
+
+/* Diferenciação: a página é a escaleta do dia sobre manteiga. */
+body { background: #F3E566; color: #1D1B12; }
+.topo-site { background: #F3E566; border-bottom: 2px solid #1D1B12; max-width: none; padding-inline: max(16px, calc((100vw - 1240px) / 2 + 24px)); }
+.topo-site .marca, .topo-site a { color: #1D1B12; font-weight: 700; }
+.palco { background: #F3E566; border-bottom: 2px solid #1D1B12; }
+.manchete h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); font-weight: 800; line-height: .98; letter-spacing: -.03em; }
+.manchete__apoio { font-size: 1.05rem; color: #3D3A24; max-width: 38ch; }
+.mostrador__regua { height: 480px; background: #FFFDF2; border: 2px solid #1D1B12; border-radius: 2px; box-shadow: 10px 10px 0 #1D1B12; }
+.mostrador__horas span { background: #FFFDF2; color: #5A5638; font-weight: 800; }
+.mostrador__horas li { border-top: 1.5px dashed #CBBE5A; }
+.fx { background: #F8F2C4; border: 1.5px solid #1D1B12; border-left: 6px solid #0A6C7E; border-radius: 2px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+.fx.no-ar { background: #FFFDF2; border-left-color: #C1272D; }
+.fx__t { font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
+.ag::before { background: #C1272D; height: 2.5px; }
+.ag b { background: #C1272D; border-radius: 2px; font-weight: 800; width: 56px; }
+.mostrador figcaption { color: #3D3A24; font-weight: 700; }
+.slot { background: #F3E566; border-top: 2px solid #1D1B12; max-width: none; padding-inline: max(16px, calc((100vw - 1240px) / 2 + 24px)); }
+.slot__hora { font-size: 1.6rem; font-weight: 800; color: #0A6C7E; letter-spacing: -.02em; }
+.slot h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; }
+.slot__apoio { color: #3D3A24; font-size: 1rem; }
+.teste__saida, .custo, .fim { background: #FFFDF2; border: 2px solid #1D1B12; border-radius: 2px; box-shadow: 8px 8px 0 #1D1B12; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
+.recados label { border-top: 1.5px solid #1D1B12; font-size: 1rem; }
+.pontos li { border-top: 4px solid #0A6C7E; }
+.pontos strong { font-size: 1.05rem; font-weight: 800; }
+.nao li, .faq details { border-top: 1.5px solid #1D1B12; }
+.faq summary { font-weight: 800; font-size: 1.05rem; }
+.rodape-site { background: #F3E566; border-top: 2px solid #1D1B12; max-width: none; padding-inline: max(16px, calc((100vw - 1240px) / 2 + 24px)); font-weight: 700; }
+.tela img { border: 2px solid #1D1B12; border-radius: 2px; box-shadow: 8px 8px 0 #1D1B12; }
+@media (max-width: 699px) {
+  .manchete h1 { font-size: 2.5rem; }
+  .mostrador__regua { height: 430px; box-shadow: 6px 6px 0 #1D1B12; }
+  .slot__hora { font-size: 1.2rem; }
+}

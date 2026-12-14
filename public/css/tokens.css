@@ -1,15 +1,15 @@
-/* Tavri — tokens. Inter, neutro claro, acento ciano escuro fino; tema escuro neutro. */
+/* Tavri — tokens. Bricolage Grotesque, campo manteiga, ciano profundo, selo no-ar. */
 
 @font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -17,30 +17,30 @@
 
 :root {
   /* cor — papéis */
-  --campo: #F7F8FA;
-  --folha: #FFFFFF;
-  --recuo: #F7F8FA;
-  --tinta: #1A1D21;
-  --tinta-2: #5F6B7A;
-  --linha: #E3E6EA;
-  --acao: #0E6B7A;
-  --acao-escura: #0A5563;
+  --campo: #F3E566;
+  --folha: #FFFDF2;
+  --recuo: #F8F2C4;
+  --tinta: #1D1B12;
+  --tinta-2: #5A5638;
+  --linha: #CBBE5A;
+  --acao: #0A6C7E;
+  --acao-escura: #074E5C;
   /* trio semântico: no ar = vermelho; agendado = ciano escuro; falha = vermelho riscado */
-  --no-ar: #B42318;
-  --agendado: #0E6B7A;
-  --falha: #B42318;
+  --no-ar: #C1272D;
+  --agendado: #0A6C7E;
+  --falha: #C1272D;
   --sobre-acao: #ffffff;
   --sobre-falha: #ffffff;
-  --nav-fundo: #FFFFFF;
-  --nav-texto: #5F6B7A;
-  --nav-ativo: #1A1D21;
-  --nav-marca: #0E6B7A;
+  --nav-fundo: #F3E566;
+  --nav-texto: #3D3A24;
+  --nav-ativo: #1D1B12;
+  --nav-marca: #0A6C7E;
   --nav-marca-texto: #FFFFFF;
   --falha-fundo: #FDF2F2;
   --ok-fundo: #EEF6F0;
 
   /* tipografia */
-  --fonte: "Inter", system-ui, sans-serif;
+  --fonte: "Bricolage Grotesque", system-ui, sans-serif;
   --fs-0: 0.75rem;
   --fs-1: 0.8125rem;
   --fs-2: 0.875rem;
@@ -60,8 +60,8 @@
   --e8: 4rem;
 
   /* forma */
-  --raio: 6px;
-  --chanfro: 0px;
+  --raio: 2px;
+  --chanfro: 18px;
   --alvo: 44px;
 
   /* movimento: só transform/opacity */
@@ -79,11 +79,11 @@
 
 /* área de trabalho (escaleta, brief, mural, conta): mesmo neutro da landing */
 :root[data-tema="claro"] body.app {
-  --campo: #F7F8FA;
-  --folha: #FFFFFF;
-  --recuo: #F7F8FA;
-  --linha: #E3E6EA;
-  --tinta-2: #5F6B7A;
+  --campo: #F8F2C4;
+  --folha: #FFFDF2;
+  --recuo: #F3E566;
+  --linha: #CBBE5A;
+  --tinta-2: #5A5638;
 }
 
 

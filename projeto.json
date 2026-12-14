@@ -1,0 +1,12 @@
+{
+  "nome": "Tavri",
+  "slug": "tavri",
+  "descricao": "Gerador e agendador de posts com IA: brief, texto e hashtags editáveis, escaleta por horário e publicação no Instagram e Facebook.",
+  "paleta": ["#F3E566 campo-manteiga", "#FFFDF2 superficie-folha", "#F8F2C4 superficie-recuada", "#1D1B12 tinta", "#5A5638 tinta-secundaria", "#CBBE5A borda", "#0A6C7E acao-ciano-profundo", "#C1272D no-ar-selo"],
+  "fontes": ["Bricolage Grotesque"],
+  "forma": "escaleta de rádio com chanfro 45 graus de ponta de fita, raio 2 e pílula com entalhe",
+  "navegacao": "coluna central com régua de horas, editor em gaveta, palavras no rodapé, folha inferior no celular",
+  "anti_padrao": ["hero em 2 colunas", "grade de cards iguais", "trio clonado"],
+  "campo": "manteiga saturada chapada com folhas claras e ciano profundo contido",
+  "layout": "Forma: escaleta de rádio com chanfro 45 graus, raio 2; Navegação: régua de horas como estrutura, editor em gaveta, palavras no rodapé; Anti-padrão: hero em 2 colunas, grade de cards iguais, trio clonado; Campo: manteiga saturada chapada com folhas claras e ciano profundo contido; animação-assinatura: agulha do horário desce a régua e a faixa entra no ar, reduced-motion troca direto"
+}

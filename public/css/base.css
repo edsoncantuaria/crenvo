@@ -49,8 +49,8 @@ h3, .h3 { font-size: var(--fs-2); font-weight: 600; letter-spacing: -0.01em; lin
 }
 .btn:hover { border-color: var(--tinta-2); }
 .btn:active { transform: none; }
-.btn--primary { background: var(--tinta); border-color: var(--tinta); color: var(--folha); }
-.btn--primary:hover { background: var(--tinta); border-color: var(--tinta); opacity: 0.88; }
+.btn--primary { background: var(--acao); border-color: var(--acao); color: #FFFDF2; font-weight: 800; border-radius: 2px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.btn--primary:hover { background: var(--acao-escura); border-color: var(--acao-escura); }
 .btn--danger { border-color: var(--falha); color: var(--falha); }
 .btn--danger-solid { background: var(--falha); border-color: var(--falha); color: var(--sobre-falha); }
 .btn--block { width: 100%; }

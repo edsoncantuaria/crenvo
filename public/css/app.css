@@ -167,7 +167,7 @@
 .agenda .field > label { min-height: 28px; }
 
 /* topo fixo: a navegação fica à vista ao rolar e o drawer lateral abre logo abaixo dele */
-.topo-fixo { position: sticky; top: 0; z-index: 48; background: var(--folha); border-bottom: 1px solid var(--linha); }
+.topo-fixo { position: sticky; top: 0; z-index: 48; background: #F3E566; border-bottom: 2px solid #1D1B12; }
 .mast { padding: 0 var(--e4); }
 .mast__in { display: flex; align-items: center; gap: var(--e3) var(--e4); max-width: var(--coluna); min-height: 56px; margin: 0 auto; }
 .mast .brand { flex: none; }

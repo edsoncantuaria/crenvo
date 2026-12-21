@@ -22,7 +22,7 @@ const draft = (canal: CreatePostInput['canal']): CreatePostInput => ({
   tags: ['padaria'],
   canal,
   imagem: foto,
-  quando: { tipo: 'grade', dia: '2026-12-11', hora: '16:00' },
+  quando: { tipo: 'agenda', dia: '2026-12-11', hora: '16:00' },
 });
 
 let t: TestDb;
@@ -102,7 +102,7 @@ describe('publicação real pelo canal', () => {
     expect(sent.map((s) => s.path)).toEqual(['17840000000001/media', 'c1', '17840000000001/media_publish', 'm1']);
     expect(sent[0]?.body.caption).toBe('Pão novo saindo.\n\n#padaria');
     expect(sent[0]?.body.image_url).toContain(`/midia/${id}?exp=`);
-    expect((await listPosts(t.db, client.id))[0]).toMatchObject({ status: 'no-ar', link: 'https://www.instagram.com/p/abc/' });
+    expect((await listPosts(t.db, client.id))[0]).toMatchObject({ status: 'publicado', link: 'https://www.instagram.com/p/abc/' });
   });
 
   it('stories vai sem legenda; Página do Facebook recebe o arquivo', async () => {
@@ -113,7 +113,7 @@ describe('publicação real pelo canal', () => {
     expect(first[0]?.body.caption).toBeUndefined();
     vi.restoreAllMocks();
     const ctx = ctxFor(t.db, stories.client);
-    await createPost(ctx, { ...draft('fb'), quando: { tipo: 'grade', dia: '2026-12-11', hora: '17:30' } });
+    await createPost(ctx, { ...draft('fb'), quando: { tipo: 'agenda', dia: '2026-12-11', hora: '17:30' } });
     const second = fakeGraph({ '100200300/photos': { id: '1', post_id: '100200300_1' } });
     await publishDue(t.db, t.env, stories.client, Date.parse('2026-12-11T17:31:00-03:00'));
     expect(second[0]?.body).toMatchObject({ source: 'arquivo', caption: 'Pão novo saindo.\n\n#padaria' });

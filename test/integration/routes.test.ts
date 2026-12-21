@@ -37,7 +37,7 @@ describe('autenticação e autorização por dono', () => {
   it('as rotas do app exigem sessão e o cookie é HttpOnly', async () => {
     expect((await call('/api/clientes')).status).toBe(401);
     const cookie = await signUp('a@exemplo.test');
-    expect(cookie).toContain('tavri_session=');
+    expect(cookie).toContain('crenvo_session=');
     expect((await call('/api/clientes', { cookie })).status).toBe(200);
   });
 
@@ -106,17 +106,17 @@ describe('posts, geração e exportação pela API', () => {
     const criado = await call(`/api/clientes/${cid}/posts`, {
       method: 'POST',
       cookie,
-      body: { ...post, texto: String(gerado.json.texto), quando: { tipo: 'grade', dia: '2026-12-12', hora: '09:00' } },
+      body: { ...post, texto: String(gerado.json.texto), quando: { tipo: 'agenda', dia: '2026-12-12', hora: '09:00' } },
     });
     expect(criado.status).toBe(201);
-    const conflito = await call(`/api/clientes/${cid}/posts`, { method: 'POST', cookie, body: { ...post, quando: { tipo: 'grade', dia: '2026-12-12', hora: '09:30' } } });
+    const conflito = await call(`/api/clientes/${cid}/posts`, { method: 'POST', cookie, body: { ...post, quando: { tipo: 'agenda', dia: '2026-12-12', hora: '09:30' } } });
     expect(conflito).toMatchObject({ status: 422, json: { erro: 'conflito_de_horario', horaOcupada: '09:00' } });
     const estado = await call(`/api/clientes/${cid}/estado`, { cookie });
     expect(estado.json).toMatchObject({ hoje: '2026-12-11', uso: { geracoes: 1, geracoesHoje: 1 } });
     expect((estado.json.posts as unknown[]).length).toBe(1);
     const csv = await call(`/api/clientes/${cid}/exportar.csv`, { cookie });
     expect(csv.headers.get('content-type')).toContain('text/csv');
-    expect(csv.text).toContain('Na grade');
+    expect(csv.text).toContain('Agendado');
   });
 
   it('valida o corpo: texto acima de 500 caracteres e canal desconhecido são 400', async () => {
@@ -127,7 +127,7 @@ describe('posts, geração e exportação pela API', () => {
     expect((await call(`/api/clientes/${cid}/gerar`, { method: 'POST', cookie, body: { brief: 'curto' } })).status).toBe(400);
   });
 
-  it('conta apagada leva o cliente, a escaleta e a sessão', async () => {
+  it('conta apagada leva o cliente, a agenda e a sessão', async () => {
     const cookie = await signUp('a@exemplo.test');
     const cid = await firstClient(cookie);
     await call(`/api/clientes/${cid}/posts`, { method: 'POST', cookie, body: post });

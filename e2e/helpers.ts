@@ -13,7 +13,7 @@ export const LARGURAS = [390, 768, 1366, 1440] as const;
 let contador = 0;
 export const novoEmail = (): string => `e2e-${Date.now()}-${(contador += 1)}@exemplo.test`;
 
-/** Cria a conta pela API (o `request` guarda o cookie) e, se pedido, já com canal conectado e escaleta cheia. */
+/** Cria a conta pela API (o `request` guarda o cookie) e, se pedido, já com canal conectado e agenda cheia. */
 export async function criarConta(request: APIRequestContext, opcoes: { semear?: boolean; negocio?: string } = {}): Promise<string> {
   const email = novoEmail();
   const negocio = opcoes.negocio ?? (opcoes.semear ? NEGOCIO : 'Loja E2E');
@@ -23,11 +23,12 @@ export async function criarConta(request: APIRequestContext, opcoes: { semear?: 
   return email;
 }
 
-/** Escolhe um cliente pelo nome (menu do topo) e espera a escaleta dele. */
+/** Escolhe um cliente pelo nome (menu da barra lateral ou topo mobile) e espera a agenda dele. */
 export async function trocarCliente(page: Page, nome: string): Promise<void> {
-  await page.locator('.mast .cliente').click();
+  const seletor = page.locator('.sb-cliente:visible').first();
+  await seletor.click();
   await page.getByRole('menuitemradio', { name: nome }).click();
-  await expect(page.locator('.mast .cliente')).toContainText(nome);
+  await expect(page.locator('.sb-cliente:visible').first()).toContainText(nome);
 }
 
 export const semOverflow = async (page: Page): Promise<boolean> =>

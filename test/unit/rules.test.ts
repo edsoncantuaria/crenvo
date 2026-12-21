@@ -4,7 +4,7 @@ import { addDays, hhmmOf, instantOf, localParts, minutesOf } from '../../src/lib
 import { csvCell, postsToCsv } from '../../src/services/export';
 import { parseImage } from '../../src/services/images';
 
-const slot = (id: string, hora: string, status: Slot['status'] = 'grade', dia = '2026-12-11'): Slot => ({ id, dia, hora, status });
+const slot = (id: string, hora: string, status: Slot['status'] = 'agendado', dia = '2026-12-11'): Slot => ({ id, dia, hora, status });
 const NOW = { dia: '2026-12-11', hora: '14:20' };
 const MAX = '2027-02-09';
 
@@ -32,7 +32,7 @@ describe('título e hashtags', () => {
 });
 
 describe('grade e intervalo', () => {
-  const posts = [slot('1', '15:30'), slot('2', '08:00', 'rascunho'), slot('3', '13:00', 'no-ar')];
+  const posts = [slot('1', '15:30'), slot('2', '08:00', 'rascunho'), slot('3', '13:00', 'publicado')];
   it('exige 60 min entre posts e ignora rascunho e o próprio post', () => {
     expect(conflict(posts, '2026-12-11', '16:00')?.id).toBe('1');
     expect(conflict(posts, '2026-12-11', '16:30')).toBeNull();
@@ -77,8 +77,8 @@ describe('exportação CSV', () => {
     expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"');
     expect(csvCell('+1')).toBe('"\'+1"');
     expect(csvCell('normal')).toBe('"normal"');
-    const csv = postsToCsv([{ id: '1', status: 'grade', dia: '2026-12-11', hora: '15:30', titulo: '@x', texto: 'a, b', tags: ['p'], canal: 'fb', erro: '', link: '', imagem: null }]);
-    expect(csv).toContain('"Na grade","Facebook","\'@x","a, b","p"');
+    const csv = postsToCsv([{ id: '1', status: 'agendado', dia: '2026-12-11', hora: '15:30', titulo: '@x', texto: 'a, b', tags: ['p'], canal: 'fb', erro: '', link: '', imagem: null }]);
+    expect(csv).toContain('"Agendado","Facebook","\'@x","a, b","p"');
   });
 });
 

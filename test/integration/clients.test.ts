@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createClient, deleteClient, listClients, renameClient } from '../../src/services/clients';
+import { clientAvatar, createClient, deleteClient, listClients, renameClient, updateClient } from '../../src/services/clients';
 import { listPosts } from '../../src/services/posts';
 import { NOW, createTestDb, type TestDb } from '../helpers/db';
 import { connectClient, createUserWithClient } from '../helpers/fixtures';
@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 describe('clientes da conta', () => {
-  it('cria, apaga com a escaleta e a conexão, e não deixa apagar o último', async () => {
+  it('cria, apaga com a agenda e a conexão, e não deixa apagar o último', async () => {
     const { userId, client } = await createUserWithClient(t.db);
     const outro = await createClient(t.db, userId, 'Brechó Novo', NOW);
     await connectClient(t, outro);
@@ -29,5 +29,17 @@ describe('clientes da conta', () => {
     await createClient(t.db, userId, 'Studio Lume', NOW);
     await expect(createClient(t.db, userId, 'studio lume', NOW)).rejects.toMatchObject({ code: 'nome_repetido' });
     await expect(renameClient(t.db, client, 'Studio Lume', NOW)).rejects.toMatchObject({ code: 'nome_repetido' });
+  });
+
+  it('salva, atualiza e remove a foto da marca no cadastro e na edição', async () => {
+    const png1x1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const { userId } = await createUserWithClient(t.db);
+    const marca = await createClient(t.db, userId, { nome: 'Ateliê Serra', imagem: { nome: 'logo.png', dataUrl: png1x1 } }, NOW);
+    expect(marca.avatarName).toBe('logo.png');
+    expect(await clientAvatar(t.db, marca.id)).toMatchObject({ mime: 'image/png' });
+
+    const semFoto = await updateClient(t.db, marca, { nome: 'Ateliê Serra', imagem: null }, NOW);
+    expect(semFoto.avatarName).toBe('');
+    expect(await clientAvatar(t.db, marca.id)).toBeNull();
   });
 });

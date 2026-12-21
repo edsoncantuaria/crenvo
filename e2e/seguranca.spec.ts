@@ -13,6 +13,7 @@ test.describe('dono, sessão e limites', () => {
     const pid = posts[0].id as string;
 
     expect((await intruso.get(`/api/clientes/${cid}/estado`)).status()).toBe(404);
+    expect((await intruso.get(`/api/clientes/${cid}/avatar`)).status()).toBe(404);
     expect((await intruso.get(`/api/clientes/${cid}/exportar.csv`)).status()).toBe(404);
     expect((await intruso.delete(`/api/clientes/${cid}/canal`)).status()).toBe(404);
     expect((await intruso.get(`/midia/${pid}?exp=9999999999999&sig=falsa`)).status()).toBe(403);

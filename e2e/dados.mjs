@@ -14,7 +14,7 @@ export const HISTORICO = [
   post(0, '13:00', 'Pão de queijo recheado', 'Pão de queijo recheado com goiabada, saindo do forno às 13h. Dá para levar uma dúzia ou só dois, para o lanche.', ['pãodequeijo', 'padaria'], { canal: 'fb', falha: 'A Meta recusou o envio: Serviço indisponível no momento' }),
 ];
 
-/** Futuro e gaveta: entram pela API, com as mesmas regras de qualquer usuário. `d: null` é rascunho. */
+/** Futuro e rascunhos: entram pela API, com as mesmas regras de qualquer usuário. `d: null` é rascunho. */
 export const AGENDA = [
   post(0, '15:30', '10 pães por R$ 12 até as 18h', 'Hoje, das 15h30 às 18h: 10 pães franceses por R$ 12. A oferta vale só no balcão e enquanto durar a fornada.', ['promoção', 'padaria', 'grajaú'], { imagem: 'promo' }),
   post(0, '17:00', 'Fornada das 17h: pão de queijo', 'Saiu pão de queijo novo às 17h. Se quiser a fornada inteira para o jantar, avise no balcão.', ['pãodequeijo', 'fornada', 'grajaú'], { canal: 'fb' }),

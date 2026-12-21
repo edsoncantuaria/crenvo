@@ -1,7 +1,6 @@
-/* Crenvo — casca das telas: sidebar verde-oliva colapsável, seletor de marca com foto, status do canal Meta e barra inferior mobile. */
+/* Crenvo — casca das telas: barra superior de agenda verde-oliva, seletor de marca com foto, status do canal Meta e barra inferior mobile. Auditoria navbar lote B (21/12/2026): a sidebar escura convergia com a da Nuncia; destinos viram horários na linha do dia. */
 window.Crenvo = window.Crenvo || {};
 (function (Crenvo) {
-  const SB_CHAVE = "crenvo-sidebar";
 
   /** Marca e ícones declarados no HTML (data-marca, data-icone). */
   Crenvo.marcar = function () {
@@ -41,7 +40,6 @@ window.Crenvo = window.Crenvo || {};
     botao.className = "sb-cliente";
     botao.setAttribute("aria-label", `Trocar de cliente. Atual: ${ativo.nome}`);
     botao.dataset.tip = ativo.nome;
-    botao.dataset.tipSoColapsada = "1";
     botao.innerHTML = `${Crenvo.avatarHtml(ativo)}<span class="sb-cliente__nome">${Crenvo.esc(ativo.nome)}</span>${Crenvo.icone("baixo")}`;
     Crenvo.menu(botao, () => clientes.map((c) => ({
       rotulo: c.nome,
@@ -59,18 +57,6 @@ window.Crenvo = window.Crenvo || {};
     { id: "conta", href: "conta.html", rotulo: "Conta", icone: "conta" },
   ];
 
-  function aplicarColapso(colapsada) {
-    document.body.classList.toggle("sb-colapsada", colapsada);
-    const btn = document.getElementById("sb-colapsar");
-    if (btn) {
-      btn.setAttribute("aria-expanded", String(!colapsada));
-      btn.setAttribute("aria-label", colapsada ? "Expandir menu lateral" : "Recolher menu lateral");
-      btn.dataset.tip = colapsada ? "Expandir menu" : "Recolher menu";
-      btn.innerHTML = Crenvo.icone(colapsada ? "expandir" : "recolher");
-    }
-    try { localStorage.setItem(SB_CHAVE, colapsada ? "1" : "0"); } catch { /* segue */ }
-  }
-
   function montarSidebar(ativa) {
     const sb = document.getElementById("sidebar");
     if (!sb) return;
@@ -79,25 +65,18 @@ window.Crenvo = window.Crenvo || {};
     sb.innerHTML = `
       <div class="sidebar__topo">
         <a class="brand" data-marca href="agenda.html"></a>
-        <button type="button" class="sb-colapsar" id="sb-colapsar" aria-label="Recolher menu lateral" aria-expanded="true"></button>
       </div>
       <div data-cliente-slot></div>
       <nav class="sb-nav" aria-label="Seções">
-        ${DESTINOS.map((d) => `<a href="${d.href}" ${ativa === d.id ? 'aria-current="page"' : ""} data-tip="${d.rotulo}" data-tip-so-colapsada="1">${Crenvo.icone(d.icone)}<span>${d.rotulo}</span></a>`).join("")}
+        ${DESTINOS.map((d) => `<a href="${d.href}" ${ativa === d.id ? 'aria-current="page"' : ""}>${Crenvo.icone(d.icone)}<span>${d.rotulo}</span></a>`).join("")}
       </nav>
       <div class="sb-pe">
-        <a class="sb-canal ${canal ? "sb-canal--ok" : ""}" href="conta.html#canal" data-tip="${Crenvo.esc(canalTexto)}" data-tip-so-colapsada="1">
+        <a class="sb-canal ${canal ? "sb-canal--ok" : ""}" href="conta.html#canal">
           <span class="sb-canal__ponto" aria-hidden="true"></span>
           <span class="sb-canal__txt">${Crenvo.esc(canalTexto)}</span>
         </a>
       </div>`;
     sb.querySelector("[data-cliente-slot]").replaceWith(seletorDeCliente());
-    let colapsada = false;
-    try { colapsada = localStorage.getItem(SB_CHAVE) === "1"; } catch { /* padrão aberta */ }
-    aplicarColapso(colapsada);
-    document.getElementById("sb-colapsar").addEventListener("click", () => {
-      aplicarColapso(!document.body.classList.contains("sb-colapsada"));
-    });
   }
 
   function montarMobile(ativa) {

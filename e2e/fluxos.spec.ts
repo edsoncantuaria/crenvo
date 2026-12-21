@@ -167,19 +167,16 @@ test.describe('uso: brief, edição, agenda, publicação, histórico e cliente 
     await expect(page.getByLabel('ID da Página')).toBeVisible();
   });
 
-  test('busca, combobox de status, chips, rascunhos integrados, colapso da sidebar e troca de cliente', async ({ page }) => {
+  test('busca, combobox de status, chips, rascunhos integrados, barra de agenda e troca de cliente', async ({ page }) => {
     const request = page.request;
     await criarConta(request, { semear: true });
     await page.goto('/agenda.html');
     await expect(page.getByRole('link', { name: 'Novo post' }).first()).toBeVisible();
 
-    // Colapsar e expandir sidebar lembrando estado
-    await page.locator('#sb-colapsar').click();
-    await expect(page.locator('body')).toHaveClass(/sb-colapsada/);
-    await page.reload();
-    await expect(page.locator('body')).toHaveClass(/sb-colapsada/);
-    await page.locator('#sb-colapsar').click();
-    await expect(page.locator('body')).not.toHaveClass(/sb-colapsada/);
+    // Barra superior de agenda: destinos visíveis, sem numeração, ativo marcado
+    await expect(page.locator('.sb-nav a')).toHaveCount(4);
+    await expect(page.locator('.sb-nav a[aria-current="page"]')).toContainText('Agenda');
+    await expect(page.locator('.sb-nav')).not.toContainText(/[0-9]/);
 
     await trocarCliente(page, SEGUNDO_CLIENTE);
     await expect(page.getByRole('heading', { name: 'Configure a marca e agende o primeiro post' })).toBeVisible();

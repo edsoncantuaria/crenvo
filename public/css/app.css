@@ -1,161 +1,58 @@
-/* Crenvo — app logado: sidebar verde-oliva colapsável, pauta diária limpa, drawer do editor e mobile 390px. */
-body.app { min-height: 100dvh; display: flex; }
-
-/* Sidebar verde-oliva profundo */
+/* Crenvo — app logado: barra superior de agenda, pauta diária limpa, drawer do editor e mobile 390px.
+   Auditoria navbar lote B (21/12/2026): sidebar escura convergia com a da Nuncia;
+   destinos viram horários na linha do dia, marca/cliente à esquerda, canal à direita. */
+body.app { min-height: 100dvh; display: flex; flex-direction: column; }
 .sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 60;
-  width: var(--sb-w);
-  background: var(--sb-bg);
-  color: var(--sb-tinta);
-  border-right: 1px solid var(--sb-borda);
-  display: flex;
-  flex-direction: column;
-  padding: 14px 12px;
-  gap: 14px;
-  transition: width var(--t-medio) var(--curva);
+  position: sticky; top: 0; z-index: 60; width: 100%;
+  background: var(--sb-bg); color: var(--sb-tinta); border-bottom: 1px solid var(--sb-borda);
+  display: flex; flex-direction: row; align-items: center; padding: 8px 20px; gap: 18px;
 }
-.sidebar__topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
-}
+.sidebar__topo { display: flex; align-items: center; min-height: 44px; flex: none; }
 .sidebar__topo .brand { color: var(--sb-tinta); padding: 0 4px; overflow: hidden; }
 .sidebar__topo .brand span { white-space: nowrap; }
-.sb-colapsar {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-sm);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--sb-tinta-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex: 0 0 auto;
-}
-.sb-colapsar:hover { background: var(--sb-hover); color: var(--sb-tinta); }
-
-/* Seletor de cliente/marca na sidebar */
 .sb-cliente {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  padding: 6px 8px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--sb-borda);
-  background: var(--sb-bg-2);
-  color: var(--sb-tinta);
-  cursor: pointer;
-  text-align: left;
+  display: flex; align-items: center; gap: 10px; width: auto; max-width: 240px; min-height: 44px;
+  padding: 6px 10px; border-radius: var(--r-md); border: 1px solid var(--sb-borda);
+  background: var(--sb-bg-2); color: var(--sb-tinta); cursor: pointer; text-align: left;
   transition: background var(--t-rapido) ease;
 }
 .sb-cliente:hover { background: var(--sb-hover); }
-.sb-cliente__nome {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
+.sb-cliente__nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; font-weight: 500; }
 .sb-cliente .ic { width: 15px; height: 15px; color: var(--sb-tinta-2); flex: 0 0 auto; }
-
-/* Navegação da sidebar (sem contadores!) */
-.sb-nav { display: grid; gap: 4px; }
+/* Destinos como horários na linha do dia (sem contadores!) */
+.sb-nav { display: flex; gap: 2px; margin-inline: auto; }
 .sb-nav a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  padding: 8px 10px;
-  border-radius: var(--r-md);
-  color: var(--sb-tinta-2);
-  text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
+  position: relative; display: flex; align-items: center; gap: 9px; min-height: 44px;
+  padding: 8px 16px 8px 14px; border-left: 1px solid var(--sb-borda);
+  color: var(--sb-tinta-2); text-decoration: none; font-size: 0.875rem; font-weight: 500; white-space: nowrap;
   transition: background var(--t-rapido) ease, color var(--t-rapido) ease;
 }
+.sb-nav a:last-child { border-right: 1px solid var(--sb-borda); }
 .sb-nav a:hover { background: var(--sb-hover); color: var(--sb-tinta); }
-.sb-nav a[aria-current="page"] {
-  background: var(--sb-ativo);
-  color: var(--sb-tinta);
-  font-weight: 600;
+.sb-nav a[aria-current="page"] { background: var(--sb-ativo); color: var(--sb-tinta); font-weight: 600; }
+.sb-nav a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 3px; background: var(--sb-acento);
 }
-.sb-nav a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--sb-acento);
-}
-
-/* Rodapé da sidebar: status do canal Meta */
-.sb-pe {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--sb-borda);
-  display: grid;
-  gap: 6px;
-}
+.sb-pe { flex: none; }
 .sb-canal {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 8px 10px;
-  border-radius: var(--r-md);
-  text-decoration: none;
-  color: var(--sb-tinta-2);
-  font-size: 0.8125rem;
-  overflow: hidden;
-  white-space: nowrap;
+  display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 8px 10px;
+  border-radius: var(--r-md); text-decoration: none; color: var(--sb-tinta-2);
+  font-size: 0.8125rem; overflow: hidden; white-space: nowrap;
   transition: background var(--t-rapido) ease, color var(--t-rapido) ease;
 }
 .sb-canal:hover { background: var(--sb-hover); color: var(--sb-tinta); }
-.sb-canal__ponto {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  background: var(--sb-acento);
-}
+.sb-canal__ponto { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: var(--sb-acento); }
 .sb-canal--ok .sb-canal__ponto { background: #58B884; }
 .sb-canal__txt { overflow: hidden; text-overflow: ellipsis; }
-
-/* Estado colapsado (trilho de ícones 64px) */
-body.sb-colapsada .sidebar { width: var(--sb-w-col); padding: 14px 8px; align-items: center; }
-body.sb-colapsada .sidebar__topo { flex-direction: column; gap: 8px; }
-body.sb-colapsada .sidebar__topo .brand span,
-body.sb-colapsada .sb-cliente__nome,
-body.sb-colapsada .sb-cliente .ic,
-body.sb-colapsada .sb-nav a span,
-body.sb-colapsada .sb-canal__txt { display: none; }
-body.sb-colapsada .sb-cliente { justify-content: center; padding: 6px; }
-body.sb-colapsada .sb-nav a,
-body.sb-colapsada .sb-canal { justify-content: center; padding: 8px; width: 44px; }
+@media (max-width: 1180px) { .sb-canal__txt { display: none; } .sb-cliente { max-width: 170px; } }
+@media (prefers-reduced-motion: reduce) { .sb-nav a, .sb-cliente, .sb-canal { transition: none; } }
 
 /* Área principal */
 .shell {
   flex: 1;
   min-width: 0;
-  margin-left: var(--sb-w);
-  transition: margin-left var(--t-medio) var(--curva), padding-right var(--t-medio) var(--curva);
+  transition: padding-right var(--t-medio) var(--curva);
 }
-body.sb-colapsada .shell { margin-left: var(--sb-w-col); }
 .shell.com-painel { padding-right: 456px; }
 
 .coluna { max-width: 980px; margin: 0 auto; padding: 28px 32px 64px; min-width: 0; }
@@ -494,7 +391,7 @@ body.sb-colapsada .shell { margin-left: var(--sb-w-col); }
 @media (max-width: 899px) {
   body.app { flex-direction: column; }
   .sidebar { display: none; }
-  .shell, body.sb-colapsada .shell { margin-left: 0; padding-right: 0; }
+  .shell { padding-right: 0; }
   .topo-mobile {
     position: sticky;
     top: 0;

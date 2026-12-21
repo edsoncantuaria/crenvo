@@ -109,3 +109,12 @@ Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; frontend estático em H
 ## Licença
 
 [MIT](LICENSE)
+
+## Ecossistema
+
+Funciona completo sozinho. Integração declarada, onde há fluxo real: vídeo
+pronto do produto de Shorts (Falvi) entra como mídia de post agendado aqui, e
+matéria publicada do produto editorial (Pautra) pode virar post. Não há
+fluxo de lead/cliente, então não há integração com o hub de conversa
+(Ostiva). Hoje o produto é conectável pela API HTTP; esses conectores ainda
+não estão implementados e nenhuma tela depende deles.

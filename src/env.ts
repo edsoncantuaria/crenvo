@@ -38,6 +38,9 @@ export interface ClientRow {
   userId: string;
   name: string;
   tagsJson: string;
+  avatarName: string;
+  avatarMime: string;
+  avatarData: string;
   createdAt: number;
 }
 

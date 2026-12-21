@@ -49,30 +49,30 @@ interface Placement {
   hora: string;
 }
 
-/** Traduz "para onde vai" em status/dia/hora, aplicando relógio, grade e intervalo entre posts. */
+/** Traduz "para onde vai" em status/dia/hora, aplicando relógio, agenda e intervalo entre posts. */
 async function place(ctx: ClientCtx, when: WhenInput, ignoreId?: string): Promise<Placement> {
-  if (when.tipo === 'gaveta') return { status: 'rascunho', dia: '', hora: '' };
+  if (when.tipo === 'rascunho') return { status: 'rascunho', dia: '', hora: '' };
   const others = toSlots(await listPostRows(ctx.db, ctx.client.id));
   if (when.tipo === 'proximo-livre') {
     const hora = nextFree(others, ctx.clock.dia, minutesOf(ctx.clock.hora), ignoreId);
     if (!hora) throw new AppError('sem_horario_hoje', 409);
-    return { status: 'grade', dia: ctx.clock.dia, hora };
+    return { status: 'agendado', dia: ctx.clock.dia, hora };
   }
   const maxDia = addDays(ctx.clock.dia, RULES.diasAFrente);
   const problem = checkSchedule({ dia: when.dia, hora: when.hora, ignoreId }, ctx.clock, others, maxDia);
   if (problem) throw new AppError(problem.error, 422, problem.conflictHora ? { horaOcupada: problem.conflictHora } : {});
-  return { status: 'grade', dia: when.dia, hora: when.hora };
+  return { status: 'agendado', dia: when.dia, hora: when.hora };
 }
 
-/** Só entra na grade o que a rede vai aceitar: conta conectada e, no Instagram, imagem JPEG. */
+/** Só entra na agenda o que a rede vai aceitar: conta conectada e, no Instagram, imagem JPEG. */
 async function assertPublishable(ctx: ClientCtx, placement: Placement, channel: string, imageMime: string): Promise<void> {
-  if (placement.status !== 'grade') return;
+  if (placement.status !== 'agendado') return;
   const problem = channelProblem(channel, await accountOf(ctx.db, ctx.client.id), imageMime);
   if (problem) throw new AppError(problem, 422);
 }
 
 export async function createPost(ctx: ClientCtx, input: CreatePostInput) {
-  const placement = await place(ctx, input.quando ?? { tipo: 'gaveta' });
+  const placement = await place(ctx, input.quando ?? { tipo: 'rascunho' });
   const image = input.imagem ? parseImage(input.imagem) : null;
   await assertPublishable(ctx, placement, input.canal, image?.mime ?? '');
   const id = crypto.randomUUID();
@@ -90,21 +90,21 @@ export async function createPost(ctx: ClientCtx, input: CreatePostInput) {
     createdAt: ctx.nowMs,
     updatedAt: ctx.nowMs,
   });
-  const verb = placement.status === 'grade' ? 'Agendado' : 'Rascunho salvo';
+  const verb = placement.status === 'agendado' ? 'Agendado' : 'Rascunho salvo';
   await logActivity(ctx.db, ctx.client.id, ctx.nowMs, `${verb}: ${input.titulo}`);
   return toPostDto(await loadRow(ctx, id));
 }
 
 function assertEditable(status: string): void {
-  if (status === 'no-ar') throw new AppError('post_no_ar', 409);
+  if (status === 'publicado') throw new AppError('post_publicado', 409);
   if (status === 'enviando') throw new AppError('post_enviando', 409);
 }
 
 const ACTIVITY_VERB: Record<string, string> = {
-  'rascunho>grade': 'Agendado',
-  'falha>grade': 'Reagendado após falha',
-  'grade>grade': 'Editado',
-  'grade>rascunho': 'Voltou para a gaveta',
+  'rascunho>agendado': 'Agendado',
+  'falha>agendado': 'Reagendado após falha',
+  'agendado>agendado': 'Editado',
+  'agendado>rascunho': 'Agendamento cancelado',
   'rascunho>rascunho': 'Rascunho salvo',
   'falha>falha': 'Editado',
 };

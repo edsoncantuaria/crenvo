@@ -16,10 +16,10 @@ export const contentFields = {
   imagem: imageInput.nullable().optional(),
 };
 
-/** Para onde o post vai: gaveta, um horário da grade ou o próximo horário livre de hoje (nova tentativa). */
+/** Para onde o post vai: rascunho, um horário da agenda ou o próximo horário livre de hoje (nova tentativa). */
 export const whenInput = z.discriminatedUnion('tipo', [
-  z.object({ tipo: z.literal('gaveta') }),
-  z.object({ tipo: z.literal('grade'), dia: z.string(), hora: z.string() }),
+  z.object({ tipo: z.literal('rascunho') }),
+  z.object({ tipo: z.literal('agenda'), dia: z.string(), hora: z.string() }),
   z.object({ tipo: z.literal('proximo-livre') }),
 ]);
 

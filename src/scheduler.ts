@@ -20,12 +20,12 @@ const STUCK_MS = 10 * MINUTE;
 const INTERRUPTED = 'O envio foi interrompido. Confira na rede se o post saiu antes de tentar de novo.';
 const DISCONNECTED = 'Nenhuma conta conectada para este cliente. Conecte a Página em Conta.';
 
-/** Passa o post para "enviando" só se ainda estiver na grade: duas execuções nunca publicam o mesmo post. */
+/** Passa o post para "enviando" só se ainda estiver agendado: duas execuções nunca publicam o mesmo post. */
 async function claim(db: AppDb, id: string, now: number): Promise<boolean> {
   const rows = await db
     .update(posts)
     .set({ status: 'enviando', updatedAt: now })
-    .where(and(eq(posts.id, id), eq(posts.status, 'grade')))
+    .where(and(eq(posts.id, id), eq(posts.status, 'agendado')))
     .returning({ id: posts.id });
   return rows.length > 0;
 }
@@ -49,7 +49,7 @@ async function send(env: Env, channel: Channel, connection: Connection | null, p
 
 async function record(db: AppDb, post: PostRow, result: PublishResult, now: number): Promise<void> {
   const change = result.ok
-    ? { status: 'no-ar', error: '', externalUrl: result.url, updatedAt: now }
+    ? { status: 'publicado', error: '', externalUrl: result.url, updatedAt: now }
     : { status: 'falha', error: result.error, updatedAt: now };
   await db.update(posts).set(change).where(eq(posts.id, post.id));
   const text = result.ok ? `Publicado: ${post.title}` : `Falha ao publicar: ${post.title}`;
@@ -59,7 +59,7 @@ async function record(db: AppDb, post: PostRow, result: PublishResult, now: numb
 /** Publica os posts do cliente cujo horário já chegou. O relógio entra por parâmetro. */
 export async function publishDue(db: AppDb, env: Env, client: ClientRow, nowMs: number, channel = channelFor(env)): Promise<PublishOutcome> {
   const now = localParts(nowMs);
-  const scheduled = await db.select().from(posts).where(and(eq(posts.clientId, client.id), eq(posts.status, 'grade')));
+  const scheduled = await db.select().from(posts).where(and(eq(posts.clientId, client.id), eq(posts.status, 'agendado')));
   const due = scheduled
     .filter((p) => p.dia < now.dia || (p.dia === now.dia && p.hora <= now.hora))
     .sort((a, b) => `${a.dia} ${a.hora}`.localeCompare(`${b.dia} ${b.hora}`));
@@ -83,10 +83,10 @@ async function releaseStuck(db: AppDb, nowMs: number): Promise<void> {
     .where(and(eq(posts.status, 'enviando'), lt(posts.updatedAt, nowMs - STUCK_MS)));
 }
 
-/** Gatilho do cron: percorre os clientes que têm algo na grade e publica o que venceu. */
+/** Gatilho do cron: percorre os clientes que têm algo agendado e publica o que venceu. */
 export async function publishAllDue(db: AppDb, env: Env, nowMs: number): Promise<number> {
   await releaseStuck(db, nowMs);
-  const rows = await db.selectDistinct({ clientId: posts.clientId }).from(posts).where(eq(posts.status, 'grade'));
+  const rows = await db.selectDistinct({ clientId: posts.clientId }).from(posts).where(eq(posts.status, 'agendado'));
   if (rows.length === 0) return 0;
   const channel = channelFor(env);
   const owners = await db

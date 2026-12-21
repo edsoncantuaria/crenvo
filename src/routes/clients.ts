@@ -6,8 +6,9 @@ import { baseNow, usageDay } from '../lib/clock';
 import { AppError } from '../lib/errors';
 import { listActivity } from '../services/activity';
 import { accountOf } from '../services/connections';
-import { createClient, clientInput, deleteClient, findClient, listClients, renameClient } from '../services/clients';
+import { clientAvatar, createClient, clientInput, deleteClient, findClient, listClients, updateClient } from '../services/clients';
 import { postsToCsv, postsToJson } from '../services/export';
+import { imageBytes } from '../services/images';
 import { listPosts } from '../services/posts';
 import { buildState, clientDto } from '../services/state';
 import { usageSummary } from '../services/usage';
@@ -26,7 +27,7 @@ clientRoutes.get('/', async (c) => {
 clientRoutes.post('/', async (c) => {
   const body = await readBody(c, clientInput);
   if ('response' in body) return body.response;
-  const row = await createClient(getDb(c.env.DB), c.get('user').userId, body.data.nome, baseNow(c.env));
+  const row = await createClient(getDb(c.env.DB), c.get('user').userId, body.data, baseNow(c.env));
   return c.json({ cliente: clientDto(row) }, 201);
 });
 
@@ -45,8 +46,16 @@ clientRoutes.get('/:cid/estado', async (c) => c.json(await buildState(getDb(c.en
 clientRoutes.patch('/:cid', async (c) => {
   const body = await readBody(c, clientInput);
   if ('response' in body) return body.response;
-  await renameClient(getDb(c.env.DB), c.get('client'), body.data.nome, baseNow(c.env));
-  return c.json({ ok: true });
+  const updated = await updateClient(getDb(c.env.DB), c.get('client'), body.data, baseNow(c.env));
+  return c.json({ ok: true, cliente: clientDto(updated) });
+});
+
+clientRoutes.get('/:cid/avatar', async (c) => {
+  const avatar = await clientAvatar(getDb(c.env.DB), c.get('client').id);
+  if (!avatar) return c.json({ erro: 'imagem_nao_encontrada' }, 404);
+  return new Response(imageBytes(avatar.data), {
+    headers: { 'content-type': avatar.mime, 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff' },
+  });
 });
 
 clientRoutes.delete('/:cid', async (c) => {
@@ -61,6 +70,7 @@ clientRoutes.get('/:cid/conta', async (c) => {
   return c.json({
     email: c.get('user').email,
     negocio: ctx.client.name,
+    avatar: clientDto(ctx.client).avatar,
     uso: { geracoes: uso.total, geracoesHoje: uso.hoje },
     atividade: await listActivity(ctx.db, ctx.client.id),
     canal: await accountOf(ctx.db, ctx.client.id),
@@ -69,12 +79,12 @@ clientRoutes.get('/:cid/conta', async (c) => {
 
 clientRoutes.get('/:cid/exportar.csv', async (c) => {
   const body = postsToCsv(await listPosts(getDb(c.env.DB), c.get('client').id));
-  return c.body(body, 200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="tavri-escaleta.csv"' });
+  return c.body(body, 200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="crenvo-agenda.csv"' });
 });
 
 clientRoutes.get('/:cid/exportar.json', async (c) => {
   const body = postsToJson(c.get('client').name, await listPosts(getDb(c.env.DB), c.get('client').id));
-  return c.body(body, 200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="tavri-escaleta.json"' });
+  return c.body(body, 200, { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="crenvo-agenda.json"' });
 });
 
 clientRoutes.route('/:cid/canal', channelRoutes);

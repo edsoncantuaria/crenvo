@@ -1,5 +1,4 @@
-/* Tavri — telas públicas sem lógica própria (404 e privacidade): só a marca. */
-(function (Tavri) {
-  Tavri.publica = true;
-  Tavri.marcar();
-})(window.Tavri);
+/* Crenvo — inicialização mínima de páginas públicas estáticas (privacidade, 404). */
+window.Crenvo = window.Crenvo || {};
+window.Crenvo.publica = true;
+document.addEventListener("DOMContentLoaded", () => window.Crenvo.marcar && window.Crenvo.marcar());

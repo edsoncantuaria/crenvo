@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Novo post · Tavri</title>
+<title>Novo post · Crenvo</title>
 <meta name="description" content="Escreva o brief em duas linhas e receba um rascunho de texto e hashtags para revisar e agendar.">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#223026">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -14,12 +14,11 @@
 <link rel="stylesheet" href="css/pages.css">
 </head>
 <body class="app">
-<div class="topo-fixo" id="topo-fixo">
-  <header class="mast"></header>
-</div>
+<aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
+<header class="topo-mobile" id="topo-mobile"></header>
+
 <div class="shell">
   <main class="coluna" id="principal">
-
     <div class="conteudo">
       <div class="topo">
         <div>
@@ -29,13 +28,13 @@
       </div>
 
       <div class="sheet resumo" id="resumo" hidden>
-        <p><span class="eyebrow">Seu brief</span><span id="resumo-texto"></span></p>
+        <p><span class="eyebrow">Brief enviado</span><span id="resumo-texto"></span></p>
         <button class="link" type="button" id="editar-brief">Editar brief</button>
       </div>
 
-      <form class="sheet chanfro brief" id="form" novalidate>
+      <form class="sheet brief" id="form" novalidate>
         <div class="field">
-          <label for="brief">O que você quer comunicar? <button data-info="Duas linhas bastam: o que é, para quem e até quando. O texto gerado é um rascunho; você revisa antes de agendar." data-rotulo="Como escrever o brief"></button></label>
+          <label for="brief">O que precisa comunicar? <button data-info="Duas linhas bastam: o que é, para quem e até quando. O texto gerado é um rascunho para revisão antes de agendar." data-rotulo="Como escrever o brief"></button></label>
           <textarea class="textarea" id="brief" rows="3" maxlength="400" aria-describedby="brief-erro" placeholder="Ex.: promoção de pão de queijo, 6 por R$ 9, só hoje até as 18h"></textarea>
           <p class="err" id="brief-erro" hidden></p>
           <div class="exemplos" role="group" aria-label="Preencher com um exemplo">
@@ -45,7 +44,7 @@
             <button class="link" type="button" data-exemplo="Chegou novidade no cardápio da semana: pão de azeitona com alecrim">Novidade</button>
           </div>
         </div>
-        <fieldset class="field campo-seg">
+        <fieldset class="field">
           <legend class="label">Tom da voz</legend>
           <div class="seg" id="tom">
             <label><input type="radio" name="tom" value="caloroso" checked><span>Caloroso</span></label>
@@ -63,9 +62,11 @@
 
       <p class="rodape-honesto">O texto vem de um modelo de IA e pode errar preço, data e nome. Revise sempre antes de agendar.</p>
     </div>
-    <div id="nav-raiz"></div>
   </main>
 </div>
+
+<nav class="nav-mobile" id="nav-mobile" aria-label="Seções"></nav>
+
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

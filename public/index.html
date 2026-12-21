@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tavri · posts que entram no ar na hora marcada</title>
-<meta name="description" content="O Tavri transforma um brief de duas linhas em texto e hashtags editáveis, agenda numa escaleta por horário e publica no Instagram e na Página do Facebook.">
-<meta name="theme-color" content="#FFFFFF">
+<title>Crenvo · do brief ao post publicado no horário</title>
+<meta name="description" content="O Crenvo transforma um brief de duas linhas em texto e hashtags editáveis, organiza a agenda por horário e publica no Instagram e na Página do Facebook.">
+<meta name="theme-color" content="#223026">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tavri · posts que entram no ar na hora marcada">
-<meta property="og:description" content="Brief, revisão e escaleta por horário para pequenos negócios e quem cuida das redes deles.">
+<meta property="og:title" content="Crenvo · do brief ao post publicado no horário">
+<meta property="og:description" content="Brief, texto e hashtags revisados e agendamento por horário para Instagram e Página do Facebook.">
 <meta property="og:image" content="img/og.png">
-<link rel="canonical" href="https://tavri.edsondev.com.br/">
+<link rel="canonical" href="https://crenvo.com.br/">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -18,57 +18,98 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/landing.css">
 </head>
-<body>
+<body class="landing">
 <a class="pular" href="#principal">Pular para o conteúdo</a>
 <header class="topo-site">
-  <a class="brand" data-marca href="index.html"></a>
-  <nav class="topo-site__nav" aria-label="Site">
-    <a class="link link--quiet so-largo" href="#experimentar">Experimentar</a>
-    <a class="link link--quiet so-largo" href="#perguntas">Perguntas</a>
-    <a class="link link--quiet" href="login.html">Entrar</a>
-    <a class="btn" href="registro.html">Criar conta</a>
-  </nav>
+  <div class="topo-site__in">
+    <a class="brand" data-marca href="index.html"></a>
+    <nav class="topo-site__nav" aria-label="Site">
+      <a class="link link--quiet so-largo" href="#experimentar">Testar brief</a>
+      <a class="link link--quiet so-largo" href="#perguntas">Perguntas</a>
+      <a class="link link--quiet" href="login.html">Entrar</a>
+      <a class="btn btn--primary" href="registro.html">Criar conta</a>
+    </nav>
+  </div>
 </header>
 
 <main id="principal">
-  <section class="palco" id="palco-hero" aria-labelledby="h-hero">
-    <div class="palco__fixo">
-      <div class="manchete">
-        <p class="eyebrow">Para padarias, salões e quem cuida das redes deles</p>
-        <h1 id="h-hero">Seu post entra no ar quando a agulha passa.</h1>
-        <p class="manchete__apoio">Escreva duas linhas. O Tavri devolve texto e hashtags, você revisa e marca o horário.</p>
-        <div class="manchete__acoes">
-          <a class="btn btn--primary" href="registro.html">Montar escaleta</a>
-          <a class="link" href="#experimentar">Ver uma amostra</a>
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="hero__texto">
+      <p class="eyebrow">Para pequenos negócios e social media freelancers</p>
+      <h1 id="h-hero">Do brief ao post publicado no horário.</h1>
+      <p class="hero__apoio">Descreva o recado em duas linhas. O Crenvo gera texto e hashtags editáveis, organiza a agenda por horário e publica no Instagram e na Página do Facebook.</p>
+      <div class="hero__acoes">
+        <a class="btn btn--primary" href="registro.html">Montar agenda</a>
+        <a class="link" href="#experimentar">Testar com um exemplo</a>
+      </div>
+      <ul class="hero__notas">
+        <li><strong>Até 20 marcas</strong><span>Cada cliente com agenda e canal próprios</span></li>
+        <li><strong>1 hora de intervalo</strong><span>Evita dois posts colados no mesmo canal</span></li>
+        <li><strong>Revisão obrigatória</strong><span>Nada é agendado sem aprovação</span></li>
+      </ul>
+    </div>
+
+    <figure class="bancada" id="bancada" aria-label="Demonstração interativa: brief, rascunho gerado, horário na agenda e publicação">
+      <div class="bancada__barra">
+        <span>Mesa de pauta · exemplo</span>
+        <div class="bancada__etapas" id="bancada-etapas" aria-live="polite">
+          <span class="etapa-p ativa" data-etapa="0">1. Brief</span>
+          <span class="etapa-p" data-etapa="1">2. Rascunho</span>
+          <span class="etapa-p" data-etapa="2">3. Agendado</span>
+          <span class="etapa-p" data-etapa="3">4. Publicado</span>
         </div>
       </div>
-      <figure class="mostrador" id="mostrador" aria-label="Exemplo ilustrativo de escaleta de um dia">
-        <div class="mostrador__regua" id="regua">
-          <ol class="mostrador__horas" id="horas" aria-hidden="true"></ol>
-          <ul class="mostrador__faixas">
-            <li class="fx" data-min="450" style="--h:0.5"><span class="fx__l1"><b class="num">07:30</b><span class="status status--grade">Na grade</span></span><span class="fx__t">Pão francês saindo agora</span></li>
-            <li class="fx" data-min="660" style="--h:4"><span class="fx__l1"><b class="num">11:00</b><span class="status status--grade">Na grade</span></span><span class="fx__t">Marmita de sexta: feijoada leve</span></li>
-            <li class="fx fx--cheia" data-min="870" style="--h:7.5"><span class="fx__l1"><b class="num">14:30</b><span class="status status--grade">Na grade</span></span><span class="fx__t">10 pães por R$&nbsp;12 até as 18h</span><span class="fx__x">Hoje, das 14h30 às 18h, só no balcão.</span><span class="fx__x"><b>#promoção #padaria</b> · Instagram</span></li>
-          </ul>
-          <div class="ag" id="agulha" aria-hidden="true"><b class="num" id="agulha-hora">09:30</b></div>
+      <div class="bancada__corpo">
+        <div class="bancada__brief">
+          <div class="bancada__brief-linha">
+            <span class="eyebrow">Brief de exemplo</span>
+            <button type="button" class="btn btn--mini" id="bancada-avancar">Simular próxima etapa</button>
+          </div>
+          <p id="bancada-brief-txt">10 pães franceses por R$ 12, hoje das 14h30 às 18h, só no balcão.</p>
         </div>
-        <figcaption><span id="no-mural" aria-live="polite">1 post no mural</span><span>Exemplo ilustrativo</span></figcaption>
-      </figure>
-    </div>
+        <div class="bancada__previa" id="bancada-previa">
+          <p id="bancada-texto">Hoje, das 14h30 às 18h, 10 pães franceses por R$ 12 só no balcão. Vale passar antes de esfriar.</p>
+          <p class="bancada__tags" id="bancada-tags">#padaria #paofrances #promocao</p>
+        </div>
+        <ul class="bancada__pauta" id="bancada-pauta">
+          <li class="bancada__linha">
+            <span class="num mute">07:30</span>
+            <span>Pão francês saindo agora</span>
+            <span class="status status--publicado">Publicado</span>
+          </li>
+          <li class="bancada__linha">
+            <span class="num mute">11:00</span>
+            <span>Marmita de sexta: feijoada leve</span>
+            <span class="status status--publicado">Publicado</span>
+          </li>
+          <li class="bancada__linha bancada__linha--alvo" id="bancada-slot">
+            <span class="num">14:30</span>
+            <span>10 pães por R$&nbsp;12 até as 18h</span>
+            <span class="status status--rascunho" id="bancada-status">Rascunho</span>
+          </li>
+        </ul>
+      </div>
+      <figcaption class="bancada__pe">
+        <span id="bancada-resumo" aria-live="polite">Exemplo ilustrativo · clique para ver o ciclo completo</span>
+        <span class="num">Instagram · feed</span>
+      </figcaption>
+    </figure>
   </section>
 
-  <section class="slot" id="experimentar" aria-labelledby="h-exp">
-    <p class="slot__hora num" aria-hidden="true">09:00</p>
-    <div class="slot__corpo">
-      <h2 id="h-exp">Do brief ao rascunho</h2>
-      <p class="slot__apoio">Escolha um recado de balcão e um tom.</p>
+  <section class="secao" id="experimentar" aria-labelledby="h-exp">
+    <div class="secao__in">
+      <div class="secao__cab">
+        <p class="eyebrow">Prova do formato</p>
+        <h2 id="h-exp">Escolha um recado e um tom</h2>
+        <p class="mute">Exemplos fixos de como um brief curto vira texto com hashtags dentro do limite de 500 caracteres.</p>
+      </div>
       <div class="teste">
         <form class="sheet teste__form" id="teste">
           <fieldset class="recados">
-            <legend>Recado</legend>
-            <label><input type="radio" name="recado" value="Pão de queijo, 6 por R$ 9, só hoje até as 18h" checked><span>Pão de queijo, 6 por R$&nbsp;9, só hoje até as 18h</span></label>
-            <label><input type="radio" name="recado" value="Encomendas de panetone artesanal abertas até 18 de dezembro"><span>Encomendas de panetone artesanal abertas até 18 de dezembro</span></label>
-            <label><input type="radio" name="recado" value="Marmita de feijoada leve na sexta, pedidos até as 11h30"><span>Marmita de feijoada leve na sexta, pedidos até as 11h30</span></label>
+            <legend>Recado de exemplo</legend>
+            <label class="escolha-card"><input type="radio" name="recado" value="Pão de queijo, 6 por R$ 9, só hoje até as 18h" checked><span class="escolha-card__marca" aria-hidden="true"></span><span>Pão de queijo, 6 por R$&nbsp;9, só hoje até as 18h</span></label>
+            <label class="escolha-card"><input type="radio" name="recado" value="Encomendas de panetone artesanal abertas até 18 de dezembro"><span class="escolha-card__marca" aria-hidden="true"></span><span>Encomendas de panetone artesanal abertas até 18 de dezembro</span></label>
+            <label class="escolha-card"><input type="radio" name="recado" value="Marmita de feijoada leve na sexta, pedidos até as 11h30"><span class="escolha-card__marca" aria-hidden="true"></span><span>Marmita de feijoada leve na sexta, pedidos até as 11h30</span></label>
           </fieldset>
           <fieldset class="campo-tom">
             <legend>Tom da voz</legend>
@@ -79,8 +120,8 @@
             </div>
           </fieldset>
         </form>
-        <article class="sheet chanfro teste__saida" aria-live="polite">
-          <p class="status status--gaveta">Exemplo de rascunho</p>
+        <article class="sheet teste__saida" aria-live="polite">
+          <div><span class="status status--rascunho">Exemplo de rascunho</span></div>
           <p class="teste__texto" id="saida-texto"></p>
           <p class="teste__tags" id="saida-tags"></p>
           <div class="teste__pe">
@@ -92,67 +133,114 @@
     </div>
   </section>
 
-  <section class="slot" aria-labelledby="h-rev">
-    <p class="slot__hora num" aria-hidden="true">11:00</p>
-    <div class="slot__corpo">
-      <h2 id="h-rev">Nada vai ao ar sem a sua revisão</h2>
-      <p class="slot__apoio">Texto, hashtags e horário se editam ao lado da grade.</p>
+  <section class="secao secao--oliva" aria-labelledby="h-semana">
+    <div class="secao__in">
+      <div class="secao__cab">
+        <p class="eyebrow">Pauta sob controle</p>
+        <h2 id="h-semana">Cada cliente com agenda, canal e histórico isolados</h2>
+        <p class="mute">Troque de marca pela barra lateral sem misturar rascunhos, horários ou contas conectadas.</p>
+      </div>
+      <ol class="semana-grade" id="semana-grade">
+        <li class="semana-item">
+          <div class="semana-item__topo"><span class="num">08:00 · Seg</span><span>Instagram · feed</span></div>
+          <strong>Cardápio da semana</strong>
+          <p>Foto reduzida automaticamente no navegador para a proporção aceita pelo Instagram.</p>
+        </li>
+        <li class="semana-item">
+          <div class="semana-item__topo"><span class="num">14:30 · Qua</span><span>Facebook</span></div>
+          <strong>Aviso de horário especial</strong>
+          <p>Publicação na Página do Facebook com ou sem imagem, registrada na atividade.</p>
+        </li>
+        <li class="semana-item">
+          <div class="semana-item__topo"><span class="num">17:00 · Sex</span><span>Instagram · stories</span></div>
+          <strong>Fornada do fim de tarde</strong>
+          <p>Se a Meta recusar o envio, o erro aparece na linha e permite reagendar com um clique.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="h-rev">
+    <div class="secao__in">
+      <div class="secao__cab">
+        <p class="eyebrow">Revisão lado a lado</p>
+        <h2 id="h-rev">Texto, hashtags e horário editáveis na mesma tela</h2>
+        <p class="mute">O editor abre ao lado da agenda para ajustar canal, dia, horário, foto e legenda sem sair do contexto.</p>
+      </div>
       <figure class="tela">
         <picture>
           <source media="(max-width: 699px)" srcset="img/editor-390.png" width="390" height="760">
-          <img src="img/editor.png" width="1200" height="750" loading="lazy" alt="Tela real do Tavri: a escaleta de hoje com o editor de um post aberto à direita, com texto, ajuste por IA, hashtags, imagem, canal de destino, dia, horário e prévia final.">
+          <img src="img/editor.png" width="1200" height="750" loading="lazy" alt="Tela real do Crenvo: agenda do dia com a barra lateral verde-oliva à esquerda e o editor de um post aberto à direita, com canal, dia, horário, foto, texto, hashtags e prévia final.">
         </picture>
-        <figcaption>Tela do Tavri.</figcaption>
+        <figcaption>Tela real do Crenvo.</figcaption>
       </figure>
       <ul class="pontos">
-        <li><strong>1 hora de intervalo</strong><span>O Tavri recusa dois posts colados no mesmo canal.</span></li>
-        <li><strong>Falha à vista</strong><span>Se o canal não responde, o post fica marcado e volta à fila com um toque.</span></li>
-        <li><strong>Seu texto sai com você</strong><span>Exporte a escaleta em CSV ou JSON.</span></li>
+        <li><strong>1 hora de intervalo</strong><span>Recusa dois posts colados no mesmo dia para manter o ritmo do perfil.</span></li>
+        <li><strong>Falha à vista</strong><span>Quando o canal não responde, o motivo da Meta fica visível e o post nunca reenvia sozinho.</span></li>
+        <li><strong>Exportação completa</strong><span>Leve a agenda e o histórico de cada cliente em CSV ou JSON.</span></li>
       </ul>
     </div>
   </section>
 
-  <section class="slot" id="limites" aria-labelledby="h-lim">
-    <p class="slot__hora num" aria-hidden="true">13:00</p>
-    <div class="slot__corpo slot__corpo--dois">
-      <div>
-        <h2 id="h-lim">O que o Tavri não faz</h2>
-        <ul class="nao">
-          <li>Não publica no TikTok, no X nem em perfil pessoal: só Instagram profissional e Página do Facebook.</li>
-          <li>Não promete alcance, venda nem viral.</li>
-          <li>Não aprova texto por você: o modelo erra preço, data e nome.</li>
-        </ul>
-      </div>
-      <div class="sheet custo">
-        <p class="eyebrow">Custo de IA por post</p>
-        <p class="custo__valor num">US$ 0,00004</p>
-        <p class="hint">Estimativa <button data-info="Cerca de 400 tokens por geração num modelo barato configurável. Não é fatura: o valor real depende do modelo escolhido no servidor." data-rotulo="Como o custo é estimado"></button></p>
+  <section class="secao" id="limites" aria-labelledby="h-lim">
+    <div class="secao__in">
+      <div class="limites-grade">
+        <div class="secao__cab">
+          <h2 id="h-lim">O que o Crenvo não faz</h2>
+          <ul class="nao">
+            <li>Não publica no TikTok, no X nem em perfil pessoal: só Instagram profissional e Página do Facebook.</li>
+            <li>Não promete alcance, venda nem viral.</li>
+            <li>Não aprova texto automaticamente: o modelo pode errar preço, data e nome.</li>
+          </ul>
+        </div>
+        <div class="sheet custo">
+          <p class="eyebrow">Custo estimado de IA por post</p>
+          <p class="custo__valor num">US$ 0,00004</p>
+          <p class="hint">Estimativa <button data-info="Cerca de 400 tokens por geração num modelo barato configurável. Não é fatura: o valor real depende do modelo escolhido no servidor." data-rotulo="Como o custo é estimado"></button></p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="slot" id="perguntas" aria-labelledby="h-faq">
-    <p class="slot__hora num" aria-hidden="true">15:00</p>
-    <div class="slot__corpo">
-      <h2 id="h-faq">Perguntas de balcão</h2>
-      <div class="faq">
-        <details><summary>Onde o post é publicado?</summary><p>No Instagram (feed ou stories) e na Página do Facebook que você conectar em Conta. O Instagram precisa ser profissional, estar ligado à Página e receber uma imagem.</p></details>
-        <details><summary>Quanto custa?</summary><p>O Tavri não cobra dentro do app. Para ter o Tavri no seu negócio, fale com o Edson em <a href="https://edsondev.com.br">edsondev.com.br</a>.</p></details>
-        <details><summary>Quem escreve o texto?</summary><p>Um modelo de linguagem chamado pelo servidor, a partir do seu brief. Os exemplos desta página foram escritos à mão, para mostrar o formato.</p></details>
-        <details><summary>O que acontece com os dados?</summary><p>Ficam na sua conta, podem ser exportados e apagados. Veja <a href="privacidade.html">privacidade e termos</a>.</p></details>
+  <section class="secao" id="perguntas" aria-labelledby="h-faq">
+    <div class="secao__in">
+      <div class="secao__cab">
+        <h2 id="h-faq">Perguntas frequentes</h2>
       </div>
-      <div class="fim">
-        <p class="h2">A grade de amanhã ainda está em branco.</p>
-        <a class="btn btn--primary" href="registro.html">Montar escaleta</a>
+      <div class="faq" id="faq">
+        <div class="faq__item">
+          <button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-1"><span>Onde o post é publicado?</span><span class="faq__seta" aria-hidden="true"></span></button>
+          <div class="faq__painel" id="faq-1" hidden><p>No Instagram (feed ou stories) e na Página do Facebook conectados em Conta. O Instagram precisa ser profissional, estar ligado à Página e receber uma imagem.</p></div>
+        </div>
+        <div class="faq__item">
+          <button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-2"><span>Quanto custa?</span><span class="faq__seta" aria-hidden="true"></span></button>
+          <div class="faq__painel" id="faq-2" hidden><p>O Crenvo não cobra dentro do app. Para usar em produção com a sua operação, fale com o Edson em <a href="https://edsondev.com.br">edsondev.com.br</a>.</p></div>
+        </div>
+        <div class="faq__item">
+          <button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-3"><span>Quem escreve o texto?</span><span class="faq__seta" aria-hidden="true"></span></button>
+          <div class="faq__painel" id="faq-3" hidden><p>Um modelo de linguagem chamado pelo servidor a partir do brief. Os exemplos desta página são fixos para mostrar o formato.</p></div>
+        </div>
+        <div class="faq__item">
+          <button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-4"><span>O que acontece com os dados?</span><span class="faq__seta" aria-hidden="true"></span></button>
+          <div class="faq__painel" id="faq-4" hidden><p>Ficam isolados na conta, podem ser exportados em CSV/JSON e apagados a qualquer momento. Veja <a href="privacidade.html">privacidade e termos</a>.</p></div>
+        </div>
+      </div>
+      <div class="fecho">
+        <div>
+          <p class="h2">A agenda de amanhã ainda está em branco.</p>
+          <p class="mute">Crie a conta, conecte a Página e agende o primeiro post.</p>
+        </div>
+        <a class="btn btn--primary" href="registro.html">Montar agenda</a>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="rodape-site">
-  <span>Tavri · feito por <a href="https://edsondev.com.br">Edson Cantuaria</a></span>
-  <a href="privacidade.html">Privacidade e termos</a>
-  
+  <div class="rodape-site__in">
+    <span>Crenvo · feito por <a href="https://edsondev.com.br">Edson Cantuaria</a></span>
+    <a href="privacidade.html">Privacidade e termos</a>
+  </div>
 </footer>
 
 <script src="js/dados.js"></script>

@@ -1,24 +1,24 @@
-/* Tavri — entrada, cadastro, recuperação e nova senha. O servidor valida de novo; aqui é para avisar sem esperar. */
-(function (Tavri) {
-  Tavri.publica = true;
+/* Crenvo — entrada, cadastro, recuperação e nova senha. O servidor valida de novo; aqui é para avisar sem esperar. */
+(function (Crenvo) {
+  Crenvo.publica = true;
   const $ = (s) => document.querySelector(s);
   const params = new URLSearchParams(location.search);
   const form = $("#form");
   const fluxo = form.dataset.fluxo;
   const banner = $("#banner");
-  Tavri.marcar();
+  Crenvo.marcar();
 
   function mostrarBanner(texto, ok) {
     banner.className = `banner ${ok ? "banner--ok" : ""}`;
     banner.setAttribute("role", ok ? "status" : "alert");
-    banner.innerHTML = `${Tavri.icone(ok ? "check" : "alerta")}<span>${texto}</span>`;
+    banner.innerHTML = `${Crenvo.icone(ok ? "check" : "alerta")}<span>${texto}</span>`;
     banner.hidden = false;
   }
-  function erro(id, texto) { Tavri.erroCampo(document.getElementById(`${id}-erro`), document.getElementById(id), texto); }
+  function erro(id, texto) { Crenvo.erroCampo(document.getElementById(`${id}-erro`), document.getElementById(id), texto); }
   const regras = {
     negocio: (v) => (v.trim().length < 2 ? "Diga o nome do negócio." : ""),
     email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Confira o e-mail: algo como nome@dominio.com."),
-    senha: (v) => (fluxo === "login" ? (v ? "" : "Digite a sua senha.") : v.length < 8 ? "Use pelo menos 8 caracteres." : ""),
+    senha: (v) => (fluxo === "login" ? (v ? "" : "Digite a senha.") : v.length < 8 ? "Use pelo menos 8 caracteres." : ""),
     repetir: (v) => (v && v === $("#senha").value ? "" : "As duas senhas precisam ser iguais."),
     termos: () => ($("#termos").getAttribute("aria-checked") === "true" ? "" : "Marque o aceite para criar a conta."),
   };
@@ -46,6 +46,7 @@
     campo.type = ver ? "text" : "password";
     b.setAttribute("aria-pressed", String(ver));
     b.setAttribute("aria-label", ver ? "Ocultar senha" : "Mostrar senha");
+    b.innerHTML = Crenvo.icone(ver ? "olhoFechado" : "olho");
   }));
   const forca = $("#forca");
   if (forca) $("#senha").addEventListener("input", (e) => {
@@ -54,18 +55,18 @@
   });
 
   /** Só caminhos do próprio site: nunca leva a pessoa para fora depois do login. */
-  const proximo = () => { const p = params.get("proximo"); return p && /^\/[A-Za-z0-9_\-./?=&%]*$/.test(p) && !p.startsWith("//") ? p : "escaleta.html"; };
+  const proximo = () => { const p = params.get("proximo"); return p && /^\/[A-Za-z0-9_\-./?=&%]*$/.test(p) && !p.startsWith("//") ? p : "agenda.html"; };
   const valor = (id) => document.getElementById(id).value;
   const ENVIO = {
-    login: async () => { await Tavri.api("/api/auth/entrar", { metodo: "POST", corpo: { email: valor("email"), senha: valor("senha") } }); location.href = proximo(); },
-    registro: async () => { await Tavri.api("/api/auth/registrar", { metodo: "POST", corpo: { negocio: valor("negocio"), email: valor("email"), senha: valor("senha") } }); location.href = "escaleta.html"; },
+    login: async () => { await Crenvo.api("/api/auth/entrar", { metodo: "POST", corpo: { email: valor("email"), senha: valor("senha") } }); location.href = proximo(); },
+    registro: async () => { await Crenvo.api("/api/auth/registrar", { metodo: "POST", corpo: { negocio: valor("negocio"), email: valor("email"), senha: valor("senha") } }); location.href = "agenda.html"; },
     recuperar: async () => {
-      await Tavri.api("/api/auth/esqueci", { metodo: "POST", corpo: { email: valor("email") } });
+      await Crenvo.api("/api/auth/esqueci", { metodo: "POST", corpo: { email: valor("email") } });
       form.reset();
       mostrarBanner("Se houver uma conta com esse e-mail, o link chega em instantes. Ele vale por 1 hora e só pode ser usado uma vez.", true);
     },
     nova: async () => {
-      await Tavri.api("/api/auth/redefinir", { metodo: "POST", corpo: { token: params.get("token") || "", senha: valor("senha") } });
+      await Crenvo.api("/api/auth/redefinir", { metodo: "POST", corpo: { token: params.get("token") || "", senha: valor("senha") } });
       form.reset();
       if (forca) forca.dataset.n = 0;
       mostrarBanner('Senha atualizada. <a class="link" href="login.html">Entrar agora</a>', true);
@@ -73,8 +74,8 @@
   };
   function falha(e) {
     if (fluxo === "nova" && e.codigo === "token_invalido") { linkExpirado(); return; }
-    if (fluxo === "registro" && e.codigo === "email_em_uso") { erro("email", Tavri.mensagemDe(e)); $("#email").focus(); return; }
-    mostrarBanner(Tavri.esc(Tavri.mensagemDe(e)));
+    if (fluxo === "registro" && e.codigo === "email_em_uso") { erro("email", Crenvo.mensagemDe(e)); $("#email").focus(); return; }
+    mostrarBanner(Crenvo.esc(Crenvo.mensagemDe(e)));
   }
   function linkExpirado() {
     mostrarBanner('Este link expirou ou já foi usado. <a class="link" href="recuperar.html">Pedir um novo</a>');
@@ -91,5 +92,5 @@
   });
 
   if (fluxo === "nova" && !params.get("token")) linkExpirado();
-  if (fluxo !== "nova" && fluxo !== "recuperar") Tavri.api("/api/auth/sessao").then((s) => { if (s.logado) location.replace("escaleta.html"); }).catch(() => {});
-})(window.Tavri);
+  if (fluxo !== "nova" && fluxo !== "recuperar") Crenvo.api("/api/auth/sessao").then((s) => { if (s.logado) location.replace("agenda.html"); }).catch(() => {});
+})(window.Crenvo);

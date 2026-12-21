@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conta e uso · Tavri</title>
-<meta name="description" content="Conta, custo estimado de IA, atividade e dados da sua escaleta.">
-<meta name="theme-color" content="#FFFFFF">
+<title>Conta · Crenvo</title>
+<meta name="description" content="Canal Meta, marcas cadastradas, uso de IA, atividade e exportação de dados.">
+<meta name="theme-color" content="#223026">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -14,9 +14,9 @@
 <link rel="stylesheet" href="css/pages.css">
 </head>
 <body class="app">
-<div class="topo-fixo" id="topo-fixo">
-  <header class="mast"></header>
-</div>
+<aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
+<header class="topo-mobile" id="topo-mobile"></header>
+
 <div class="shell">
   <main class="coluna" id="principal">
     <div class="conteudo">
@@ -25,11 +25,11 @@
       </div>
 
       <div class="conta-grade">
-        <section class="sheet chanfro" id="canal" aria-labelledby="h-canal">
-          <h2 class="h3" id="h-canal">Canal de publicação <button data-info="Na Meta for Developers, gere um token de acesso da sua Página com as permissões pages_manage_posts, pages_read_engagement, instagram_basic e instagram_content_publish. O Instagram precisa ser profissional e estar ligado à Página. O token é guardado cifrado." data-rotulo="Como conectar a Página"></button></h2>
+        <section class="sheet" id="canal" aria-labelledby="h-canal">
+          <h2 class="h3" id="h-canal">Canal de publicação <button data-info="Na Meta for Developers, gere um token de acesso da Página com as permissões pages_manage_posts, pages_read_engagement, instagram_basic e instagram_content_publish. O Instagram precisa ser profissional e estar ligado à Página. O token fica cifrado." data-rotulo="Como conectar a Página"></button></h2>
           <div class="conectado" id="conectado" hidden>
             <div class="conectado__cab">
-              <span class="status status--no-ar">Conectado</span>
+              <span class="status status--publicado">Conectado</span>
               <div class="menu-wrap"><button class="icon-btn" type="button" id="mais-canal" aria-label="Mais ações do canal"></button></div>
             </div>
             <dl class="tabela">
@@ -44,7 +44,10 @@
             </div>
             <div class="field">
               <label for="page-token">Token de acesso da Página</label>
-              <input class="input" id="page-token" type="password" autocomplete="off" maxlength="600" aria-describedby="canal-erro">
+              <div class="pw">
+                <input class="input" id="page-token" type="password" autocomplete="off" maxlength="600" aria-describedby="canal-erro">
+                <button class="icon-btn" type="button" data-ver="page-token" aria-label="Mostrar token" aria-pressed="false" data-icone="olho"></button>
+              </div>
               <p class="err" id="canal-erro" hidden></p>
             </div>
             <button class="btn btn--primary" type="submit">Conectar</button>
@@ -64,7 +67,9 @@
         </section>
 
         <section class="sheet" aria-labelledby="h-conta">
-          <h2 class="h3" id="h-conta">Negócio <span class="visually-hidden" id="negocio-label"></span></h2>
+          <h2 class="h3" id="h-conta">Marca ativa <span class="visually-hidden" id="negocio-label"></span></h2>
+          <div class="marca-foto" id="marca-foto"></div>
+          <p class="err" id="foto-erro" hidden></p>
           <form id="f-negocio" class="campos" novalidate>
             <div class="field">
               <label for="negocio">Nome do negócio</label>
@@ -80,7 +85,10 @@
         </section>
 
         <section class="sheet" aria-labelledby="h-clientes">
-          <h2 class="h3" id="h-clientes">Clientes <button data-info="Cada cliente é uma marca com a sua própria escaleta, mural e atividade. Troque de cliente pelo nome no topo da tela." data-rotulo="O que são clientes"></button></h2>
+          <div class="conectado__cab">
+            <h2 class="h3" id="h-clientes">Clientes <button data-info="Cada cliente é uma marca com agenda, publicados, canal Meta e atividade próprios. Troque de cliente pelo seletor na barra lateral." data-rotulo="O que são clientes"></button></h2>
+            <button class="btn btn--mini" type="button" id="add-cliente"><span data-icone="mais"></span>Novo cliente</button>
+          </div>
           <ul class="lista-clientes" id="clientes"></ul>
         </section>
 
@@ -88,7 +96,7 @@
           <h2 class="h3" id="h-ativ">Atividade</h2>
           <div class="busca">
             <label class="visually-hidden" for="q">Buscar na atividade</label>
-            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+            <span data-icone="busca"></span>
             <input class="input" id="q" type="text" placeholder="Buscar na atividade" autocomplete="off">
           </div>
           <ol class="atividade" id="atividade"></ol>
@@ -106,8 +114,8 @@
         </section>
 
         <section class="sheet" aria-labelledby="h-dados">
-          <h2 class="h3" id="h-dados">Seus dados</h2>
-          <p class="small mute">Leve a escaleta inteira com você.</p>
+          <h2 class="h3" id="h-dados">Dados e conta</h2>
+          <p class="small mute">Exporte a agenda e o histórico do cliente ativo.</p>
           <div class="linha-acoes">
             <button class="btn" type="button" id="csv">Exportar CSV</button>
             <button class="btn" type="button" id="json">Exportar JSON</button>
@@ -117,15 +125,18 @@
         </section>
       </div>
     </div>
-    <div id="nav-raiz"></div>
   </main>
 </div>
+
+<nav class="nav-mobile" id="nav-mobile" aria-label="Seções"></nav>
+
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>
 <script src="js/store.js"></script>
 <script src="js/camadas.js"></script>
 <script src="js/shell.js"></script>
+<script src="js/imagem.js"></script>
 <script src="js/conta.js"></script>
 </body>
 </html>

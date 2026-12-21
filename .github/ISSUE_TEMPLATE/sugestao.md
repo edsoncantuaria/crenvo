@@ -1,6 +1,6 @@
 ---
 name: Sugestão
-about: Ideia para o Tavri
+about: Ideia para o Crenvo
 ---
 
 **Problema que a ideia resolve**

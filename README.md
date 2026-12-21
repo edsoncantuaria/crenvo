@@ -1,30 +1,28 @@
-# Tavri
+# Crenvo
 
-> Escreva o brief, revise o texto e as hashtags e deixe o post na grade. O Tavri publica no horário, como uma escaleta de rádio.
+> Escreva o brief, revise o texto e as hashtags e agende o post por horário. O Crenvo publica no Instagram e na Página do Facebook pela Graph API da Meta.
 
 [English](README.en.md) · **Português**
 
-![Tavri: escaleta do dia, gaveta de edição e mural](docs/assets/preview.gif)
-
-O Tavri é um gerador e agendador de posts com IA para pequenos negócios e social media freelancers. Você descreve o que quer comunicar (o *brief*), a IA devolve texto e hashtags editáveis, e o post entra numa **escaleta** por horário. Na hora marcada ele é publicado no **Instagram** ou na **Página do Facebook** do cliente pela Graph API da Meta, e o **mural** guarda o histórico com o link da publicação.
+O Crenvo é um gerador e agendador de posts com IA para pequenos negócios e social media freelancers. Um brief curto gera texto e hashtags editáveis; cada marca tem sua própria agenda por horário, foto/logo, canal Meta conectado, histórico de publicados, atividade e uso de IA.
 
 ## Telas
 
-| Escaleta | Brief | Mural |
+| Agenda | Novo post | Publicados |
 |---|---|---|
-| ![Escaleta](docs/assets/escaleta.png) | ![Brief](docs/assets/brief.png) | ![Mural](docs/assets/mural.png) |
+| ![Agenda](docs/assets/agenda.png) | ![Novo post](docs/assets/brief.png) | ![Publicados](docs/assets/publicados.png) |
 
-No celular: ![Escaleta no celular](docs/assets/escaleta-mobile.png)
+No celular: ![Agenda no celular](docs/assets/agenda-mobile.png)
 
 ## O que faz
 
 - **Cadastro, login e recuperação de senha** próprios (e-mail com link de uso único por SMTP).
-- **Vários clientes por conta**: cada marca tem sua escaleta, mural, conta Meta conectada, atividade e uso de IA.
+- **Vários clientes por conta (até 20 marcas)**: cada marca tem foto/logo opcional, agenda, histórico de publicados, conta Meta conectada, atividade e uso de IA isolados.
 - **Brief → texto + hashtags** pela IA, editáveis; "Gerar outra versão" refaz a partir do brief e "Ajustar tom" reescreve o texto atual.
-- **Escaleta por horário** (07:00–20:30, passo de 30 min, 1 h entre posts), gaveta de rascunhos e edição de dia, horário e canal.
+- **Agenda por horário** (07:00–20:30, passo de 30 min, 1 h entre posts), bloco colapsável de rascunhos, remarcação de dia/horário/canal, cancelamento de agendamento sem perder o post e busca/filtro por status.
 - **Publicação real pelo relógio**: cron a cada minuto envia para o Instagram (feed ou stories) ou para a Página do Facebook; falha mostra o motivo devolvido pela Meta e permite reagendar. Um post nunca é reenviado sozinho.
-- **Foto do celular** vira JPEG reduzido no navegador, recortado na proporção aceita pelo Instagram; busca em todas as listas; exportação CSV e JSON.
-- **Limites claros**: 500 caracteres, 12 hashtags, 30 gerações por dia e cliente, estimativa de custo mostrada (≈ US$ 0,00004 por geração).
+- **Foto do celular** vira JPEG reduzido no navegador, recortado na proporção aceita pelo Instagram; exportação CSV e JSON por cliente.
+- **Limites claros**: 500 caracteres, 12 hashtags, 30 gerações por dia e cliente, estimativa de custo mostrada (≈ US$ 0,00004 por geração). Não há cobrança dentro do app.
 
 ## Rodar localmente
 
@@ -48,23 +46,23 @@ O servidor local não dispara o cron sozinho. Para publicar o que venceu, chame 
 | `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL` | Modelo principal e reserva (padrão em `wrangler.toml`: gratuito e barato) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Envio do link de redefinição de senha |
 
-Sem a configuração de um serviço, a ação que depende dele falha com mensagem na tela. Nenhum valor vai para o repositório.
+Sem a configuração de um serviço, a ação que depende dele falha com mensagem clara na tela. Nenhum valor vai para o repositório.
 
 ### Instagram e Facebook
 
 1. Tenha uma Página do Facebook. Para o Instagram, ligue a ela uma conta **profissional** (comercial ou criador).
 2. Em developers.facebook.com, crie um app e gere um token de acesso **da Página** com `pages_manage_posts`, `pages_read_engagement`, `instagram_basic` e `instagram_content_publish`. Use um token de longa duração. Para Páginas de terceiros, a Meta exige a análise do app.
-3. No Tavri, abra **Conta → Canal de publicação**, informe o ID da Página e o token. O Tavri confere os dois na Meta antes de guardar.
+3. No Crenvo, abra **Conta → Canal de publicação**, informe o ID da Página e o token. O Crenvo confere os dois na Meta antes de guardar.
 
-O Instagram exige imagem; o Facebook publica com ou sem. Não há webhook: o Tavri só envia.
+O Instagram exige imagem; o Facebook publica com ou sem. Não há webhook: o Crenvo só envia.
 
 ## Publicar em produção (Cloudflare)
 
 ```bash
 npx wrangler login
-npx wrangler d1 create tavri-db        # copie o database_id para wrangler.toml
+npx wrangler d1 create crenvo-db        # copie o database_id para wrangler.toml
 # em wrangler.toml, [vars]: troque APP_URL pelo endereço https final
-npx wrangler d1 migrations apply tavri-db --remote
+npx wrangler d1 migrations apply crenvo-db --remote
 for nome in CHANNEL_SECRET OPENROUTER_API_KEY SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS MAIL_FROM; do
   npx wrangler secret put "$nome"
 done
@@ -75,17 +73,17 @@ O cron de um minuto já está em `wrangler.toml`. Depois do deploy: crie a conta
 
 ## O que está validado
 
-- Regras de domínio (limites, grade, intervalo, texto e hashtags) em testes unitários.
-- Cadastro, login, limites de tentativa, recuperação de senha, dono de cada recurso, geração, agendamento, conexão da Página, publicação, falha e nova tentativa em testes de integração com D1 em memória.
-- Fluxos completos no navegador (Playwright): cadastro pela tela, recuperação de senha e publicação contra dublês locais de SMTP, Meta e IA, brief → grade → agulha → mural, edição, exclusão com confirmação, foto, exportação e exclusão da conta.
-- Em 390, 768, 1366 e 1440 px: sem rolagem horizontal, sem erro de console, sem requisição externa, alvos de toque de pelo menos 44 px e axe sem violação séria.
-- Nome de cliente muito longo não corta nem quebra o cabeçalho.
+- Regras de domínio (limites, agenda, intervalo, texto e hashtags) em testes unitários.
+- Cadastro, login, limites de tentativa, recuperação de senha, dono de cada recurso, foto da marca, geração, agendamento, conexão da Página, publicação, falha e nova tentativa em testes de integração com D1 em memória.
+- Fluxos completos no navegador (Playwright): cadastro pela tela, recuperação de senha, jornada completa criada no fluxo (marca com foto → canal → brief → agenda → remarcar → cancelar agendamento → publicar via dublê → Publicados → relogar), validação do editor, exclusão com confirmação, foto reduzida no navegador, exportação CSV/JSON e isolamento entre contas.
+- Em 390, 768, 1366 e 1440 px: sem rolagem horizontal, sem erro de console, sem requisição externa, alvos de toque confortáveis e axe sem violação séria.
 
 ## Como testar
 
 ```bash
 npm run check       # tipos + lint
 npm test            # Vitest (unitário + integração)
+npm run build       # dry-run do bundle Worker
 npm run test:e2e    # Playwright, com servidor local e dublês de teste
 npm run screenshots # capturas/<tela>-<largura>.png nas 4 larguras
 ```
@@ -94,19 +92,19 @@ npm run screenshots # capturas/<tela>-<largura>.png nas 4 larguras
 
 ## Decisões
 
-Resumo em [`docs/decisions.md`](docs/decisions.md): fuso fixo e relógio injetável, publicar só pelo cron, canal Meta com token cifrado, IA por variável de ambiente (gratuito primeiro), SMTP nativo, imagens no D1, e por que a interface está só em português.
+Resumo em [`docs/decisions.md`](docs/decisions.md): fuso fixo e relógio injetável, publicar só pelo cron, canal Meta com token cifrado, IA por variável de ambiente (gratuito primeiro), SMTP nativo, imagens no D1 e interface em português.
 
 ## Limites conhecidos
 
-- A interface está em português do Brasil; não há EN/ES na UI (este README existe em PT e EN).
+- A interface está em português do Brasil; não há seletor de idioma na UI (este README existe em PT e EN).
 - A publicação real foi testada contra um dublê da Graph API; falta a conferência com um app e uma Página da Meta de verdade.
 - A conexão é por token colado na tela; não há login "Entrar com Facebook" (OAuth).
-- Remover um post do mural não o apaga da rede social.
-- Imagens ficam no D1 (até 600 KB cada, após a redução no navegador).
+- Remover um post do histórico de Publicados não o apaga da rede social.
+- Imagens de posts e avatares de marcas ficam no D1 (até 600 KB cada, após a redução no navegador).
 
 ## Stack
 
-Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; frontend estático em HTML, CSS e JS puro (Inter auto-hospedada); Vitest e Playwright.
+Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; frontend estático em HTML, CSS e JS puro (Onest Variable auto-hospedada, ícones Lucide); Vitest e Playwright.
 
 ## Licença
 

@@ -3,33 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacidade e termos · Tavri</title>
-<meta name="description" content="O que o Tavri guarda, para que usa e o que você pode fazer com os seus dados.">
-<meta name="theme-color" content="#FFFFFF">
+<title>Privacidade e termos · Crenvo</title>
+<meta name="description" content="O que o Crenvo guarda, como usa os dados e quais controles estão disponíveis na conta.">
+<meta name="theme-color" content="#223026">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/pages.css">
 </head>
-<body>
-<div class="shell" style="padding-top:0">
-  <main class="coluna" id="principal">
-    <header class="mast"><a class="brand" data-marca href="index.html"></a><a class="link link--quiet" href="index.html">Voltar ao início</a></header>
-    <div class="conteudo">
-      <div class="topo"><div><h1>Privacidade e termos</h1></div></div>
-      <div class="sheet chanfro texto">
-        <section><h2>O que fica guardado</h2><p>Nome do negócio, e-mail, senha (guardada só como derivação com sal, nunca em texto), posts, hashtags, imagens, horários e o registro de atividade. Ficam no banco do servidor, ligados à sua conta e isolados dos demais usuários. Um cookie de sessão HttpOnly mantém você conectado.</p></section>
-        <section><h2>O que sai do Tavri</h2><p>O texto do brief (e o texto que você pede para reescrever) é enviado ao provedor do modelo de linguagem para gerar o rascunho. O e-mail de recuperação de senha sai pelo servidor SMTP configurado. Não escreva no brief dado de cliente, documento ou senha.</p></section>
-        <section><h2>Publicação</h2><p>No horário agendado, o texto, as hashtags e a imagem são enviados à Meta (Instagram e Facebook) pela conta que você conectou. O token de acesso fica cifrado no banco, não volta para o navegador e é apagado quando você desconecta ou exclui o cliente. Para a Meta baixar a imagem, o Tavri cria um link assinado que expira em 1 hora.</p></section>
-        <section><h2>Seus controles</h2><p>Em Conta e uso você exporta a escaleta em CSV ou JSON e exclui a conta com todo o conteúdo.</p></section>
-        <section><h2>Responsabilidade pelo texto</h2><p>O modelo pode errar preço, data e nome. Quem agenda confere antes.</p></section>
-        <section><h2>Contato</h2><p><a class="link" href="https://edsondev.com.br">edsondev.com.br</a></p></section>
-      </div>
-    </div>
-  </main>
-</div>
+<body class="entrada">
+<header class="entrada__topo">
+  <a class="brand" data-marca href="index.html"></a>
+  <a class="link link--quiet" href="index.html">Voltar ao início</a>
+</header>
+<main class="entrada__corpo" id="principal">
+  <div class="entrada__cartao entrada__cartao--largo sheet texto-doc">
+    <h1>Privacidade e termos</h1>
+    <section><h2>O que fica guardado</h2><p>Nome das marcas, foto opcional de cada marca, e-mail, senha (guardada apenas como derivação com sal, nunca em texto), posts, hashtags, imagens, horários e o registro de atividade. Os dados ficam isolados por conta no banco do servidor e a sessão usa cookie HttpOnly.</p></section>
+    <section><h2>O que sai do Crenvo</h2><p>O texto do brief e os pedidos de reescrita são enviados ao provedor de IA configurado no servidor. O link de recuperação de senha sai pelo servidor SMTP configurado. Não informe no brief dados pessoais de terceiros, documentos ou senhas.</p></section>
+    <section><h2>Publicação</h2><p>No horário agendado, texto, hashtags e imagem são enviados à Meta (Instagram e Página do Facebook) pela conta conectada. O token fica cifrado no banco, não retorna ao navegador e é apagado ao desconectar ou excluir o cliente. Para o Instagram baixar a imagem, o Crenvo gera um link assinado válido por 1 hora.</p></section>
+    <section><h2>Controles da conta</h2><p>Em Conta e uso é possível exportar a agenda em CSV ou JSON e excluir a conta inteira com todo o conteúdo.</p></section>
+    <section><h2>Responsabilidade pelo texto</h2><p>O modelo de IA pode errar preço, data e nome. Cada post precisa ser revisado antes do agendamento.</p></section>
+    <section><h2>Contato</h2><p><a class="link" href="https://edsondev.com.br">edsondev.com.br</a></p></section>
+  </div>
+</main>
+<footer class="entrada__rodape">
+  <span>Crenvo</span>
+  <a href="index.html">Página inicial</a>
+</footer>
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

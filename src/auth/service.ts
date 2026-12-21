@@ -34,7 +34,7 @@ async function startSession(db: AppDb, userId: string, now: number): Promise<str
   return token;
 }
 
-/** Cria a conta e o primeiro cliente (o próprio negócio), com a escaleta vazia. */
+/** Cria a conta e o primeiro cliente (o próprio negócio), com a agenda vazia. */
 export async function register(db: AppDb, input: RegisterInput, now: number): Promise<{ token: string } | { error: 'email_em_uso' }> {
   const taken = await db.select({ id: users.id }).from(users).where(eq(users.email, input.email)).get();
   if (taken) return { error: 'email_em_uso' };
@@ -90,7 +90,7 @@ export async function requestReset(
   await db.insert(passwordResets).values({ tokenHash: await sha256Hex(token), userId: user.id, expiresAt: now + RESET_TTL });
   return send({
     to: user.email,
-    subject: 'Redefinir sua senha do Tavri',
+    subject: 'Redefinir sua senha do Crenvo',
     text: `Use este link para escolher uma nova senha (vale por 1 hora e só pode ser usado uma vez):\n${env.APP_URL}/nova-senha.html?token=${token}`,
   });
 }

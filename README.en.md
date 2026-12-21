@@ -1,112 +1,87 @@
-# Tavri
+# Crenvo
 
-> Write the brief, review the text and hashtags, and drop the post on the grid. Tavri publishes on time, like a radio station schedule.
+> Write a short brief, review the generated copy and hashtags, and schedule by time slot. Crenvo publishes on time to Instagram and Facebook Pages via the Meta Graph API.
 
 **English** · [Português](README.md)
 
-![Tavri: day schedule, edit drawer and wall](docs/assets/preview.gif)
-
-Tavri is an AI post generator and scheduler for small businesses and freelance social media managers. You describe what you want to say (the *brief*), the AI returns editable text and hashtags, and the post goes onto a time-based **schedule** (the "escaleta"). At the scheduled time it is published to the client's **Instagram** or **Facebook Page** through Meta's Graph API, and the **wall** keeps the history with a link to the live post.
+Crenvo is an AI-assisted social post generator and scheduler built for small businesses and freelance social media managers. A two-line brief becomes editable copy and hashtags; each brand has its own daily schedule, optional logo/photo, connected Meta channel, published history, activity log, and AI usage counter.
 
 ## Screens
 
-| Schedule | Brief | Wall |
+| Schedule | New post | Published |
 |---|---|---|
-| ![Schedule](docs/assets/escaleta.png) | ![Brief](docs/assets/brief.png) | ![Wall](docs/assets/mural.png) |
+| ![Schedule](docs/assets/agenda.png) | ![New post](docs/assets/brief.png) | ![Published](docs/assets/publicados.png) |
 
-On mobile: ![Schedule on mobile](docs/assets/escaleta-mobile.png)
+Mobile: ![Mobile schedule](docs/assets/agenda-mobile.png)
 
-## What it does
+## Features
 
-- **Own sign-up, login and password recovery** (single-use link by SMTP email).
-- **Several clients per account**: each brand has its own schedule, wall, connected Meta account, activity and AI usage.
-- **Brief → text + hashtags** from the AI, editable; "Gerar outra versão" regenerates from the brief and "Ajustar tom" rewrites the current text.
-- **Time-based schedule** (07:00–20:30, 30-minute steps, 1 h between posts), a drawer for drafts, and editable day, time and channel.
-- **Real clock-driven publishing**: a cron every minute posts to Instagram (feed or stories) or the Facebook Page; a failure shows Meta's reason and can be rescheduled. A post is never resent automatically.
-- **Phone photos** become a shrunk JPEG in the browser, cropped to a ratio Instagram accepts; search on every list; CSV and JSON export.
-- **Clear limits**: 500 characters, 12 hashtags, 30 generations per day per client, estimated cost shown (≈ US$ 0.00004 per generation).
+- **Built-in auth and password reset** (single-use reset link over native SMTP).
+- **Multiple clients per account (up to 20 brands)**: isolated schedule, brand photo, published history, Meta channel, activity log, and AI usage per brand.
+- **Brief → copy + hashtags** via configurable AI models; regenerate from brief or rewrite tone while keeping facts.
+- **Time-slot schedule** (07:00–20:30, 30-min steps, 1-hour minimum interval), collapsible drafts section, rescheduling, canceling a scheduled post back to drafts without losing content, search, and status filter.
+- **Real cron-based publishing**: 1-minute Cloudflare Cron Trigger publishes due posts to Instagram (feed or stories) or Facebook Page; failures display Meta's error reason and never auto-retry silently.
+- **Client-side image optimization**: photos are resized to JPEG in the browser to match Instagram aspect ratios; CSV and JSON export per brand.
+- **Clear limits**: 500 characters, 12 hashtags, 30 AI generations per brand per day, transparent cost estimate (≈ US$ 0.00004/generation). No in-app billing.
 
-## Run locally
+## Local development
 
 ```bash
 npm ci
-cp .dev.vars.example .dev.vars   # fill in the keys (table below)
+cp .dev.vars.example .dev.vars   # fill in the keys below
 npm run db:migrate:local
 npm run dev                      # http://127.0.0.1:8790
 ```
 
-The local server does not fire the cron by itself: call `curl "http://127.0.0.1:8790/cdn-cgi/local/scheduled"` to publish what is due. Instagram publishing needs a public https `APP_URL`, because Meta downloads the image from it.
+Local dev does not fire cron triggers automatically. Trigger due posts with `curl "http://127.0.0.1:8790/cdn-cgi/local/scheduled"`. Instagram publishing requires a public HTTPS `APP_URL` so Meta can fetch signed media URLs.
 
-## Configure the keys
+## Environment variables
 
 | Variable | Purpose |
 |---|---|
-| `APP_URL` | Public address of the app (email links and images sent to Meta) |
+| `APP_URL` | Public app URL (password reset links and signed media URLs for Meta) |
 | `CHANNEL_PROVIDER` | `meta` |
-| `CHANNEL_SECRET` | 32+ random characters (`openssl rand -hex 32`); encrypts connected tokens and signs image links. Changing it means reconnecting the Pages |
-| `OPENROUTER_API_KEY` | Key created at openrouter.ai |
-| `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL` | Main and fallback model (defaults in `wrangler.toml`: free and cheap) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Password reset email |
+| `CHANNEL_SECRET` | Random 32+ char secret (`openssl rand -hex 32`) used to encrypt Meta tokens and sign media URLs |
+| `OPENROUTER_API_KEY` | OpenRouter API key |
+| `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL` | Primary and fallback models (defaults in `wrangler.toml`) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Outbound SMTP for password reset emails |
 
-Without a service configured, the action that depends on it fails with an on-screen message. No value goes into the repository.
+Unconfigured services fail explicitly with a clear UI error instead of faking success.
 
-### Instagram and Facebook
-
-1. Have a Facebook Page. For Instagram, link a **professional** (business or creator) account to it.
-2. At developers.facebook.com, create an app and generate a **Page** access token with `pages_manage_posts`, `pages_read_engagement`, `instagram_basic` and `instagram_content_publish`. Use a long-lived token. Meta requires app review for Pages you do not own.
-3. In Tavri, open **Conta → Canal de publicação** and enter the Page ID and token. Tavri verifies both with Meta before saving.
-
-Instagram requires an image; Facebook posts with or without one. There is no webhook: Tavri only sends.
-
-## Deploy (Cloudflare)
+## Production deploy (Cloudflare)
 
 ```bash
 npx wrangler login
-npx wrangler d1 create tavri-db        # copy database_id into wrangler.toml
-# in wrangler.toml, [vars]: set APP_URL to the final https address
-npx wrangler d1 migrations apply tavri-db --remote
+npx wrangler d1 create crenvo-db        # copy database_id into wrangler.toml
+# update APP_URL under [vars] in wrangler.toml
+npx wrangler d1 migrations apply crenvo-db --remote
 for name in CHANNEL_SECRET OPENROUTER_API_KEY SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS MAIL_FROM; do
   npx wrangler secret put "$name"
 done
 npx wrangler deploy
 ```
 
-The one-minute cron is already in `wrangler.toml`. After deploying: create your account, request a password reset to check email, connect the Page and schedule a test post.
-
-## What it validates
-
-- Domain rules (limits, grid, spacing, text and hashtags) in unit tests.
-- Sign-up, login, attempt limits, password recovery, per-resource ownership, generation, scheduling, publishing, failure and retry in integration tests on an in-memory D1.
-- Full browser flows (Playwright): sign-up through the UI, password recovery with a test SMTP server, brief → grid → needle → wall, editing, deletion with confirmation, photo, export, demo data and account deletion.
-- At 390, 768, 1366 and 1440 px: no horizontal scroll, no console errors, no external requests, touch targets of at least 44 px and no serious axe violations.
-- A very long client name neither cuts nor breaks the header.
-
-## How to test
+## Testing
 
 ```bash
-npm run check       # types + lint
-npm test            # Vitest (unit + integration)
-npm run test:e2e    # Playwright, with a local server and test doubles
-npm run screenshots # capturas/<screen>-<width>.png at the 4 widths
+npm run check       # TypeScript + ESLint
+npm test            # Vitest (unit + in-memory D1 integration)
+npm run build       # Worker dry-run bundle
+npm run test:e2e    # Playwright E2E against local stubs
+npm run screenshots # Capture all 4 viewport widths
 ```
-
-This is the same set CI runs (`.github/workflows/ci.yml`). No test uses the external network or a secret.
-
-## Decisions
-
-Summary in [`docs/decisions.md`](docs/decisions.md) (Portuguese): fixed timezone and injectable clock, cron-only publishing, the Meta channel with encrypted tokens, AI by environment variable (free first), native SMTP, images in D1, and why the UI is Portuguese only.
 
 ## Known limits
 
-- The UI is Brazilian Portuguese only; there is no EN/ES in the UI (this README exists in PT and EN).
-- Real publishing was tested against a Graph API test double; it still needs a check with a real Meta app and Page.
-- The connection is a token pasted on screen; there is no "Log in with Facebook" (OAuth) flow.
-- Removing a post from the wall does not delete it from the social network.
-- Images live in D1 (up to 600 KB each, after in-browser shrinking).
+- The UI is in Brazilian Portuguese only (README available in PT and EN).
+- Publishing is verified against a local Graph API stub; live Meta app review is still required for third-party Pages.
+- Channel connection uses a pasted Page access token rather than Facebook OAuth.
+- Removing a post from Published history does not delete it from Instagram or Facebook.
+- Post images and brand avatars are stored in D1 (up to 600 KB each after browser resize).
 
 ## Stack
 
-Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; static frontend in plain HTML, CSS and JS (self-hosted Inter); Vitest and Playwright.
+Cloudflare Workers + D1, Hono, Drizzle ORM, Zod, TypeScript; static HTML/CSS/JS frontend (self-hosted Onest Variable, Lucide icons); Vitest and Playwright.
 
 ## License
 

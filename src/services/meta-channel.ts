@@ -43,7 +43,7 @@ async function publishInstagram(env: Env, account: Account, token: string, post:
   const container = await graph<{ id: string }>(env, `${account.igUserId}/media`, { token, method: 'POST', params });
   await waitContainer(env, container.id, token);
   const media = await graph<{ id: string }>(env, `${account.igUserId}/media_publish`, { token, method: 'POST', params: { creation_id: container.id } });
-  // O post já está no ar: se o link não vier, não é falha de publicação.
+  // O post já foi publicado: se o link não vier, não é falha de publicação.
   const link = await graph<{ permalink?: string }>(env, media.id, { token, params: { fields: 'permalink' } }).catch(() => ({ permalink: '' }));
   return link.permalink ?? '';
 }

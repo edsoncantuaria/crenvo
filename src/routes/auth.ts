@@ -72,7 +72,7 @@ authRoutes.post('/redefinir', async (c) => {
   return result === 'ok' ? c.json({ ok: true }) : c.json({ erro: result }, 400);
 });
 
-/** Estado da sessão sem exigir login: as telas de entrada usam para pular direto para a escaleta. */
+/** Estado da sessão sem exigir login: as telas de entrada usam para pular direto para a agenda. */
 authRoutes.get('/sessao', async (c) => {
   const token = getCookie(c, SESSION_COOKIE);
   const user = token ? await sessionUser(getDb(c.env.DB), token, baseNow(c.env)) : null;

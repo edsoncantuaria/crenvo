@@ -7,7 +7,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Publicação real no Instagram e na Página do Facebook pela Graph API da Meta, com conexão por cliente.
 - Removidos o modo demonstração, o relógio simulado e o gerador de texto falso; os dublês ficam só nos testes.
 - Publicação só pelo cron, sem envio duplicado.
-- Interface: área de trabalho em manteiga, agendamento no topo da edição, "Novo brief" na barra do celular, contagem nos filtros, hashtags nos cartões, prévia no formato de publicação, ações do rascunho fixas e exemplos de brief.
+- Interface renovada: mesa de pauta editorial com sidebar colapsável, agenda por horário, rascunhos colapsáveis, editor em drawer com prévia da publicação e foto/logo por marca.
+- **Renomeação do projeto: Tavri → Crenvo** — novo nome e identidade, cookie de sessão crenvo_session, banco D1 crenvo-db, migração de foto da marca e de status legados.
 - Clientes com nome repetido passam a ser recusados.
 - **Renomeação do projeto: Dial → Tavri** — novo nome, cookie de sessão alterado de `dial_session` para `tavri_session`, banco D1 renomeado para `tavri-db`, e-mail `MAIL_FROM` atualizado para `tavri@exemplo.test`.
 

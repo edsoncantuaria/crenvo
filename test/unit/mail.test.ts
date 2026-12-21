@@ -39,7 +39,7 @@ function fakeServer(script: Record<string, string>, greeting = '220 smtp.teste E
   return { socket, received };
 }
 
-const env = { SMTP_HOST: 'smtp.teste', SMTP_PORT: '2525', SMTP_TLS: 'none', SMTP_USER: 'u', SMTP_PASS: 'p', MAIL_FROM: 'tavri@exemplo.test' } as Env;
+const env = { SMTP_HOST: 'smtp.teste', SMTP_PORT: '2525', SMTP_TLS: 'none', SMTP_USER: 'u', SMTP_PASS: 'p', MAIL_FROM: 'crenvo@exemplo.test' } as Env;
 const ok = { EHLO: '250-smtp.teste\r\n250 AUTH PLAIN\r\n', AUTH: '235 ok\r\n', 'MAIL FROM': '250 ok\r\n', 'RCPT TO': '250 ok\r\n', QUIT: '221 tchau\r\n' };
 
 describe('SMTP', () => {
@@ -47,7 +47,7 @@ describe('SMTP', () => {
     const server = fakeServer(ok);
     const sent = await sendMail(env, { to: 'carla@exemplo.test', subject: 'Redefinir sua senha', text: 'Olá, ação!\n.\nlinha' }, () => server.socket);
     expect(sent).toBe(true);
-    expect(server.received).toContain('MAIL FROM:<tavri@exemplo.test>');
+    expect(server.received).toContain('MAIL FROM:<crenvo@exemplo.test>');
     expect(server.received).toContain('RCPT TO:<carla@exemplo.test>');
     const message = server.received.find((l) => l.startsWith('From:')) ?? '';
     expect(message).toContain('Subject: =?UTF-8?B?');
@@ -64,7 +64,7 @@ describe('SMTP', () => {
   });
 
   it('não deixa quebra de linha no cabeçalho (injeção de cabeçalho)', () => {
-    const msg = buildMessage('tavri@exemplo.test', { to: 'a@b.test\r\nBcc: x@y.test', subject: 'oi\r\nBcc: z@y.test', text: 't' });
+    const msg = buildMessage('crenvo@exemplo.test', { to: 'a@b.test\r\nBcc: x@y.test', subject: 'oi\r\nBcc: z@y.test', text: 't' });
     expect(msg.split('\r\n').filter((l) => l.startsWith('Bcc:'))).toHaveLength(0);
   });
 });

@@ -1,12 +1,29 @@
 {
-  "nome": "Tavri",
-  "slug": "tavri",
-  "descricao": "Gerador e agendador de posts com IA: brief, texto e hashtags editáveis, escaleta por horário e publicação no Instagram e Facebook.",
-  "paleta": ["#F3E566 campo-manteiga", "#FFFDF2 superficie-folha", "#F8F2C4 superficie-recuada", "#1D1B12 tinta", "#5A5638 tinta-secundaria", "#CBBE5A borda", "#0A6C7E acao-ciano-profundo", "#C1272D no-ar-selo"],
-  "fontes": ["Bricolage Grotesque"],
-  "forma": "escaleta de rádio com chanfro 45 graus de ponta de fita, raio 2 e pílula com entalhe",
-  "navegacao": "coluna central com régua de horas, editor em gaveta, palavras no rodapé, folha inferior no celular",
-  "anti_padrao": ["hero em 2 colunas", "grade de cards iguais", "trio clonado"],
-  "campo": "manteiga saturada chapada com folhas claras e ciano profundo contido",
-  "layout": "Forma: escaleta de rádio com chanfro 45 graus, raio 2; Navegação: régua de horas como estrutura, editor em gaveta, palavras no rodapé; Anti-padrão: hero em 2 colunas, grade de cards iguais, trio clonado; Campo: manteiga saturada chapada com folhas claras e ciano profundo contido; animação-assinatura: agulha do horário desce a régua e a faixa entra no ar, reduced-motion troca direto"
+  "nome": "Crenvo",
+  "slug": "crenvo",
+  "descricao": "Gerador e agendador de posts com IA: brief, texto e hashtags editáveis, agenda por horário e publicação no Instagram e Página do Facebook.",
+  "paleta": [
+    "#223026 sidebar-oliva-profundo",
+    "#F2F5F1 campo-papel-esverdeado",
+    "#FAFCFA superficie-folha",
+    "#E7ECE6 superficie-recuada",
+    "#161E18 tinta",
+    "#4B584E tinta-secundaria",
+    "#CFD8CE borda",
+    "#9A5608 acao-ambar-escuro",
+    "#1F6B43 status-publicado",
+    "#B42318 status-falha"
+  ],
+  "fontes": ["Onest Variable"],
+  "forma": "mesa de pauta editorial com linhas horizontais de agenda, blocos retangulares raio max 6px com miniatura à esquerda e status ponto+rótulo",
+  "navegacao": "sidebar verde-oliva profundo colapsável para trilho de ícones com seletor de marca e status do canal Meta; barra inferior fixa no celular",
+  "anti_padrao": [
+    "hero em 2 colunas genérico",
+    "grade de cards iguais",
+    "metáfora de rádio/escaleta/agulha",
+    "chanfro 45 graus",
+    "contadores em itens de menu"
+  ],
+  "campo": "papel frio esverdeado sob sidebar verde-oliva profundo com acento âmbar escuro contido",
+  "layout": "Landing: mesa de pauta editorial com prova interativa (brief → rascunho → horário na agenda → publicado) e pauta da semana na rolagem; App: sidebar verde-oliva colapsável (232px/64px) + pauta diária limpa + editor em drawer; Tipografia: Onest Variable local (peso max 600, tabular-nums); Movimento: bloco entra na pauta e muda de agendado para publicado com transform/opacity, reduced-motion estático."
 }

@@ -23,7 +23,7 @@ function historySql(clientId) {
   return HISTORICO.flatMap((p, i) => {
     const dia = diaMais(p.d);
     const values = [
-      `seed-${clientId}-${i}`, clientId, p.falha ? 'falha' : 'no-ar', dia, p.hora, p.titulo, p.texto, JSON.stringify(p.tags), p.canal,
+      `seed-${clientId}-${i}`, clientId, p.falha ? 'falha' : 'publicado', dia, p.hora, p.titulo, p.texto, JSON.stringify(p.tags), p.canal,
       p.falha ?? '', p.falha ? '' : 'https://www.facebook.com/100200300_1', p.imagem ? `${p.imagem}.jpg` : '', p.imagem ? 'image/jpeg' : '', p.imagem ? jpeg(p.imagem) : '',
     ].map(sql);
     const verbo = p.falha ? 'Falha ao publicar' : 'Publicado';
@@ -35,10 +35,10 @@ function historySql(clientId) {
 }
 
 function writeHistory(persist, clientId) {
-  const dir = mkdtempSync(join(tmpdir(), 'tavri-seed-'));
+  const dir = mkdtempSync(join(tmpdir(), 'crenvo-seed-'));
   const file = join(dir, 'historico.sql');
   writeFileSync(file, historySql(clientId));
-  execFileSync('npx', ['wrangler', 'd1', 'execute', 'tavri-db', '--local', '--persist-to', persist, '--file', file], { stdio: 'pipe' });
+  execFileSync('npx', ['wrangler', 'd1', 'execute', 'crenvo-db', '--local', '--persist-to', persist, '--file', file], { stdio: 'pipe' });
   rmSync(dir, { recursive: true, force: true });
 }
 
@@ -52,7 +52,7 @@ export async function seed(request, base, persist) {
   writeHistory(persist, id);
   for (const p of AGENDA) {
     const imagem = p.imagem ? { nome: `${p.imagem}.jpg`, dataUrl: `data:image/jpeg;base64,${jpeg(p.imagem)}` } : null;
-    const quando = p.d === null ? { tipo: 'gaveta' } : { tipo: 'grade', dia: diaMais(p.d), hora: p.hora };
+    const quando = p.d === null ? { tipo: 'rascunho' } : { tipo: 'agenda', dia: diaMais(p.d), hora: p.hora };
     await ok(await request.post(`${url}/posts`, { data: { titulo: p.titulo, texto: p.texto, tags: p.tags, canal: p.canal, imagem, quando } }));
   }
   return id;

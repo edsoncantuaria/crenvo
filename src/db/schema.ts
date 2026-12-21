@@ -37,7 +37,7 @@ export const rateLimits = sqliteTable('rate_limits', {
   windowStart: integer('window_start').notNull(),
 });
 
-/** Cliente = marca administrada pela pessoa (um freela pode ter várias). Cada um tem a sua escaleta. */
+/** Cliente = marca administrada pela pessoa (um freela pode ter várias). Cada um tem a sua agenda. */
 export const clients = sqliteTable(
   'clients',
   {
@@ -47,6 +47,9 @@ export const clients = sqliteTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     tagsJson: text('tags_json').notNull().default('[]'),
+    avatarName: text('avatar_name').notNull().default(''),
+    avatarMime: text('avatar_mime').notNull().default(''),
+    avatarData: text('avatar_data').notNull().default(''),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [index('clients_user_idx').on(t.userId)],
@@ -59,7 +62,7 @@ export const posts = sqliteTable(
     clientId: text('client_id')
       .notNull()
       .references(() => clients.id, { onDelete: 'cascade' }),
-    /** rascunho | grade | enviando | no-ar | falha */
+    /** rascunho | agendado | enviando | publicado | falha */
     status: text('status').notNull(),
     /** Dia e hora locais (America/Sao_Paulo) no formato AAAA-MM-DD e HH:MM; vazios no rascunho. */
     dia: text('dia').notNull().default(''),

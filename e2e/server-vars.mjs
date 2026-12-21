@@ -18,5 +18,5 @@ export const serverVars = (base) => [
   'SMTP_TLS:none',
   'SMTP_USER:e2e',
   'SMTP_PASS:e2e',
-  'MAIL_FROM:tavri@exemplo.test',
+  'MAIL_FROM:crenvo@exemplo.test',
 ];

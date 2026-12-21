@@ -1,6 +1,6 @@
-/* Tavri — foto comum do celular ou do computador: o navegador reduz antes de enviar. */
-window.Tavri = window.Tavri || {};
-(function (Tavri) {
+/* Crenvo — foto comum do celular ou do computador: o navegador reduz antes de enviar. */
+window.Crenvo = window.Crenvo || {};
+(function (Crenvo) {
   const LADO_MAX = 1280;
   const ALVO_BYTES = 420 * 1024;
   const ORIGINAL_MAX = 25 * 1024 * 1024;
@@ -13,7 +13,7 @@ window.Tavri = window.Tavri || {};
   const kb = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
   /** Reduz para JPEG de no máximo 1280 px e cerca de 420 KB, o formato que Instagram e Facebook recebem. */
-  Tavri.reduzirImagem = async function (arquivo) {
+  Crenvo.reduzirImagem = async function (arquivo) {
     if (!arquivo.type.startsWith("image/")) throw new Error("Escolha uma imagem (foto ou PNG).");
     if (arquivo.size > ORIGINAL_MAX) throw new Error("A foto passa de 25 MB. Escolha uma menor.");
     let bitmap;
@@ -36,4 +36,4 @@ window.Tavri = window.Tavri || {};
     const nome = `${arquivo.name.replace(/\.[^.]+$/, "").slice(0, 80) || "imagem"}.jpg`;
     return { nome, url: await leitura(blob), resumo: arquivo.size > blob.size * 1.2 ? `Reduzida de ${kb(arquivo.size)} para ${kb(blob.size)}.` : "" };
   };
-})(window.Tavri);
+})(window.Crenvo);

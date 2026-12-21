@@ -1,7 +1,7 @@
-/* Gera capturas/<tela>-<largura>.png nas quatro larguras, com servidor local próprio, dublês de provedores e relógio fixo.
-   Também gera public/img/editor.png (1200x750), editor-390.png (390x760) e og.png (1200x630) a partir do app renomeado. */
+/* Gera capturas/<tela>-<largura>.png nas quatro larguras, capturas-depois/ (1440/390),
+   public/img/editor.png, editor-390.png, og.png, icon-192.png, icon-512.png e docs/assets/*.png. */
 import { spawn, execSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { NEGOCIO } from '../e2e/dados.mjs';
 import { seed } from '../e2e/seed.mjs';
@@ -13,7 +13,7 @@ const LARGURAS = [390, 768, 1366, 1440];
 const ALTURAS = { 390: 844, 768: 1024, 1366: 800, 1440: 900 };
 const PERSIST = '.wrangler/shots';
 
-execSync(`rm -rf ${PERSIST} && npx wrangler d1 migrations apply tavri-db --local --persist-to ${PERSIST}`, { stdio: 'ignore' });
+execSync(`rm -rf ${PERSIST} && npx wrangler d1 migrations apply crenvo-db --local --persist-to ${PERSIST}`, { stdio: 'ignore' });
 const vars = serverVars(BASE).flatMap((v) => ['--var', v]);
 const dubles = spawn('node', ['e2e/stub-server.mjs'], { stdio: 'ignore' });
 const servidor = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', PERSIST, ...vars], { stdio: 'ignore', detached: true });
@@ -35,22 +35,30 @@ async function esperarStub() {
 }
 
 async function capturar(page, nome, largura, opcoes = {}) {
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(700);
   await page.screenshot({ path: `capturas/${nome}-${largura}.png`, fullPage: opcoes.fullPage ?? false });
 }
 
-/** Captura o editor aberto na escaleta em viewport específica. */
+async function gerarIconesPng(browser) {
+  const svg = readFileSync('public/favicon.svg', 'utf8');
+  for (const size of [192, 512]) {
+    const page = await browser.newPage({ viewport: { width: size, height: size } });
+    await page.setContent(`<!doctype html><html><body style="margin:0;width:${size}px;height:${size}px;overflow:hidden">${svg.replace('<svg ', `<svg width="${size}" height="${size}" `)}</body></html>`);
+    await page.screenshot({ path: `public/img/icon-${size}.png`, omitBackground: true });
+    await page.close();
+  }
+}
+
 async function capturarEditor(page, largura, altura, caminho) {
-  await page.goto(`${BASE}/escaleta.html`);
-  await page.locator('.faixa').first().waitFor();
-  await page.locator('.faixa__abrir', { hasText: '10 pães' }).click();
-  await page.waitForTimeout(800);
+  await page.goto(`${BASE}/agenda.html`);
+  await page.locator('.bloco').first().waitFor();
+  await page.locator('.bloco__abrir', { hasText: '10 pães' }).click();
+  await page.waitForTimeout(600);
   await page.setViewportSize({ width: largura, height: altura });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(400);
   await page.screenshot({ path: caminho });
 }
 
-/** Captura o hero da landing para og.png (1200x630). */
 async function capturarOg(page, caminho) {
   await page.goto(`${BASE}/`);
   await page.waitForTimeout(500);
@@ -64,8 +72,14 @@ async function publicas(browser, largura) {
   const page = await ctx.newPage();
   for (const [nome, url] of [['landing', '/'], ['login', '/login.html'], ['registro', '/registro.html'], ['recuperar', '/recuperar.html']]) {
     await page.goto(BASE + url);
+    if (nome === 'landing') {
+      await capturar(page, 'inicio', largura);
+      await page.locator('#semana-grade').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(500);
+      await page.evaluate(() => globalThis.scrollTo(0, 0));
+      await page.waitForTimeout(300);
+    }
     await capturar(page, nome, largura, { fullPage: nome === 'landing' });
-    if (nome === 'landing') await capturar(page, 'inicio', largura);
   }
   await ctx.close();
 }
@@ -77,52 +91,53 @@ async function app(browser, largura) {
   if (reg.status() !== 201) throw new Error(`registro: ${reg.status()} ${await reg.text()}`);
   await seed(ctx.request, BASE, PERSIST);
   const page = await ctx.newPage();
-  await page.goto(`${BASE}/escaleta.html`);
-  await page.locator('.faixa').first().waitFor();
-  await capturar(page, 'escaleta', largura);
-  await page.locator('.faixa__abrir', { hasText: '10 pães' }).click();
-  await page.waitForTimeout(600);
-  await capturar(page, 'gaveta', largura);
+  await page.goto(`${BASE}/agenda.html`);
+  await page.locator('.bloco').first().waitFor();
+  await capturar(page, 'agenda', largura);
+  await page.locator('.bloco__abrir', { hasText: '10 pães' }).click();
+  await page.waitForTimeout(500);
+  await capturar(page, 'editor', largura);
   await page.keyboard.press('Escape');
   await page.goto(`${BASE}/brief.html`);
   await page.locator('#brief').fill('Promoção de pão de queijo: 6 por R$ 9, só hoje até as 18h, no balcão');
   await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
   await page.locator('#br-texto').waitFor();
   await capturar(page, 'rascunho', largura);
-  for (const tela of ['brief', 'mural', 'conta']) {
+  for (const tela of ['brief', 'publicados', 'conta']) {
     await page.goto(`${BASE}/${tela}.html`);
     await capturar(page, tela, largura, { fullPage: tela === 'conta' });
   }
   await ctx.close();
 }
 
+rmSync('capturas', { recursive: true, force: true });
 mkdirSync('capturas', { recursive: true });
+mkdirSync('capturas-depois', { recursive: true });
+mkdirSync('docs/assets', { recursive: true });
+
 let falhou = false;
 try {
   await esperarServidor();
   await esperarStub();
   const browser = await chromium.launch();
 
-  // Cria contexto logado e semeia dados uma vez para usar nas capturas do editor
+  await gerarIconesPng(browser);
+
   const ctxSeed = await browser.newContext({ viewport: { width: 1200, height: 750 }, locale: 'pt-BR' });
   const email = `capturas-seed-${Date.now()}@exemplo.test`;
   const reg = await ctxSeed.request.post(`${BASE}/api/auth/registrar`, { data: { negocio: NEGOCIO, email, senha: 'senha-capturas-1' } });
   if (reg.status() !== 201) throw new Error(`registro seed: ${reg.status()} ${await reg.text()}`);
   await seed(ctxSeed.request, BASE, PERSIST);
 
-  // Captura editor desktop (1200x750)
   const pageEditor = await ctxSeed.newPage();
   await capturarEditor(pageEditor, 1200, 750, 'public/img/editor.png');
   await pageEditor.close();
 
-  // Captura editor mobile (390x760)
   const pageEditorMobile = await ctxSeed.newPage({ viewport: { width: 390, height: 760 } });
   await capturarEditor(pageEditorMobile, 390, 760, 'public/img/editor-390.png');
   await pageEditorMobile.close();
-
   await ctxSeed.close();
 
-  // Captura og.png (não precisa de login)
   const pageOg = await browser.newPage({ viewport: { width: 1200, height: 630 }, locale: 'pt-BR' });
   await capturarOg(pageOg, 'public/img/og.png');
   await pageOg.close();
@@ -132,7 +147,32 @@ try {
     await app(browser, largura);
   }
   await browser.close();
-  console.warn(`capturas/ pronto: ${LARGURAS.length} larguras + public/img/editor.png + public/img/editor-390.png + public/img/og.png`);
+
+  // Copiar prints principais para capturas-depois/ e docs/assets/
+  const copiasDepois = [
+    ['capturas/inicio-1440.png', 'capturas-depois/landing-inicial-1440.png'],
+    ['capturas/landing-1440.png', 'capturas-depois/landing-1440.png'],
+    ['capturas/landing-390.png', 'capturas-depois/landing-390.png'],
+    ['capturas/agenda-1440.png', 'capturas-depois/sistema-1440.png'],
+    ['capturas/agenda-1440.png', 'capturas-depois/agenda-1440.png'],
+    ['capturas/agenda-390.png', 'capturas-depois/agenda-390.png'],
+    ['capturas/editor-1440.png', 'capturas-depois/editor-1440.png'],
+    ['capturas/brief-1440.png', 'capturas-depois/brief-1440.png'],
+    ['capturas/publicados-1440.png', 'capturas-depois/publicados-1440.png'],
+    ['capturas/conta-1440.png', 'capturas-depois/conta-1440.png'],
+    ['capturas/login-1440.png', 'capturas-depois/login-1440.png'],
+  ];
+  for (const [src, dst] of copiasDepois) copyFileSync(src, dst);
+
+  const copiasDocs = [
+    ['capturas/agenda-1440.png', 'docs/assets/agenda.png'],
+    ['capturas/brief-1440.png', 'docs/assets/brief.png'],
+    ['capturas/publicados-1440.png', 'docs/assets/publicados.png'],
+    ['capturas/agenda-390.png', 'docs/assets/agenda-mobile.png'],
+  ];
+  for (const [src, dst] of copiasDocs) copyFileSync(src, dst);
+
+  console.warn('capturas/ e capturas-depois/ prontos');
 } catch (erro) {
   falhou = true;
   console.error(erro);

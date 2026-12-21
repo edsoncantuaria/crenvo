@@ -23,7 +23,7 @@ export const CHANNELS = [
 export const CHANNEL_IDS = ['ig-feed', 'ig-stories', 'fb'] as const;
 export type ChannelId = (typeof CHANNEL_IDS)[number];
 
-export const STATUSES = ['rascunho', 'grade', 'enviando', 'no-ar', 'falha'] as const;
+export const STATUSES = ['rascunho', 'agendado', 'enviando', 'publicado', 'falha'] as const;
 export type Status = (typeof STATUSES)[number];
 
 export interface Slot {
@@ -66,7 +66,7 @@ export const SLOT_TIMES: string[] = Array.from(
   (_, i) => hhmmOf(RULES.horaInicio * 60 + i * 30),
 );
 
-/** Post agendado (ou no ar / falho) a menos de `intervalo` minutos do horário pedido, no mesmo dia. */
+/** Post agendado (ou publicado / falho) a menos de `intervalo` minutos do horário pedido, no mesmo dia. */
 export function conflict(posts: Slot[], dia: string, hora: string, ignoreId?: string): Slot | null {
   const target = minutesOf(hora);
   return (
@@ -103,10 +103,10 @@ export function checkSchedule(
 }
 
 const STATUS_LABELS: Record<Status, string> = {
-  rascunho: 'Na gaveta',
-  grade: 'Na grade',
+  rascunho: 'Rascunho',
+  agendado: 'Agendado',
   enviando: 'Enviando',
-  'no-ar': 'No ar',
+  publicado: 'Publicado',
   falha: 'Falhou',
 };
 export const statusLabel = (s: Status): string => STATUS_LABELS[s];
@@ -120,7 +120,7 @@ export function deadlineOf(brief: string): number {
 
 export type ChannelProblem = 'canal_nao_conectado' | 'instagram_nao_vinculado' | 'imagem_obrigatoria' | 'imagem_nao_jpeg';
 
-/** O que impede um post de entrar na grade, dado a conta conectada e a imagem. */
+/** O que impede um post de entrar na agenda, dado a conta conectada e a imagem. */
 export function channelProblem(channel: string, account: { igUserId: string } | null, imageMime: string): ChannelProblem | null {
   if (!account) return 'canal_nao_conectado';
   if (channel === 'fb') return null;

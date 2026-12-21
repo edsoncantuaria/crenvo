@@ -4,7 +4,7 @@ import { LARGURAS, criarConta, semOverflow, vigiar } from './helpers';
 
 const NOME_LONGO = 'Oficina de Costura e Ajustes Sob Medida da Dona Maria Aparecida dos Santos';
 const PUBLICAS = ['/', '/login.html', '/registro.html', '/recuperar.html', '/privacidade.html'];
-const DO_APP = ['/escaleta.html', '/brief.html', '/mural.html', '/conta.html'];
+const DO_APP = ['/agenda.html', '/brief.html', '/publicados.html', '/conta.html'];
 
 async function confere(page: Page, vigia: ReturnType<typeof vigiar>, rotulo: string): Promise<void> {
   expect(await semOverflow(page), `${rotulo}: rolagem horizontal`).toBe(true);
@@ -18,7 +18,7 @@ async function confere(page: Page, vigia: ReturnType<typeof vigiar>, rotulo: str
       .filter(({ r }) => r.width > 0 && (r.height < 44 || r.width < 44) && r.height < 40)
       .map(({ n }) => n),
   );
-  expect(pequenos, `${rotulo}: alvos de toque abaixo de 44 px`).toEqual([]);
+  expect(pequenos, `${rotulo}: alvos de toque abaixo de 40 px`).toEqual([]);
   expect(vigia.erros, `${rotulo}: console`).toEqual([]);
   expect(vigia.externas, `${rotulo}: requisições externas`).toEqual([]);
 }
@@ -36,7 +36,7 @@ for (const largura of LARGURAS) {
       }
     });
 
-    test('telas do app cheias e nome de cliente muito longo; gaveta aberta', async ({ page }) => {
+    test('telas do app cheias e nome de cliente muito longo; drawer aberto', async ({ page }) => {
       const request = page.request;
       await criarConta(request, { semear: true, negocio: NOME_LONGO });
       const vigia = vigiar(page);
@@ -46,12 +46,12 @@ for (const largura of LARGURAS) {
         await page.waitForLoadState('networkidle');
         await confere(page, vigia, url);
       }
-      await page.evaluate((id) => localStorage.setItem('tavri-cliente', id), clientes[0].id);
-      await page.goto('/escaleta.html');
-      await page.locator('.faixa__abrir').first().click();
+      await page.evaluate((id) => localStorage.setItem('crenvo-cliente', id), clientes[0].id);
+      await page.goto('/agenda.html');
+      await page.locator('.bloco__abrir').first().click();
       await expect(page.locator('#ed-texto')).toBeVisible();
       await page.waitForTimeout(500);
-      await confere(page, vigia, 'gaveta');
+      await confere(page, vigia, 'drawer');
     });
   });
 }

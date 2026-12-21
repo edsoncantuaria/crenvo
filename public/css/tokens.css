@@ -1,114 +1,113 @@
-/* Tavri — tokens. Bricolage Grotesque, campo manteiga, ciano profundo, selo no-ar. */
-
+/* Crenvo — tokens visuais (mesa de pauta editorial: oliva profundo + papel frio esverdeado + âmbar escuro). */
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2");
+  font-family: "Onest";
+  src: url("../fonts/onest-latin-ext-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("../fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+  font-family: "Onest";
+  src: url("../fonts/onest-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
-  /* cor — papéis */
-  --campo: #F3E566;
-  --folha: #FFFDF2;
-  --recuo: #F8F2C4;
-  --tinta: #1D1B12;
-  --tinta-2: #5A5638;
-  --linha: #CBBE5A;
-  --acao: #0A6C7E;
-  --acao-escura: #074E5C;
-  /* trio semântico: no ar = vermelho; agendado = ciano escuro; falha = vermelho riscado */
-  --no-ar: #C1272D;
-  --agendado: #0A6C7E;
-  --falha: #C1272D;
-  --sobre-acao: #ffffff;
-  --sobre-falha: #ffffff;
-  --nav-fundo: #F3E566;
-  --nav-texto: #3D3A24;
-  --nav-ativo: #1D1B12;
-  --nav-marca: #0A6C7E;
-  --nav-marca-texto: #FFFFFF;
-  --falha-fundo: #FDF2F2;
-  --ok-fundo: #EEF6F0;
+  color-scheme: light;
+  --font: "Onest", system-ui, -apple-system, sans-serif;
 
-  /* tipografia */
-  --fonte: "Bricolage Grotesque", system-ui, sans-serif;
-  --fs-0: 0.75rem;
-  --fs-1: 0.8125rem;
-  --fs-2: 0.875rem;
-  --fs-3: 1rem;
-  --fs-4: 1.125rem;
-  --fs-5: 1.25rem;
-  --fs-display: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);
+  /* Campo e superfícies */
+  --campo: #F2F5F1;
+  --papel: #FAFCFA;
+  --papel-2: #E7ECE6;
+  --papel-hover: #EDF1EC;
 
-  /* espaço — grade de 8 */
-  --e1: 0.25rem;
-  --e2: 0.5rem;
-  --e3: 0.75rem;
-  --e4: 1rem;
-  --e5: 1.5rem;
-  --e6: 2rem;
-  --e7: 3rem;
-  --e8: 4rem;
+  /* Sidebar verde-oliva profundo */
+  --sb-bg: #223026;
+  --sb-bg-2: #1B271F;
+  --sb-hover: #2B3C30;
+  --sb-ativo: #314537;
+  --sb-borda: #334638;
+  --sb-tinta: #EFF3EE;
+  --sb-tinta-2: #B3C2B6;
+  --sb-acento: #E09A43;
 
-  /* forma */
-  --raio: 2px;
-  --chanfro: 18px;
-  --alvo: 44px;
+  /* Tinta e bordas */
+  --tinta: #161E18;
+  --tinta-2: #465449;
+  --tinta-3: #5C6B5F;
+  --borda: #CFD8CE;
+  --borda-forte: #9FB0A1;
 
-  /* movimento: só transform/opacity */
-  --t-rapido: 140ms;
-  --t-medio: 320ms;
-  --t-lento: 640ms;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Ação e semântica */
+  --acao: #9A5608;
+  --acao-hover: #7F4606;
+  --acao-tinta: #FFFFFF;
+  --acao-suave: #F6EBDC;
 
-  /* layout */
-  --coluna: 760px;
-  --gaveta: 480px;
+  --ok: #1F6B43;
+  --ok-suave: #E4F2EA;
+  --erro: #B42318;
+  --erro-suave: #FBE9E7;
+  --rascunho: #59675C;
+  --rascunho-suave: #E9EFE9;
+
+  /* Forma (raio máx 6px) */
+  --r-sm: 4px;
+  --r-md: 5px;
+  --r-lg: 6px;
+
+  /* Medidas */
+  --sb-w: 232px;
+  --sb-w-col: 64px;
   --topo-h: 56px;
-  --nav-h: 56px;
+  --t-rapido: 140ms;
+  --t-medio: 220ms;
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* área de trabalho (escaleta, brief, mural, conta): mesmo neutro da landing */
-:root[data-tema="claro"] body.app {
-  --campo: #F8F2C4;
-  --folha: #FFFDF2;
-  --recuo: #F3E566;
-  --linha: #CBBE5A;
-  --tinta-2: #5A5638;
-}
-
-
-/* tema escuro neutro, acento ciano claro fino */
 :root[data-tema="escuro"] {
   color-scheme: dark;
-  --campo: #16191D;
-  --folha: #1E2228;
-  --recuo: #23282F;
-  --tinta: #E6E9ED;
-  --tinta-2: #9AA6B2;
-  --linha: #333A43;
-  --acao: #4FB3C4;
-  --acao-escura: #7CC6D4;
-  /* trio semântico modo escuro: no ar = selo vermelho claro; agendado = ciano claro; falha = tinta clara riscada */
-  --no-ar: #F0857A;
-  --agendado: #4FB3C4;
-  --falha: #F0857A;
-  --sobre-acao: #0B2A30;
-  --sobre-falha: #3a0603;
-  --nav-fundo: #1E2228;
-  --nav-texto: #9AA6B2;
-  --nav-ativo: #E6E9ED;
-  --nav-marca: #4FB3C4;
-  --nav-marca-texto: #0B2A30;
-  --falha-fundo: #3A2320;
-  --ok-fundo: #1E3226;
+  --campo: #121814;
+  --papel: #19211B;
+  --papel-2: #222C24;
+  --papel-hover: #263229;
+
+  --sb-bg: #0E1510;
+  --sb-bg-2: #0A100C;
+  --sb-hover: #1A261E;
+  --sb-ativo: #223227;
+  --sb-borda: #243328;
+  --sb-tinta: #EDF2EC;
+  --sb-tinta-2: #9EB0A2;
+  --sb-acento: #E4A24D;
+
+  --tinta: #EDF2EC;
+  --tinta-2: #B0BEB2;
+  --tinta-3: #8FA092;
+  --borda: #2C3A30;
+  --borda-forte: #445749;
+
+  --acao: #D68A2B;
+  --acao-hover: #E39B41;
+  --acao-tinta: #111612;
+  --acao-suave: #2C2317;
+
+  --ok: #58B884;
+  --ok-suave: #182C21;
+  --erro: #F07368;
+  --erro-suave: #2E1918;
+  --rascunho: #9AA99D;
+  --rascunho-suave: #222C24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

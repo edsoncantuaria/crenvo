@@ -2,7 +2,7 @@
 
 > Write a short brief, review the generated copy and hashtags, and schedule by time slot. Crenvo publishes on time to Instagram and Facebook Pages via the Meta Graph API.
 
-**English** · [Português](README.md)
+**[English](README.md)** · [Português](README.pt-BR.md) · [Español](README.es.md)
 
 Crenvo is an AI-assisted social post generator and scheduler built for small businesses and freelance social media managers. A two-line brief becomes editable copy and hashtags; each brand has its own daily schedule, optional logo/photo, connected Meta channel, published history, activity log, and AI usage counter.
 

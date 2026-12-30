@@ -116,7 +116,9 @@ describe('posts, geração e exportação pela API', () => {
     expect((estado.json.posts as unknown[]).length).toBe(1);
     const csv = await call(`/api/clientes/${cid}/exportar.csv`, { cookie });
     expect(csv.headers.get('content-type')).toContain('text/csv');
-    expect(csv.text).toContain('Agendado');
+    expect(csv.text).toContain('Scheduled');
+    const emPortugues = await call(`/api/clientes/${cid}/exportar.csv`, { cookie: `${cookie}; crenvo_lang=pt` });
+    expect(emPortugues.text).toContain('Agendado');
   });
 
   it('valida o corpo: texto acima de 500 caracteres e canal desconhecido são 400', async () => {

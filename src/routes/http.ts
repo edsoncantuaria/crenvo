@@ -20,7 +20,9 @@ export async function readBody<T>(
   return { response: c.json({ erro: 'dados_invalidos', detalhes }, 400) };
 }
 
-export const clientIp = (c: Ctx): string => c.req.header('cf-connecting-ip') ?? 'local';
+/** IP da Cloudflare; sem ele, o último salto de `x-forwarded-for` (o único que o proxy próximo acrescentou). */
+export const clientIp = (c: Ctx): string =>
+  c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',').pop()?.trim() || 'local';
 
 /** Contexto da operação: banco, cliente da URL e o instante atual. */
 export function ctxOf(c: Ctx): ClientCtx {

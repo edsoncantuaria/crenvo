@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
+import { getCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
 import { getDb } from '../db/client';
+import { LANGUAGES } from '../domain/rules';
 import type { AppBindings } from '../env';
 import { baseNow, usageDay } from '../lib/clock';
 import { AppError } from '../lib/errors';
@@ -78,7 +80,8 @@ clientRoutes.get('/:cid/conta', async (c) => {
 });
 
 clientRoutes.get('/:cid/exportar.csv', async (c) => {
-  const body = postsToCsv(await listPosts(getDb(c.env.DB), c.get('client').id));
+  const language = LANGUAGES.find((l) => l === getCookie(c, 'crenvo_lang'));
+  const body = postsToCsv(await listPosts(getDb(c.env.DB), c.get('client').id), language);
   return c.body(body, 200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="crenvo-agenda.csv"' });
 });
 

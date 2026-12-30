@@ -4,6 +4,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## Não lançado
 
+- Identidade nova: mesa de publicação clara com acento uva, Bitter nos títulos, Mulish na interface e ícones Boxicons; tema claro, escuro ou automático.
+- Barra superior única (cliente, Agenda, Novo post, Publicados, canal, idioma); Conta passa para o menu do avatar.
+- Landing com a prévia do post ao lado da linha do tempo do dia.
+- Interface em inglês (padrão), português do Brasil e espanhol, inclusive mensagens do servidor mostradas na tela e e-mail de redefinição.
+- Drawer e modais travam a página e devolvem o foco; avisos de erro ficam até serem fechados; a leitura da agenda cancela a anterior.
+- Novo post ganha "Idioma do post" (inglês, português do Brasil, espanhol); a reescrita mantém o idioma do texto.
+- Motivos de falha aninhados e o CSV seguem o idioma da interface.
+- Conta em três abas: canal e uso, marca e clientes, atividade e preferências.
+- Limite por IP passa a usar o último item de `x-forwarded-for` quando não há `cf-connecting-ip`.
 - Publicação real no Instagram e na Página do Facebook pela Graph API da Meta, com conexão por cliente.
 - Removidos o modo demonstração, o relógio simulado e o gerador de texto falso; os dublês ficam só nos testes.
 - Publicação só pelo cron, sem envio duplicado.

@@ -3,27 +3,31 @@
   "slug": "crenvo",
   "descricao": "Gerador e agendador de posts com IA: brief, texto e hashtags editáveis, agenda por horário e publicação no Instagram e Página do Facebook.",
   "paleta": [
-    "#223026 sidebar-oliva-profundo",
-    "#F2F5F1 campo-papel-esverdeado",
-    "#FAFCFA superficie-folha",
-    "#E7ECE6 superficie-recuada",
-    "#161E18 tinta",
-    "#4B584E tinta-secundaria",
-    "#CFD8CE borda",
-    "#9A5608 acao-ambar-escuro",
-    "#1F6B43 status-publicado",
-    "#B42318 status-falha"
+    "#F7F6F9 fundo",
+    "#FFFFFF superficie",
+    "#EFEDF3 superficie-sutil",
+    "#1D1A24 tinta",
+    "#56505F tinta-secundaria",
+    "#5B2A6E acento-uva",
+    "#472054 acento-forte",
+    "#F1E8F4 acento-suave",
+    "#1F6B3A publicado",
+    "#8A5A00 aguardando",
+    "#A3321C falha"
   ],
-  "fontes": ["Onest Variable"],
-  "forma": "mesa de pauta editorial com linhas horizontais de agenda, blocos retangulares raio max 6px com miniatura à esquerda e status ponto+rótulo",
-  "navegacao": "sidebar verde-oliva profundo colapsável para trilho de ícones com seletor de marca e status do canal Meta; barra inferior fixa no celular",
+  "fontes": [
+    "Bitter Variable",
+    "Mulish Variable"
+  ],
+  "forma": "superfícies claras com fios de 1px, raio 6px em controles e 8px em painéis, prévia do post em cartão vertical",
+  "navegacao": "barra superior única de 60px com seletor de cliente, três destinos, canal, idioma e menu da conta; duas linhas no celular",
   "anti_padrao": [
-    "hero em 2 colunas genérico",
+    "gradiente, glow ou sombra pesada",
     "grade de cards iguais",
-    "metáfora de rádio/escaleta/agulha",
-    "chanfro 45 graus",
+    "grade de calendário na landing",
+    "sidebar ou barra inferior",
     "contadores em itens de menu"
   ],
-  "campo": "papel frio esverdeado sob sidebar verde-oliva profundo com acento âmbar escuro contido",
-  "layout": "Landing: mesa de pauta editorial com prova interativa (brief → rascunho → horário na agenda → publicado) e pauta da semana na rolagem; App: sidebar verde-oliva colapsável (232px/64px) + pauta diária limpa + editor em drawer; Tipografia: Onest Variable local (peso max 600, tabular-nums); Movimento: bloco entra na pauta e muda de agendado para publicado com transform/opacity, reduced-motion estático."
+  "campo": "mesa de publicação clara e arejada com acento uva contido",
+  "layout": "Landing: hero em duas colunas assimétricas com prévia do post e linha do tempo vertical do dia; App: barra superior, pauta por horário e editor em drawer; Tipografia: Bitter e Mulish locais; Movimento: post entra na linha do tempo e muda de status, só opacity/transform."
 }

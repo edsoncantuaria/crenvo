@@ -8,7 +8,7 @@ export const PUBLICADOS = 'http://127.0.0.1:47613/_publicados';
 
 export const MAILS = 'http://127.0.0.1:47613/_mails';
 export const SENHA = 'senha-e2e-1234';
-export const LARGURAS = [390, 768, 1366, 1440] as const;
+export const LARGURAS = [390, 768, 1024, 1280, 1440] as const;
 
 let contador = 0;
 export const novoEmail = (): string => `e2e-${Date.now()}-${(contador += 1)}@exemplo.test`;
@@ -23,12 +23,11 @@ export async function criarConta(request: APIRequestContext, opcoes: { semear?: 
   return email;
 }
 
-/** Escolhe um cliente pelo nome (menu da barra lateral ou topo mobile) e espera a agenda dele. */
+/** Escolhe um cliente pelo nome (seletor da barra superior) e espera a agenda dele. */
 export async function trocarCliente(page: Page, nome: string): Promise<void> {
-  const seletor = page.locator('.sb-cliente:visible').first();
-  await seletor.click();
+  await page.locator('.cab__cliente').click();
   await page.getByRole('menuitemradio', { name: nome }).click();
-  await expect(page.locator('.sb-cliente:visible').first()).toContainText(nome);
+  await expect(page.locator('.cab__cliente')).toContainText(nome);
 }
 
 export const semOverflow = async (page: Page): Promise<boolean> =>

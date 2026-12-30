@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crenvo · do brief ao post publicado no horário</title>
-<meta name="description" content="O Crenvo transforma um brief de duas linhas em texto e hashtags editáveis, organiza a agenda por horário e publica no Instagram e na Página do Facebook.">
-<meta name="theme-color" content="#223026">
+<title data-t="land.titulo">Crenvo · from brief to post, published on time</title>
+<meta name="description" data-t-attr="content:land.desc" content="Crenvo turns a two-line brief into editable captions and hashtags, organizes the schedule by time and publishes to Instagram and Facebook Pages.">
+<meta name="theme-color" content="#5B2A6E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Crenvo · do brief ao post publicado no horário">
-<meta property="og:description" content="Brief, texto e hashtags revisados e agendamento por horário para Instagram e Página do Facebook.">
+<meta property="og:title" data-t-attr="content:land.titulo" content="Crenvo · from brief to post, published on time">
+<meta property="og:description" data-t-attr="content:land.desc" content="Crenvo turns a two-line brief into editable captions and hashtags, organizes the schedule by time and publishes to Instagram and Facebook Pages.">
 <meta property="og:image" content="img/og.png">
 <link rel="canonical" href="https://crenvo.com.br/">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,15 +19,16 @@
 <link rel="stylesheet" href="css/landing.css">
 </head>
 <body class="landing">
-<a class="pular" href="#principal">Pular para o conteúdo</a>
+<a class="pular" href="#principal" data-t="comum.pular">Skip to content</a>
 <header class="topo-site">
   <div class="topo-site__in">
     <a class="brand" data-marca href="index.html"></a>
-    <nav class="topo-site__nav" aria-label="Site">
-      <a class="link link--quiet so-largo" href="#experimentar">Testar brief</a>
-      <a class="link link--quiet so-largo" href="#perguntas">Perguntas</a>
-      <a class="link link--quiet" href="login.html">Entrar</a>
-      <a class="btn btn--primary" href="registro.html">Criar conta</a>
+    <nav class="topo-site__nav" data-t-attr="aria-label:nav.site" aria-label="Site">
+      <a class="link link--quiet so-largo" href="#experimentar" data-t="land.nav.testar">Try a brief</a>
+      <a class="link link--quiet so-largo" href="#perguntas" data-t="land.nav.perguntas">Questions</a>
+      <div data-idioma></div>
+      <a class="link link--quiet" href="login.html" data-t="comum.entrar">Sign in</a>
+      <a class="btn btn--primary" href="registro.html" data-t="comum.criarConta">Create account</a>
     </nav>
   </div>
 </header>
@@ -35,168 +36,146 @@
 <main id="principal">
   <section class="hero" aria-labelledby="h-hero">
     <div class="hero__texto">
-      <p class="eyebrow">Para pequenos negócios e social media freelancers</p>
-      <h1 id="h-hero">Do brief ao post publicado no horário.</h1>
-      <p class="hero__apoio">Descreva o recado em duas linhas. O Crenvo gera texto e hashtags editáveis, organiza a agenda por horário e publica no Instagram e na Página do Facebook.</p>
+      <p class="eyebrow" data-t="land.eyebrow">For small businesses and freelance social media managers</p>
+      <h1 id="h-hero" data-t="land.h1">From brief to post, published on time.</h1>
+      <p class="hero__apoio" data-t="land.lead">Describe the message in two lines. Crenvo writes editable captions and hashtags, organizes the schedule by time and publishes to Instagram and Facebook Pages.</p>
       <div class="hero__acoes">
-        <a class="btn btn--primary" href="registro.html">Montar agenda</a>
-        <a class="link" href="#experimentar">Testar com um exemplo</a>
+        <a class="btn btn--primary" href="registro.html" data-t="comum.criarConta">Create account</a>
+        <a class="link" href="#previa" data-t="land.verPrevia">See the preview</a>
       </div>
-      <ul class="hero__notas">
-        <li><strong>Até 20 marcas</strong><span>Cada cliente com agenda e canal próprios</span></li>
-        <li><strong>1 hora de intervalo</strong><span>Evita dois posts colados no mesmo canal</span></li>
-        <li><strong>Revisão obrigatória</strong><span>Nada é agendado sem aprovação</span></li>
-      </ul>
     </div>
 
-    <figure class="bancada" id="bancada" aria-label="Demonstração interativa: brief, rascunho gerado, horário na agenda e publicação">
-      <div class="bancada__barra">
-        <span>Mesa de pauta · exemplo</span>
-        <div class="bancada__etapas" id="bancada-etapas" aria-live="polite">
-          <span class="etapa-p ativa" data-etapa="0">1. Brief</span>
-          <span class="etapa-p" data-etapa="1">2. Rascunho</span>
-          <span class="etapa-p" data-etapa="2">3. Agendado</span>
-          <span class="etapa-p" data-etapa="3">4. Publicado</span>
-        </div>
+    <figure class="mesa" id="previa" data-t-attr="aria-label:demo.rotulo" aria-label="Interactive demo: brief, generated draft, time on the schedule and publishing">
+      <div class="mesa__etapas" id="demo-etapas">
+        <span class="etapa" data-etapa="0" data-t="demo.etapa1">1. Brief</span>
+        <span class="etapa" data-etapa="1" data-t="demo.etapa2">2. Draft</span>
+        <span class="etapa" data-etapa="2" data-t="demo.etapa3">3. Scheduled</span>
+        <span class="etapa" data-etapa="3" data-t="demo.etapa4">4. Published</span>
       </div>
-      <div class="bancada__corpo">
-        <div class="bancada__brief">
-          <div class="bancada__brief-linha">
-            <span class="eyebrow">Brief de exemplo</span>
-            <button type="button" class="btn btn--mini" id="bancada-avancar">Simular próxima etapa</button>
+      <div class="mesa__brief">
+        <div>
+          <p class="eyebrow" data-t="demo.briefRotulo">Sample brief</p>
+          <p data-t="demo.brief">10 French rolls for R$ 12, today from 6pm to 7:30pm, counter only.</p>
+        </div>
+        <button type="button" class="btn" id="demo-avancar"></button>
+      </div>
+      <div class="mesa__corpo">
+        <article class="post-previa">
+          <div class="post-previa__cab">
+            <span class="avatar" aria-hidden="true">C</span>
+            <span class="post-previa__quem"><strong data-t="demo.marca">Corner Bakery</strong><span>Instagram · feed</span></span>
           </div>
-          <p id="bancada-brief-txt">10 pães franceses por R$ 12, hoje das 14h30 às 18h, só no balcão.</p>
+          <img src="img/previa.jpg" width="1080" height="1080" data-t-attr="alt:demo.imagemAlt" alt="Illustration of three French rolls on a counter">
+          <div class="post-previa__texto">
+            <p id="demo-texto"></p>
+            <p class="post-previa__tags" id="demo-tags"></p>
+          </div>
+        </article>
+        <div class="linha-dia">
+          <p class="eyebrow" data-t="demo.linha">Today’s timeline</p>
+          <ol>
+              <li class="linha-dia__item">
+                <span class="linha-dia__hora num">09:00</span>
+                <span data-t="demo.p1">French rolls coming out now</span>
+                <span class="status status--publicado" data-t="status.publicado">Published</span>
+              </li>
+              <li class="linha-dia__item">
+                <span class="linha-dia__hora num">12:30</span>
+                <span data-t="demo.p2">Friday lunch box: light feijoada</span>
+                <span class="status status--agendado" data-t="status.agendado">Scheduled</span>
+              </li>
+              <li class="linha-dia__item" id="demo-slot">
+                <span class="linha-dia__hora num">18:00</span>
+                <span data-t="demo.p3">10 rolls for R$ 12 until 7:30pm</span>
+                <span class="status status--rascunho" id="demo-status" data-t="status.rascunho">Draft</span>
+              </li>
+          </ol>
         </div>
-        <div class="bancada__previa" id="bancada-previa">
-          <p id="bancada-texto">Hoje, das 14h30 às 18h, 10 pães franceses por R$ 12 só no balcão. Vale passar antes de esfriar.</p>
-          <p class="bancada__tags" id="bancada-tags">#padaria #paofrances #promocao</p>
-        </div>
-        <ul class="bancada__pauta" id="bancada-pauta">
-          <li class="bancada__linha">
-            <span class="num mute">07:30</span>
-            <span>Pão francês saindo agora</span>
-            <span class="status status--publicado">Publicado</span>
-          </li>
-          <li class="bancada__linha">
-            <span class="num mute">11:00</span>
-            <span>Marmita de sexta: feijoada leve</span>
-            <span class="status status--publicado">Publicado</span>
-          </li>
-          <li class="bancada__linha bancada__linha--alvo" id="bancada-slot">
-            <span class="num">14:30</span>
-            <span>10 pães por R$&nbsp;12 até as 18h</span>
-            <span class="status status--rascunho" id="bancada-status">Rascunho</span>
-          </li>
-        </ul>
       </div>
-      <figcaption class="bancada__pe">
-        <span id="bancada-resumo" aria-live="polite">Exemplo ilustrativo · clique para ver o ciclo completo</span>
-        <span class="num">Instagram · feed</span>
+      <figcaption class="mesa__pe">
+        <span data-t="demo.legenda">Illustrative example</span>
+        <span class="num" id="demo-resumo" aria-live="polite"></span>
       </figcaption>
     </figure>
+  </section>
+
+  <section class="secao" id="fluxo" aria-labelledby="h-fluxo">
+    <div class="secao__in">
+      <h2 id="h-fluxo" data-t="passos.titulo">From brief to post</h2>
+      <ol class="passos">
+        <li><span class="passos__n num">1</span><h3 data-t="passos.t1">Write the brief</h3><p data-t="passos.p1">Two lines: what it is, for whom and until when. Each of up to 20 brands keeps its own schedule, channel and history.</p></li>
+        <li><span class="passos__n num">2</span><h3 data-t="passos.t2">Review the draft</h3><p data-t="passos.p2">Captions and hashtags stay editable. Nothing is scheduled without your approval.</p></li>
+        <li><span class="passos__n num">3</span><h3 data-t="passos.t3">Choose the time</h3><p data-t="passos.p3">The schedule keeps 1 hour between posts and publishes to Instagram or the Facebook Page at the set time.</p></li>
+      </ol>
+    </div>
   </section>
 
   <section class="secao" id="experimentar" aria-labelledby="h-exp">
     <div class="secao__in">
       <div class="secao__cab">
-        <p class="eyebrow">Prova do formato</p>
-        <h2 id="h-exp">Escolha um recado e um tom</h2>
-        <p class="mute">Exemplos fixos de como um brief curto vira texto com hashtags dentro do limite de 500 caracteres.</p>
+        <h2 id="h-exp" data-t="teste.titulo">Try a brief</h2>
+        <p class="mute" data-t="teste.lead">Fixed examples of how a short brief becomes captions with hashtags within the 500 character limit.</p>
       </div>
       <div class="teste">
         <form class="sheet teste__form" id="teste">
           <fieldset class="recados">
-            <legend>Recado de exemplo</legend>
-            <label class="escolha-card"><input type="radio" name="recado" value="Pão de queijo, 6 por R$ 9, só hoje até as 18h" checked><span class="escolha-card__marca" aria-hidden="true"></span><span>Pão de queijo, 6 por R$&nbsp;9, só hoje até as 18h</span></label>
-            <label class="escolha-card"><input type="radio" name="recado" value="Encomendas de panetone artesanal abertas até 18 de dezembro"><span class="escolha-card__marca" aria-hidden="true"></span><span>Encomendas de panetone artesanal abertas até 18 de dezembro</span></label>
-            <label class="escolha-card"><input type="radio" name="recado" value="Marmita de feijoada leve na sexta, pedidos até as 11h30"><span class="escolha-card__marca" aria-hidden="true"></span><span>Marmita de feijoada leve na sexta, pedidos até as 11h30</span></label>
-          </fieldset>
+            <legend data-t="teste.recado">Sample message</legend>
+            <label class="escolha-card"><input type="radio" name="recado" value="1" checked><span class="escolha-card__marca" aria-hidden="true"></span><span data-t="teste.r1">Cheese bread, 6 for R$ 9, today only until 6pm</span></label>
+            <label class="escolha-card"><input type="radio" name="recado" value="2"><span class="escolha-card__marca" aria-hidden="true"></span><span data-t="teste.r2">Orders open for artisan panettone until December 18</span></label>
+            <label class="escolha-card"><input type="radio" name="recado" value="3"><span class="escolha-card__marca" aria-hidden="true"></span><span data-t="teste.r3">Light feijoada lunch box on Friday, orders until 11:30am</span></label>
+            </fieldset>
           <fieldset class="campo-tom">
-            <legend>Tom da voz</legend>
-            <div class="seg">
-              <label><input type="radio" name="tom" value="caloroso" checked><span>Caloroso</span></label>
-              <label><input type="radio" name="tom" value="direto"><span>Direto</span></label>
-              <label><input type="radio" name="tom" value="divertido"><span>Divertido</span></label>
-            </div>
+            <legend data-t="tom.voz">Tone of voice</legend>
+            <div class="seg"><label><input type="radio" name="tom" value="caloroso" checked><span data-t="tom.nome.caloroso">Warm</span></label><label><input type="radio" name="tom" value="direto"><span data-t="tom.nome.direto">Direct</span></label><label><input type="radio" name="tom" value="divertido"><span data-t="tom.nome.divertido">Playful</span></label></div>
           </fieldset>
         </form>
         <article class="sheet teste__saida" aria-live="polite">
-          <div><span class="status status--rascunho">Exemplo de rascunho</span></div>
+          <div><span class="status status--rascunho" data-t="teste.saida">Sample draft</span></div>
           <p class="teste__texto" id="saida-texto"></p>
           <p class="teste__tags" id="saida-tags"></p>
           <div class="teste__pe">
             <span class="num small mute" id="saida-cont"></span>
-            <a class="link link--acao" href="registro.html">Criar conta para escrever</a>
+            <a class="link link--acao" href="registro.html" data-t="teste.cta">Create an account to write</a>
           </div>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="secao secao--oliva" aria-labelledby="h-semana">
+  <section class="secao" id="limites" aria-labelledby="h-rev">
     <div class="secao__in">
-      <div class="secao__cab">
-        <p class="eyebrow">Pauta sob controle</p>
-        <h2 id="h-semana">Cada cliente com agenda, canal e histórico isolados</h2>
-        <p class="mute">Troque de marca pela barra lateral sem misturar rascunhos, horários ou contas conectadas.</p>
-      </div>
-      <ol class="semana-grade" id="semana-grade">
-        <li class="semana-item">
-          <div class="semana-item__topo"><span class="num">08:00 · Seg</span><span>Instagram · feed</span></div>
-          <strong>Cardápio da semana</strong>
-          <p>Foto reduzida automaticamente no navegador para a proporção aceita pelo Instagram.</p>
-        </li>
-        <li class="semana-item">
-          <div class="semana-item__topo"><span class="num">14:30 · Qua</span><span>Facebook</span></div>
-          <strong>Aviso de horário especial</strong>
-          <p>Publicação na Página do Facebook com ou sem imagem, registrada na atividade.</p>
-        </li>
-        <li class="semana-item">
-          <div class="semana-item__topo"><span class="num">17:00 · Sex</span><span>Instagram · stories</span></div>
-          <strong>Fornada do fim de tarde</strong>
-          <p>Se a Meta recusar o envio, o erro aparece na linha e permite reagendar com um clique.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="secao" aria-labelledby="h-rev">
-    <div class="secao__in">
-      <div class="secao__cab">
-        <p class="eyebrow">Revisão lado a lado</p>
-        <h2 id="h-rev">Texto, hashtags e horário editáveis na mesma tela</h2>
-        <p class="mute">O editor abre ao lado da agenda para ajustar canal, dia, horário, foto e legenda sem sair do contexto.</p>
-      </div>
-      <figure class="tela">
-        <picture>
-          <source media="(max-width: 699px)" srcset="img/editor-390.png" width="390" height="760">
-          <img src="img/editor.png" width="1200" height="750" loading="lazy" alt="Tela real do Crenvo: agenda do dia com a barra lateral verde-oliva à esquerda e o editor de um post aberto à direita, com canal, dia, horário, foto, texto, hashtags e prévia final.">
-        </picture>
-        <figcaption>Tela real do Crenvo.</figcaption>
-      </figure>
-      <ul class="pontos">
-        <li><strong>1 hora de intervalo</strong><span>Recusa dois posts colados no mesmo dia para manter o ritmo do perfil.</span></li>
-        <li><strong>Falha à vista</strong><span>Quando o canal não responde, o motivo da Meta fica visível e o post nunca reenvia sozinho.</span></li>
-        <li><strong>Exportação completa</strong><span>Leve a agenda e o histórico de cada cliente em CSV ou JSON.</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="secao" id="limites" aria-labelledby="h-lim">
-    <div class="secao__in">
-      <div class="limites-grade">
+      <h2 id="h-rev" data-t="rev.titulo">Review and limits</h2>
+      <div class="faixa">
         <div class="secao__cab">
-          <h2 id="h-lim">O que o Crenvo não faz</h2>
+          <h3 data-t="rev.h">Captions, hashtags and time editable on one screen</h3>
+          <p class="mute" data-t="rev.lead">The editor opens next to the schedule to adjust channel, day, time, photo and caption without leaving the context.</p>
+        </div>
+        <figure class="tela">
+          <picture>
+            <source media="(max-width: 767px)" srcset="img/editor-390.png" width="390" height="760">
+            <img src="img/editor.png" width="1200" height="750" loading="lazy" data-t-attr="alt:rev.alt" alt="Real Crenvo screen: the day schedule with a post editor open, showing channel, day, time, photo, caption, hashtags and final preview.">
+          </picture>
+          <figcaption data-t="rev.legenda">Real Crenvo screen.</figcaption>
+        </figure>
+        <ul class="pontos">
+          <li><strong data-t="rev.i1">1 hour gap</strong><span data-t="rev.i1p">Refuses two posts stuck together on the same day to keep the profile pace.</span></li>
+          <li><strong data-t="rev.i2">Failures in sight</strong><span data-t="rev.i2p">When the channel does not respond, the reason from Meta stays visible and the post is never resent on its own.</span></li>
+          <li><strong data-t="rev.i3">Full export</strong><span data-t="rev.i3p">Take the schedule and history of each client in CSV or JSON.</span></li>
+          </ul>
+      </div>
+      <div class="faixa faixa--limites">
+        <div class="secao__cab">
+          <h3 data-t="lim.h">What Crenvo does not do</h3>
           <ul class="nao">
-            <li>Não publica no TikTok, no X nem em perfil pessoal: só Instagram profissional e Página do Facebook.</li>
-            <li>Não promete alcance, venda nem viral.</li>
-            <li>Não aprova texto automaticamente: o modelo pode errar preço, data e nome.</li>
+            <li data-t="lim.i1">It does not publish on TikTok, X or personal profiles: only professional Instagram and Facebook Pages.</li>
+            <li data-t="lim.i2">It does not promise reach, sales or going viral.</li>
+            <li data-t="lim.i3">It does not approve text automatically: the model can get price, date and name wrong.</li>
           </ul>
         </div>
-        <div class="sheet custo">
-          <p class="eyebrow">Custo estimado de IA por post</p>
-          <p class="custo__valor num">US$ 0,00004</p>
-          <p class="hint">Estimativa <button data-info="Cerca de 400 tokens por geração num modelo barato configurável. Não é fatura: o valor real depende do modelo escolhido no servidor." data-rotulo="Como o custo é estimado"></button></p>
+        <div class="custo">
+          <p class="eyebrow" data-t="lim.custo">Estimated AI cost per post</p>
+          <p class="custo__valor num" id="custo-post"></p>
+          <p class="hint"><span data-t="lim.estimativa">Estimate</span> <button data-t-attr="data-info:lim.info;data-rotulo:brief.custoRotulo" data-info="About 400 tokens per generation on a configurable cheap model. It is not an invoice: the real value depends on the model chosen on the server." data-rotulo="How the cost is estimated"></button></p>
         </div>
       </div>
     </div>
@@ -204,33 +183,31 @@
 
   <section class="secao" id="perguntas" aria-labelledby="h-faq">
     <div class="secao__in">
-      <div class="secao__cab">
-        <h2 id="h-faq">Perguntas frequentes</h2>
-      </div>
+      <h2 id="h-faq" data-t="faq.h">Frequently asked questions</h2>
       <div class="faq" id="faq">
         <div class="faq__item">
-          <button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-1"><span>Onde o post é publicado?</span><span class="faq__seta" aria-hidden="true"></span></button>
-          <div class="faq__painel" id="faq-1" hidden><p>No Instagram (feed ou stories) e na Página do Facebook conectados em Conta. O Instagram precisa ser profissional, estar ligado à Página e receber uma imagem.</p></div>
+          <h3><button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-1"><span data-t="faq.q1">Where is the post published?</span><span class="faq__seta" aria-hidden="true" data-icone="baixo"></span></button></h3>
+          <div class="faq__painel" id="faq-1" hidden><p><span data-t="faq.a1">On Instagram (feed or stories) and on the Facebook Page connected in Account. Instagram must be professional, linked to the Page and receive an image.</span></p></div>
         </div>
         <div class="faq__item">
-          <button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-2"><span>Quanto custa?</span><span class="faq__seta" aria-hidden="true"></span></button>
-          <div class="faq__painel" id="faq-2" hidden><p>O Crenvo não cobra dentro do app. Para usar em produção com a sua operação, fale com o Edson em <a href="https://edsondev.com.br">edsondev.com.br</a>.</p></div>
+          <h3><button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-2"><span data-t="faq.q2">How much does it cost?</span><span class="faq__seta" aria-hidden="true" data-icone="baixo"></span></button></h3>
+          <div class="faq__painel" id="faq-2" hidden><p><span data-t="faq.a2">Crenvo does not charge inside the app. To use it in production for your business, talk to Edson at</span> <a href="https://edsondev.com.br">edsondev.com.br</a>.</p></div>
         </div>
         <div class="faq__item">
-          <button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-3"><span>Quem escreve o texto?</span><span class="faq__seta" aria-hidden="true"></span></button>
-          <div class="faq__painel" id="faq-3" hidden><p>Um modelo de linguagem chamado pelo servidor a partir do brief. Os exemplos desta página são fixos para mostrar o formato.</p></div>
+          <h3><button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-3"><span data-t="faq.q3">Who writes the text?</span><span class="faq__seta" aria-hidden="true" data-icone="baixo"></span></button></h3>
+          <div class="faq__painel" id="faq-3" hidden><p><span data-t="faq.a3">A language model called by the server from the brief. The examples on this page are fixed to show the format.</span></p></div>
         </div>
         <div class="faq__item">
-          <button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-4"><span>O que acontece com os dados?</span><span class="faq__seta" aria-hidden="true"></span></button>
-          <div class="faq__painel" id="faq-4" hidden><p>Ficam isolados na conta, podem ser exportados em CSV/JSON e apagados a qualquer momento. Veja <a href="privacidade.html">privacidade e termos</a>.</p></div>
+          <h3><button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-4"><span data-t="faq.q4">What happens to the data?</span><span class="faq__seta" aria-hidden="true" data-icone="baixo"></span></button></h3>
+          <div class="faq__painel" id="faq-4" hidden><p><span data-t="faq.a4">It stays isolated in the account, can be exported as CSV/JSON and erased at any time. See</span> <a href="privacidade.html" data-t="comum.privacidade">Privacy and terms</a>.</p></div>
         </div>
       </div>
       <div class="fecho">
         <div>
-          <p class="h2">A agenda de amanhã ainda está em branco.</p>
-          <p class="mute">Crie a conta, conecte a Página e agende o primeiro post.</p>
+          <p class="h2" data-t="fecho.h">Tomorrow’s schedule is still blank.</p>
+          <p class="mute" data-t="fecho.p">Create the account, connect the Page and schedule the first post.</p>
         </div>
-        <a class="btn btn--primary" href="registro.html">Montar agenda</a>
+        <a class="btn btn--primary" href="registro.html" data-t="comum.criarConta">Create account</a>
       </div>
     </div>
   </section>
@@ -238,11 +215,19 @@
 
 <footer class="rodape-site">
   <div class="rodape-site__in">
-    <span>Crenvo · feito por <a href="https://edsondev.com.br">Edson Cantuaria</a></span>
-    <a href="privacidade.html">Privacidade e termos</a>
+    <span><span data-t="rodape.autor">Crenvo · made by</span> <a href="https://edsondev.com.br">Edson Cantuaria</a></span>
+    <nav class="rodape-site__links" data-t-attr="aria-label:nav.secoes" aria-label="Sections">
+      <a href="privacidade.html" data-t="comum.privacidade">Privacy and terms</a>
+      <a href="login.html" data-t="comum.entrar">Sign in</a>
+      <a href="registro.html" data-t="comum.criarConta">Create account</a>
+    </nav>
   </div>
 </footer>
 
+<script src="js/idiomas/en.js"></script>
+<script src="js/idiomas/pt.js"></script>
+<script src="js/idiomas/es.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

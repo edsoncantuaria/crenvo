@@ -16,6 +16,7 @@ No celular: ![Agenda no celular](docs/assets/agenda-mobile.png)
 
 ## O que faz
 
+- **Interface em inglês (padrão), português do Brasil e espanhol**, com seletor em todas as telas, preferência em cookie, datas e números do idioma e e-mail de redefinição traduzido.
 - **Cadastro, login e recuperação de senha** próprios (e-mail com link de uso único por SMTP).
 - **Vários clientes por conta (até 20 marcas)**: cada marca tem foto/logo opcional, agenda, histórico de publicados, conta Meta conectada, atividade e uso de IA isolados.
 - **Brief → texto + hashtags** pela IA, editáveis; "Gerar outra versão" refaz a partir do brief e "Ajustar tom" reescreve o texto atual.
@@ -78,7 +79,7 @@ O cron de um minuto já está em `wrangler.toml`. Depois do deploy: crie a conta
 - Regras de domínio (limites, agenda, intervalo, texto e hashtags) em testes unitários.
 - Cadastro, login, limites de tentativa, recuperação de senha, dono de cada recurso, foto da marca, geração, agendamento, conexão da Página, publicação, falha e nova tentativa em testes de integração com D1 em memória.
 - Fluxos completos no navegador (Playwright): cadastro pela tela, recuperação de senha, jornada completa criada no fluxo (marca com foto → canal → brief → agenda → remarcar → cancelar agendamento → publicar via dublê → Publicados → relogar), validação do editor, exclusão com confirmação, foto reduzida no navegador, exportação CSV/JSON e isolamento entre contas.
-- Em 390, 768, 1366 e 1440 px: sem rolagem horizontal, sem erro de console, sem requisição externa, alvos de toque confortáveis e axe sem violação séria.
+- Em 390, 768, 1024, 1280 e 1440 px: sem rolagem horizontal (nos três idiomas), sem erro de console, sem requisição externa, alvos com tamanho mínimo e axe sem violação séria.
 
 ## Como testar
 
@@ -87,18 +88,18 @@ npm run check       # tipos + lint
 npm test            # Vitest (unitário + integração)
 npm run build       # dry-run do bundle Worker
 npm run test:e2e    # Playwright, com servidor local e dublês de teste
-npm run screenshots # capturas/<tela>-<largura>.png nas 4 larguras
+npm run screenshots # regenera as capturas do produto (capturas/, docs/assets/, public/img/)
 ```
 
 É o mesmo conjunto que o CI roda (`.github/workflows/ci.yml`). Nenhum teste usa rede externa nem segredo.
 
 ## Decisões
 
-Resumo em [`docs/decisions.md`](docs/decisions.md): fuso fixo e relógio injetável, publicar só pelo cron, canal Meta com token cifrado, IA por variável de ambiente (gratuito primeiro), SMTP nativo, imagens no D1 e interface em português.
+Resumo em [`docs/decisions.md`](docs/decisions.md): fuso fixo e relógio injetável, publicar só pelo cron, canal Meta com token cifrado, IA por variável de ambiente (gratuito primeiro), SMTP nativo, imagens no D1 e interface em três idiomas.
 
 ## Limites conhecidos
 
-- A interface está em português do Brasil; não há seletor de idioma na UI (este README existe em inglês, português e espanhol).
+- O texto gerado pela IA sai no idioma escolhido no formulário de novo post (inglês, português do Brasil ou espanhol); a reescrita mantém o idioma do texto.
 - A publicação real foi testada contra um dublê da Graph API; falta a conferência com um app e uma Página da Meta de verdade.
 - A conexão é por token colado na tela; não há login "Entrar com Facebook" (OAuth).
 - Remover um post do histórico de Publicados não o apaga da rede social.
@@ -106,7 +107,7 @@ Resumo em [`docs/decisions.md`](docs/decisions.md): fuso fixo e relógio injetá
 
 ## Stack
 
-Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; frontend estático em HTML, CSS e JS puro (Onest Variable auto-hospedada, ícones Lucide); Vitest e Playwright.
+Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; frontend estático em HTML, CSS e JS puro (Bitter e Mulish auto-hospedadas, Boxicons); Vitest e Playwright.
 
 ## Licença
 

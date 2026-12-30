@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Página não encontrada · Crenvo</title>
-<meta name="theme-color" content="#223026">
+<title data-t="nf.titulo">Page not found · Crenvo</title>
+<meta name="theme-color" content="#5B2A6E">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -12,20 +12,26 @@
 <link rel="stylesheet" href="css/pages.css">
 </head>
 <body class="entrada">
+<a class="pular" href="#principal" data-t="comum.pular">Skip to content</a>
 <header class="entrada__topo">
   <a class="brand" data-marca href="index.html"></a>
+  <div class="entrada__acoes"><div data-idioma></div></div>
 </header>
 <main class="entrada__corpo" id="principal">
   <div class="entrada__cartao sheet">
     <p class="eyebrow">404</p>
-    <h1>Página não encontrada</h1>
-    <p class="mute">O endereço pedido não existe ou foi movido.</p>
+    <h1 data-t="nf.h1">Page not found</h1>
+    <p class="mute" data-t="nf.texto">The requested address does not exist or was moved.</p>
     <div class="linha-acoes">
-      <a class="btn btn--primary" href="agenda.html">Abrir agenda</a>
-      <a class="link" href="index.html">Página inicial</a>
+      <a class="btn btn--primary" href="agenda.html" data-t="comum.abrirAgenda">Open schedule</a>
+      <a class="link" href="index.html" data-t="comum.paginaInicial">Home page</a>
     </div>
   </div>
 </main>
+<script src="js/idiomas/en.js"></script>
+<script src="js/idiomas/pt.js"></script>
+<script src="js/idiomas/es.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

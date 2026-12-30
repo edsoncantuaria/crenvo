@@ -77,8 +77,13 @@ describe('exportação CSV', () => {
     expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"');
     expect(csvCell('+1')).toBe('"\'+1"');
     expect(csvCell('normal')).toBe('"normal"');
-    const csv = postsToCsv([{ id: '1', status: 'agendado', dia: '2026-12-11', hora: '15:30', titulo: '@x', texto: 'a, b', tags: ['p'], canal: 'fb', erro: '', link: '', imagem: null }]);
+    const posts: Parameters<typeof postsToCsv>[0] = [{ id: '1', status: 'agendado', dia: '2026-12-11', hora: '15:30', titulo: '@x', texto: 'a, b', tags: ['p'], canal: 'fb', erro: '', link: '', imagem: null }];
+    const csv = postsToCsv(posts, 'pt');
     expect(csv).toContain('"Agendado","Facebook","\'@x","a, b","p"');
+    expect(csv).toContain('"dia","hora","status"');
+    expect(postsToCsv(posts)).toContain('"date","time","status","channel","title","text","hashtags"');
+    expect(postsToCsv(posts)).toContain('"Scheduled","Facebook"');
+    expect(postsToCsv(posts, 'es')).toContain('"Programado","Facebook"');
   });
 });
 

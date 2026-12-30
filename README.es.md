@@ -16,6 +16,7 @@ En el móvil: ![Agenda en el móvil](docs/assets/agenda-mobile.png)
 
 ## Qué hace
 
+- **Interfaz en inglés (predeterminado), portugués de Brasil y español**, con selector en todas las pantallas, preferencia en cookie, fechas y números del idioma y correo de restablecimiento traducido.
 - **Registro, inicio de sesión y recuperación de contraseña** propios (correo con enlace de un solo uso por SMTP).
 - **Varios clientes por cuenta (hasta 20 marcas)**: cada marca tiene foto/logo opcional, agenda, historial de publicaciones, cuenta de Meta conectada, actividad y uso de IA aislados.
 - **Brief → texto + hashtags** mediante IA, editables; "Generar otra versión" lo rehace a partir del brief y "Ajustar tono" reescribe el texto actual.
@@ -78,7 +79,7 @@ El cron de un minuto ya está en `wrangler.toml`. Después del despliegue: crea 
 - Reglas de dominio (límites, agenda, intervalo, texto y hashtags) en pruebas unitarias.
 - Registro, inicio de sesión, límites de intentos, recuperación de contraseña, propietario de cada recurso, foto de la marca, generación, programación, conexión de la Página, publicación, fallo y nuevo intento en pruebas de integración con D1 en memoria.
 - Flujos completos en el navegador (Playwright): registro desde la pantalla, recuperación de contraseña, recorrido completo creado en el flujo (marca con foto → canal → brief → agenda → reprogramar → cancelar programación → publicar mediante doble → Publicados → volver a iniciar sesión), validación del editor, eliminación con confirmación, foto reducida en el navegador, exportación CSV/JSON y aislamiento entre cuentas.
-- En 390, 768, 1366 y 1440 px: sin desplazamiento horizontal, sin error de consola, sin petición externa, objetivos táctiles cómodos y axe sin violación grave.
+- En 390, 768, 1024, 1280 y 1440 px: sin desplazamiento horizontal (en los tres idiomas), sin error de consola, sin petición externa, objetivos con tamaño mínimo y axe sin violación grave.
 
 ## Cómo probar
 
@@ -87,18 +88,18 @@ npm run check       # tipos + lint
 npm test            # Vitest (unitario + integración)
 npm run build       # dry-run del bundle del Worker
 npm run test:e2e    # Playwright, con servidor local y dobles de prueba
-npm run screenshots # capturas/<pantalla>-<ancho>.png en los 4 anchos
+npm run screenshots # regenera las capturas del producto (capturas/, docs/assets/, public/img/)
 ```
 
 Es el mismo conjunto que ejecuta el CI (`.github/workflows/ci.yml`). Ninguna prueba usa red externa ni secretos.
 
 ## Decisiones
 
-Resumen en [`docs/decisions.md`](docs/decisions.md): huso horario fijo y reloj inyectable, publicar solo mediante el cron, canal de Meta con token cifrado, IA por variable de entorno (gratuita primero), SMTP nativo, imágenes en D1 e interfaz en portugués.
+Resumen en [`docs/decisions.md`](docs/decisions.md): huso horario fijo y reloj inyectable, publicar solo mediante el cron, canal de Meta con token cifrado, IA por variable de entorno (gratuita primero), SMTP nativo, imágenes en D1 e interfaz en tres idiomas.
 
 ## Límites conocidos
 
-- La interfaz está solo en portugués de Brasil; no hay selector de idioma en la interfaz (este README existe en inglés, portugués y español).
+- El texto generado por la IA sale en el idioma elegido en el formulario de nueva publicación (inglés, portugués de Brasil o español); la reescritura mantiene el idioma del texto.
 - La publicación real se probó contra un doble de la Graph API; falta la comprobación con una app y una Página de Meta reales.
 - La conexión es mediante un token pegado en la pantalla; no hay inicio de sesión "Entrar con Facebook" (OAuth).
 - Quitar una publicación del historial de Publicados no la borra de la red social.
@@ -106,7 +107,7 @@ Resumen en [`docs/decisions.md`](docs/decisions.md): huso horario fijo y reloj i
 
 ## Stack
 
-Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; frontend estático en HTML, CSS y JS puro (Onest Variable autoalojada, iconos Lucide); Vitest y Playwright.
+Cloudflare Workers + D1, Hono, Drizzle, Zod, TypeScript; frontend estático en HTML, CSS y JS puro (Bitter y Mulish autoalojadas, Boxicons); Vitest y Playwright.
 
 ## Licencia
 

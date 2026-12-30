@@ -17,14 +17,26 @@ window.Crenvo = window.Crenvo || {};
       this.clientes = conta.clientes;
       this.usuario = conta.usuario;
       this.ativo = this.clientes.find((c) => c.id === lembrado()) || this.clientes[0];
+      if (!this.ativo) throw Object.assign(new Error("sem cliente"), { codigo: "sem_cliente" });
       await this.recarregar();
     },
-    async recarregar() {
-      this.estado = await Crenvo.api(this.url("/estado"));
-      this.ativo = this.estado.cliente;
-      this.clientes = this.clientes.map((c) => (c.id === this.ativo.id ? this.ativo : c));
-      Crenvo.hoje = this.estado.hoje;
-      Crenvo.regras = this.estado.regras;
+    /** Só a leitura mais recente vale: uma nova cancela a anterior, e quem esperava a antiga recebe o resultado da nova. */
+    recarregar() {
+      if (this.pedido) this.pedido.abort();
+      const pedido = new AbortController();
+      this.pedido = pedido;
+      this.leitura = Crenvo.api(this.url("/estado"), { sinal: pedido.signal }).then((estado) => {
+        if (pedido.signal.aborted) return this.leitura;
+        this.estado = estado;
+        this.ativo = estado.cliente;
+        this.clientes = this.clientes.map((c) => (c.id === this.ativo.id ? this.ativo : c));
+        Crenvo.hoje = estado.hoje;
+        Crenvo.regras = estado.regras;
+      }, (erro) => {
+        if (pedido.signal.aborted) return this.leitura;
+        throw erro;
+      });
+      return this.leitura;
     },
     url(sufixo = "") { return `/api/clientes/${this.ativo.id}${sufixo}`; },
     trocarCliente(id) { lembrar(id); },
@@ -56,7 +68,7 @@ window.Crenvo = window.Crenvo || {};
     async duplicar(id) { const r = await Crenvo.api(this.url(`/posts/${id}/duplicar`), { metodo: "POST" }); await this.recarregar(); return r.post; },
     async excluir(id) { await Crenvo.api(this.url(`/posts/${id}`), { metodo: "DELETE" }); await this.recarregar(); },
 
-    async gerar(brief, tom) { const r = await Crenvo.api(this.url("/gerar"), { metodo: "POST", corpo: { brief, tom } }); await this.recarregar(); return r; },
+    async gerar(brief, tom, idioma) { const r = await Crenvo.api(this.url("/gerar"), { metodo: "POST", corpo: { brief, tom, idioma } }); await this.recarregar(); return r; },
     async reescrever(texto, modo, tags) { const r = await Crenvo.api(this.url("/reescrever"), { metodo: "POST", corpo: { texto, modo, tags } }); await this.recarregar(); return r; },
 
     /** Conta da rede conectada ao cliente ativo. */

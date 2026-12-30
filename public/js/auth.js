@@ -2,6 +2,7 @@
 (function (Crenvo) {
   Crenvo.publica = true;
   const $ = (s) => document.querySelector(s);
+  const t = Crenvo.t;
   const params = new URLSearchParams(location.search);
   const form = $("#form");
   const fluxo = form.dataset.fluxo;
@@ -16,11 +17,11 @@
   }
   function erro(id, texto) { Crenvo.erroCampo(document.getElementById(`${id}-erro`), document.getElementById(id), texto); }
   const regras = {
-    negocio: (v) => (v.trim().length < 2 ? "Diga o nome do negócio." : ""),
-    email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Confira o e-mail: algo como nome@dominio.com."),
-    senha: (v) => (fluxo === "login" ? (v ? "" : "Digite a senha.") : v.length < 8 ? "Use pelo menos 8 caracteres." : ""),
-    repetir: (v) => (v && v === $("#senha").value ? "" : "As duas senhas precisam ser iguais."),
-    termos: () => ($("#termos").getAttribute("aria-checked") === "true" ? "" : "Marque o aceite para criar a conta."),
+    negocio: (v) => (v.trim().length < 2 ? t("campo.negocio") : ""),
+    email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : t("campo.email")),
+    senha: (v) => (fluxo === "login" ? (v ? "" : t("auth.digiteSenha")) : v.length < 8 ? t("campo.senha") : ""),
+    repetir: (v) => (v && v === $("#senha").value ? "" : t("nova.iguais")),
+    termos: () => ($("#termos").getAttribute("aria-checked") === "true" ? "" : t("registro.marqueAceite")),
   };
   function validar() {
     let primeiro = null;
@@ -45,7 +46,7 @@
     const ver = campo.type === "password";
     campo.type = ver ? "text" : "password";
     b.setAttribute("aria-pressed", String(ver));
-    b.setAttribute("aria-label", ver ? "Ocultar senha" : "Mostrar senha");
+    b.setAttribute("aria-label", t(ver ? "auth.ocultarSenha" : "auth.mostrarSenha"));
     b.innerHTML = Crenvo.icone(ver ? "olhoFechado" : "olho");
   }));
   const forca = $("#forca");
@@ -63,13 +64,13 @@
     recuperar: async () => {
       await Crenvo.api("/api/auth/esqueci", { metodo: "POST", corpo: { email: valor("email") } });
       form.reset();
-      mostrarBanner("Se houver uma conta com esse e-mail, o link chega em instantes. Ele vale por 1 hora e só pode ser usado uma vez.", true);
+      mostrarBanner(t("recuperar.enviado"), true);
     },
     nova: async () => {
       await Crenvo.api("/api/auth/redefinir", { metodo: "POST", corpo: { token: params.get("token") || "", senha: valor("senha") } });
       form.reset();
       if (forca) forca.dataset.n = 0;
-      mostrarBanner('Senha atualizada. <a class="link" href="login.html">Entrar agora</a>', true);
+      mostrarBanner(`${t("nova.atualizada")} <a class="link" href="login.html">${t("nova.entrar")}</a>`, true);
     },
   };
   function falha(e) {
@@ -78,7 +79,7 @@
     mostrarBanner(Crenvo.esc(Crenvo.mensagemDe(e)));
   }
   function linkExpirado() {
-    mostrarBanner('Este link expirou ou já foi usado. <a class="link" href="recuperar.html">Pedir um novo</a>');
+    mostrarBanner(`${t("nova.expirado")} <a class="link" href="recuperar.html">${t("nova.pedirNovo")}</a>`);
     form.querySelectorAll("input, button").forEach((el) => { el.disabled = true; });
   }
   form.addEventListener("submit", async (e) => {

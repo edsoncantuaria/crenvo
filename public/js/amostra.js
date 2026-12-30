@@ -2,16 +2,17 @@
 window.Crenvo = window.Crenvo || {};
 (function (Crenvo) {
   const TONS = {
-    caloroso: { abre: "", fecha: "Esperamos a visita no balcão." },
-    direto: { abre: "", fecha: "Válido enquanto durar o estoque." },
-    divertido: { abre: "Recado rápido do dia: ", fecha: "Passa antes que acabe." },
+    caloroso: { abre: "", fecha: "amostra.caloroso" },
+    direto: { abre: "", fecha: "amostra.direto" },
+    divertido: { abre: "amostra.divertidoAbre", fecha: "amostra.divertido" },
   };
-  const PARADAS = new Set(["promoção", "hoje", "até", "para", "com", "uma", "pelo", "pela", "mais", "desde", "quando", "sobre"]);
+  const PARADAS = new Set(["promoção", "today", "until", "after", "hasta", "desde", "promo", "promocion", "quando", "cuando", "sobre", "about", "pelo", "pela", "mais"]);
   Crenvo.LIMITE_AMOSTRA = 500;
   Crenvo.amostra = function (brief, tom) {
     const base = brief.trim().replace(/[.!?\s]+$/, "");
-    const frase = (base.charAt(0).toUpperCase() + base.slice(1)).replace(/R\$ /g, "R$ ");
+    const frase = (base.charAt(0).toUpperCase() + base.slice(1));
     const palavras = base.split(/\s+/).map(Crenvo.normalizarTag).filter((w) => w.length >= 5 && !PARADAS.has(w));
-    return { texto: `${TONS[tom].abre}${frase}. ${TONS[tom].fecha}`, tags: [...new Set(palavras.slice(0, 3))] };
+    const { abre, fecha } = TONS[tom];
+    return { texto: `${abre ? Crenvo.t(abre) : ""}${frase}. ${Crenvo.t(fecha)}`, tags: [...new Set(palavras.slice(0, 3))] };
   };
 })(window.Crenvo);

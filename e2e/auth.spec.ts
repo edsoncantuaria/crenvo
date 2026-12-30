@@ -14,9 +14,10 @@ test.describe('entrada, cadastro e recuperação de senha', () => {
     await page.getByRole('button', { name: 'Criar conta' }).click();
     await expect(page).toHaveURL(/\/agenda/);
     await expect(page.getByRole('heading', { name: 'Configure a marca e agende o primeiro post' })).toBeVisible();
-    await expect(page.locator('.sb-cliente:visible').first()).toContainText('Doceria Bela Vista');
+    await expect(page.locator('.cab__cliente')).toContainText('Doceria Bela Vista');
 
     await page.goto('/conta.html');
+    await page.getByRole('tab', { name: 'Atividade e preferências' }).click();
     await page.getByRole('button', { name: 'Sair da conta' }).click();
     await expect(page).toHaveURL(/\/login/);
     await page.goto('/publicados.html');
@@ -40,7 +41,7 @@ test.describe('entrada, cadastro e recuperação de senha', () => {
     await page.goto('/login.html');
     await page.getByLabel('E-mail').fill(email);
     await page.getByLabel('Senha', { exact: true }).fill('senha-errada-1');
-    await page.getByRole('button', { name: 'Entrar na agenda' }).click();
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'E-mail ou senha não conferem' })).toBeVisible();
   });
 
@@ -72,7 +73,7 @@ test.describe('entrada, cadastro e recuperação de senha', () => {
     await page.goto('/login.html');
     await page.getByLabel('E-mail').fill(email);
     await page.getByLabel('Senha', { exact: true }).fill('outra-senha-9876');
-    await page.getByRole('button', { name: 'Entrar na agenda' }).click();
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page).toHaveURL(/\/agenda/);
   });
 });

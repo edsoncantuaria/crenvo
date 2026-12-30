@@ -76,6 +76,12 @@ export async function sessionUser(db: AppDb, token: string, now: number): Promis
   return row ?? null;
 }
 
+const RESET_MAIL = {
+  en: { subject: 'Reset your Crenvo password', intro: 'Use this link to choose a new password (valid for 1 hour, single use):' },
+  pt: { subject: 'Redefinir sua senha do Crenvo', intro: 'Use este link para escolher uma nova senha (vale por 1 hora e só pode ser usado uma vez):' },
+  es: { subject: 'Restablece tu contraseña de Crenvo', intro: 'Usa este enlace para elegir una nueva contraseña (vale 1 hora y solo se puede usar una vez):' },
+};
+
 /** Gera o token (uso único, 1 h) e entrega o link por e-mail. `false` quando o e-mail não pode ser enviado. */
 export async function requestReset(
   db: AppDb,
@@ -83,15 +89,17 @@ export async function requestReset(
   email: string,
   now: number,
   send: (mail: Mail) => Promise<boolean>,
+  lingua?: string,
 ): Promise<boolean> {
   const user = await db.select().from(users).where(eq(users.email, email)).get();
   if (!user) return true;
   const token = randomToken();
   await db.insert(passwordResets).values({ tokenHash: await sha256Hex(token), userId: user.id, expiresAt: now + RESET_TTL });
+  const mensagem = lingua === 'pt' || lingua === 'es' ? RESET_MAIL[lingua] : RESET_MAIL.en;
   return send({
     to: user.email,
-    subject: 'Redefinir sua senha do Crenvo',
-    text: `Use este link para escolher uma nova senha (vale por 1 hora e só pode ser usado uma vez):\n${env.APP_URL}/nova-senha.html?token=${token}`,
+    subject: mensagem.subject,
+    text: `${mensagem.intro}\n${env.APP_URL}/nova-senha.html?token=${token}`,
   });
 }
 

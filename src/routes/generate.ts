@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppBindings } from '../env';
-import { RULES, deadlineOf, titleOf } from '../domain/rules';
+import { LANGUAGES, RULES, deadlineOf, titleOf } from '../domain/rules';
 import { usageDay } from '../lib/clock';
 import { AppError } from '../lib/errors';
 import { hit } from '../lib/rate-limit';
@@ -16,6 +16,7 @@ export const generateRoutes = new Hono<AppBindings>();
 const generateInput = z.object({
   brief: z.string().trim().min(12, 'Conte um pouco mais: escreva pelo menos uma frase.').max(400),
   tom: z.enum(['caloroso', 'direto', 'divertido']).default('caloroso'),
+  idioma: z.enum(LANGUAGES).default('en'),
 });
 const rewriteInput = z.object({
   texto: z.string().trim().min(1).max(RULES.limite),
@@ -42,7 +43,7 @@ generateRoutes.post('/gerar', async (c) => {
   if ('response' in body) return body.response;
   const baseTags = JSON.parse(c.get('client').tagsJson) as string[];
   const out = await metered(c, () =>
-    generatePost(c.env, { brief: body.data.brief, tone: body.data.tom, clientName: c.get('client').name, baseTags }),
+    generatePost(c.env, { brief: body.data.brief, tone: body.data.tom, language: body.data.idioma, clientName: c.get('client').name, baseTags }),
   );
   return c.json({ titulo: titleOf(out.texto), texto: out.texto, tags: out.tags, prazo: deadlineOf(body.data.brief) });
 });

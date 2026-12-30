@@ -15,17 +15,17 @@ async function confere(page: Page, vigia: ReturnType<typeof vigiar>, rotulo: str
     [...document.querySelectorAll<HTMLElement>('button, .btn, [role=menuitem], input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not(.visually-hidden), select')]
       .filter((e) => e.offsetParent !== null && !e.closest('[hidden]'))
       .map((e) => ({ r: e.getBoundingClientRect(), n: e.textContent?.trim().slice(0, 24) || e.id || e.tagName }))
-      .filter(({ r }) => r.width > 0 && (r.height < 44 || r.width < 44) && r.height < 40)
-      .map(({ n }) => n),
+      .filter(({ r }) => r.width > 0 && Math.min(r.width, r.height) < (window.innerWidth < 768 ? 40 : 36))
+      .map(({ n, r }) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`),
   );
-  expect(pequenos, `${rotulo}: alvos de toque abaixo de 40 px`).toEqual([]);
+  expect(pequenos, `${rotulo}: alvos abaixo do mínimo (40 px no celular, 36 px no restante)`).toEqual([]);
   expect(vigia.erros, `${rotulo}: console`).toEqual([]);
   expect(vigia.externas, `${rotulo}: requisições externas`).toEqual([]);
 }
 
 for (const largura of LARGURAS) {
   test.describe(`largura ${largura}`, () => {
-    test.use({ viewport: { width: largura, height: largura < 700 ? 844 : 900 } });
+    test.use({ viewport: { width: largura, height: largura < 768 ? 844 : 900 } });
 
     test('telas públicas: sem rolagem lateral, sem erro, sem rede externa, axe limpo', async ({ page }) => {
       const vigia = vigiar(page);
@@ -45,6 +45,10 @@ for (const largura of LARGURAS) {
         await page.goto(url);
         await page.waitForLoadState('networkidle');
         await confere(page, vigia, url);
+      }
+      for (const aba of (await page.getByRole('tab').all()).slice(1)) {
+        await aba.click();
+        await confere(page, vigia, `conta: ${await aba.textContent()}`);
       }
       await page.evaluate((id) => localStorage.setItem('crenvo-cliente', id), clientes[0].id);
       await page.goto('/agenda.html');

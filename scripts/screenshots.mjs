@@ -4,6 +4,7 @@ import { spawn, execSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { NEGOCIO } from '../e2e/dados.mjs';
+import { EM_PORTUGUES } from '../e2e/idioma.mjs';
 import { seed } from '../e2e/seed.mjs';
 import { serverVars } from '../e2e/server-vars.mjs';
 
@@ -59,33 +60,26 @@ async function capturarEditor(page, largura, altura, caminho) {
   await page.screenshot({ path: caminho });
 }
 
+/** Imagem de compartilhamento: o selo da marca centralizado no fundo claro. */
 async function capturarOg(page, caminho) {
-  await page.goto(`${BASE}/`);
-  await page.waitForTimeout(500);
-  await page.setViewportSize({ width: 1200, height: 630 });
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: caminho, clip: { x: 0, y: 0, width: 1200, height: 630 } });
+  const svg = readFileSync('public/favicon.svg', 'utf8').replace('<svg ', '<svg width="320" height="320" ');
+  await page.setContent(`<!doctype html><body style="margin:0;height:630px;display:grid;place-items:center;background:#F7F6F9">${svg}</body>`);
+  await page.screenshot({ path: caminho });
 }
 
 async function publicas(browser, largura) {
-  const ctx = await browser.newContext({ viewport: { width: largura, height: ALTURAS[largura] }, locale: 'pt-BR' });
+  const ctx = await browser.newContext({ viewport: { width: largura, height: ALTURAS[largura] }, locale: 'pt-BR', storageState: EM_PORTUGUES });
   const page = await ctx.newPage();
   for (const [nome, url] of [['landing', '/'], ['login', '/login.html'], ['registro', '/registro.html'], ['recuperar', '/recuperar.html']]) {
     await page.goto(BASE + url);
-    if (nome === 'landing') {
-      await capturar(page, 'inicio', largura);
-      await page.locator('#semana-grade').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(500);
-      await page.evaluate(() => globalThis.scrollTo(0, 0));
-      await page.waitForTimeout(300);
-    }
+    if (nome === 'landing') await capturar(page, 'inicio', largura);
     await capturar(page, nome, largura, { fullPage: nome === 'landing' });
   }
   await ctx.close();
 }
 
 async function app(browser, largura) {
-  const ctx = await browser.newContext({ viewport: { width: largura, height: ALTURAS[largura] }, locale: 'pt-BR' });
+  const ctx = await browser.newContext({ viewport: { width: largura, height: ALTURAS[largura] }, locale: 'pt-BR', storageState: EM_PORTUGUES });
   const email = `capturas-${largura}-${Date.now()}@exemplo.test`;
   const reg = await ctx.request.post(`${BASE}/api/auth/registrar`, { data: { negocio: NEGOCIO, email, senha: 'senha-capturas-1' } });
   if (reg.status() !== 201) throw new Error(`registro: ${reg.status()} ${await reg.text()}`);
@@ -100,7 +94,7 @@ async function app(browser, largura) {
   await page.keyboard.press('Escape');
   await page.goto(`${BASE}/brief.html`);
   await page.locator('#brief').fill('Promoção de pão de queijo: 6 por R$ 9, só hoje até as 18h, no balcão');
-  await page.getByRole('button', { name: 'Gerar texto e hashtags' }).click();
+  await page.locator('#gerar').click();
   await page.locator('#br-texto').waitFor();
   await capturar(page, 'rascunho', largura);
   for (const tela of ['brief', 'publicados', 'conta']) {
@@ -123,7 +117,7 @@ try {
 
   await gerarIconesPng(browser);
 
-  const ctxSeed = await browser.newContext({ viewport: { width: 1200, height: 750 }, locale: 'pt-BR' });
+  const ctxSeed = await browser.newContext({ viewport: { width: 1200, height: 750 }, locale: 'pt-BR', storageState: EM_PORTUGUES });
   const email = `capturas-seed-${Date.now()}@exemplo.test`;
   const reg = await ctxSeed.request.post(`${BASE}/api/auth/registrar`, { data: { negocio: NEGOCIO, email, senha: 'senha-capturas-1' } });
   if (reg.status() !== 201) throw new Error(`registro seed: ${reg.status()} ${await reg.text()}`);

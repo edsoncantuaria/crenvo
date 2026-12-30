@@ -63,6 +63,13 @@ describe('redefinição de senha', () => {
     expect('token' in (await login(t.db, { email: input.email, senha: 'nova-senha-123' }, '4.4.4.4', NOW + 4000))).toBe(true);
   });
 
+  it('o e-mail sai no idioma escolhido e, sem escolha, em inglês', async () => {
+    await register(t.db, input, NOW);
+    const sent: Mail[] = [];
+    for (const lingua of [undefined, 'pt', 'es']) await requestReset(t.db, t.env, input.email, NOW, async (m) => (sent.push(m), true), lingua);
+    expect(sent.map((m) => m.subject)).toEqual(['Reset your Crenvo password', 'Redefinir sua senha do Crenvo', 'Restablece tu contraseña de Crenvo']);
+  });
+
   it('o token expira em 1 hora e e-mail desconhecido não gera envio nem erro', async () => {
     await register(t.db, input, NOW);
     const sent: Mail[] = [];

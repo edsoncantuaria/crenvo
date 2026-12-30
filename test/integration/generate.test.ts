@@ -17,7 +17,7 @@ afterEach(async () => {
 
 const answer = (texto: string) =>
   new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ texto, hashtags: ['#Pão', 'queijo'] }) } }] }), { status: 200 });
-const request = { brief: 'promoção de pão de queijo hoje', tone: 'caloroso' as const, clientName: 'Padaria', baseTags: ['padaria'] };
+const request = { brief: 'promoção de pão de queijo hoje', tone: 'caloroso' as const, language: 'pt' as const, clientName: 'Padaria', baseTags: ['padaria'] };
 
 describe('teto diário de gerações', () => {
   it('reserva até o teto, recusa a seguinte e devolve a vaga quando o modelo falha', async () => {
@@ -42,6 +42,19 @@ describe('geração com modelo (OpenRouter por variável de ambiente)', () => {
     const body = JSON.parse(String((fetchSpy.mock.calls[0]?.[1] as RequestInit).body)) as { model: string; messages: Array<{ content: string }> };
     expect(body.model).toBe('free/modelo:free');
     expect(body.messages[1]?.content).toContain('<brief>promoção de pão de queijo hoje</brief>');
+  });
+
+  it('pede o idioma escolhido ao gerar e o do próprio texto ao reescrever', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => answer('Ok.'));
+    const system = (call: number) => (JSON.parse(String((fetchSpy.mock.calls[call]?.[1] as RequestInit).body)) as { messages: Array<{ content: string }> }).messages[0]?.content;
+    for (const language of ['en', 'pt', 'es'] as const) await generatePost(env(), { ...request, language });
+    await rewritePost(env(), { texto: 'Fresh bread today.', mode: 'curto', tags: [] });
+    expect([system(0), system(1), system(2), system(3)]).toEqual([
+      expect.stringContaining('em inglês'),
+      expect.stringContaining('em português do Brasil'),
+      expect.stringContaining('em espanhol'),
+      expect.stringContaining('no mesmo idioma do texto recebido'),
+    ]);
   });
 
   it('cai para o modelo barato quando o gratuito falha ou devolve texto inválido', async () => {

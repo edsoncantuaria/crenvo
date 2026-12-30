@@ -10,14 +10,14 @@ window.Crenvo = window.Crenvo || {};
 
   const paraBlob = (canvas, tipo, qualidade) => new Promise((ok) => canvas.toBlob(ok, tipo, qualidade));
   const leitura = (blob) => new Promise((ok, falha) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = falha; l.readAsDataURL(blob); });
-  const kb = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+  const kb = (bytes) => (bytes >= 1024 * 1024 ? `${Crenvo.numero(bytes / 1024 / 1024, { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
   /** Reduz para JPEG de no máximo 1280 px e cerca de 420 KB, o formato que Instagram e Facebook recebem. */
   Crenvo.reduzirImagem = async function (arquivo) {
-    if (!arquivo.type.startsWith("image/")) throw new Error("Escolha uma imagem (foto ou PNG).");
-    if (arquivo.size > ORIGINAL_MAX) throw new Error("A foto passa de 25 MB. Escolha uma menor.");
+    if (!arquivo.type.startsWith("image/")) throw new Error(Crenvo.t("erro.imagem_tipo"));
+    if (arquivo.size > ORIGINAL_MAX) throw new Error(Crenvo.t("erro.imagem_original_grande"));
     let bitmap;
-    try { bitmap = await createImageBitmap(arquivo, { imageOrientation: "from-image" }); } catch { throw new Error("Não foi possível abrir essa imagem. Use uma foto JPG, PNG ou WebP."); }
+    try { bitmap = await createImageBitmap(arquivo, { imageOrientation: "from-image" }); } catch { throw new Error(Crenvo.t("erro.imagem_abrir")); }
     const proporcao = bitmap.width / bitmap.height;
     const largura = Math.min(bitmap.width, bitmap.height * PROPORCAO_MAX);
     const altura = proporcao < PROPORCAO_MIN ? bitmap.width / PROPORCAO_MIN : bitmap.height;
@@ -32,8 +32,8 @@ window.Crenvo = window.Crenvo || {};
     bitmap.close();
     let blob = await paraBlob(canvas, "image/jpeg", 0.86);
     for (let q = 0.74; blob.size > ALVO_BYTES && q > 0.3; q -= 0.12) blob = await paraBlob(canvas, "image/jpeg", q);
-    if (blob.size > ALVO_BYTES * 1.3) throw new Error("Mesmo reduzida, essa imagem ficou grande. Tente outra foto.");
+    if (blob.size > ALVO_BYTES * 1.3) throw new Error(Crenvo.t("erro.imagem_grande"));
     const nome = `${arquivo.name.replace(/\.[^.]+$/, "").slice(0, 80) || "imagem"}.jpg`;
-    return { nome, url: await leitura(blob), resumo: arquivo.size > blob.size * 1.2 ? `Reduzida de ${kb(arquivo.size)} para ${kb(blob.size)}.` : "" };
+    return { nome, url: await leitura(blob), resumo: arquivo.size > blob.size * 1.2 ? Crenvo.t("ed.reduzida", { de: kb(arquivo.size), para: kb(blob.size) }) : "" };
   };
 })(window.Crenvo);

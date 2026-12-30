@@ -1,26 +1,24 @@
 /* Crenvo — brief: o servidor gera um rascunho, a pessoa revisa, edita e agenda. */
 (function (Crenvo) {
   const $ = (s) => document.querySelector(s);
+  const t = Crenvo.t;
   let editor = null;
   let briefAtual = "";
   let tomAtual = "caloroso";
+  let idiomaAtual = Crenvo.lingua;
 
-  function recolher(sim) {
-    $("#form").hidden = sim;
-    $("#resumo").hidden = !sim;
-    $("#resumo-texto").textContent = briefAtual;
-  }
+  const vazio = () => { $("#resultado").innerHTML = `<div class="vazio"><p>${t("brief.vazio")}</p></div>`; };
   function esqueleto() {
-    $("#resultado").innerHTML = `<div class="sheet" aria-busy="true"><p class="eyebrow">Gerando rascunho</p><div class="progresso-linha" aria-hidden="true"><i></i></div><div class="esq" style="margin-top:12px"><i></i><i></i></div><p class="hint" style="margin-top:12px">O modelo está escrevendo. Leva alguns segundos e nada é descontado se falhar.</p></div>`;
+    $("#resultado").innerHTML = `<div class="sheet gerando" aria-busy="true"><p class="eyebrow">${t("brief.gerando")}</p><div class="esq"><i></i><i></i></div><p class="hint">${t("brief.escrevendo")}</p></div>`;
   }
   function erroDaIa(erro) {
-    $("#resultado").innerHTML = `<div class="sheet erro-ia" role="alert"><h2 class="h3">A IA não respondeu</h2><p>${Crenvo.esc(Crenvo.mensagemDe(erro))}</p><div><button class="btn btn--primary" type="button" id="repetir">Tentar de novo</button></div></div>`;
+    $("#resultado").innerHTML = `<div class="sheet erro-ia" role="alert"><h2 class="h3">${t("brief.falhou")}</h2><p>${Crenvo.esc(Crenvo.mensagemDe(erro))}</p><div><button class="btn btn--primary" type="button" id="repetir">${t("comum.tentarNovamente")}</button></div></div>`;
     $("#repetir").addEventListener("click", gerar);
   }
   function dicaDoPrazo(prazo, sugestao) {
-    const fim = prazo % 60 ? Crenvo.hhmm(prazo) : `${prazo / 60}h`;
-    if (prazo) return sugestao ? `Vale até as ${fim}. Sugestão: hoje às ${sugestao}.` : `Vale até as ${fim}, e não há horário livre antes disso hoje.`;
-    return sugestao ? `Próximo horário livre hoje: ${sugestao}.` : "";
+    const fim = Crenvo.hhmm(prazo);
+    if (prazo) return sugestao ? t("brief.prazoCom", { prazo: fim, hora: sugestao }) : t("brief.prazoSem", { prazo: fim });
+    return sugestao ? t("brief.proximoLivre", { hora: sugestao }) : "";
   }
 
   function canalInicial() {
@@ -33,22 +31,21 @@
     const livre = Crenvo.store.proximoLivre(hoje);
     const sugestao = livre && (!g.prazo || Crenvo.min(livre) < g.prazo) ? livre : "";
     const post = { texto: g.texto, tags: g.tags, dia: hoje, hora: sugestao, titulo: g.titulo, canal: canalInicial() };
-    $("#resultado").innerHTML = `<div class="sheet rascunho-gerado"><div class="cab"><div><p class="eyebrow">Rascunho gerado</p><h2 class="h3">Revise e escolha o horário</h2></div></div><div id="ed" class="ed"></div><div class="acoes-linha"><button class="btn btn--primary" type="button" id="agendar" aria-describedby="bloqueio">Agendar post</button><button class="btn" type="button" id="guardar">Salvar rascunho</button><button class="link link--quiet" type="button" id="descartar">Descartar</button></div><p class="err" id="bloqueio" hidden></p></div>`;
+    $("#resultado").innerHTML = `<div class="sheet rascunho-gerado"><div><p class="eyebrow">${t("brief.gerado")}</p><h2 class="h3">${t("brief.revise")}</h2></div><div id="ed" class="ed"></div><div class="acoes-linha"><button class="btn btn--primary" type="button" id="agendar" aria-describedby="bloqueio">${t("painel.agendar")}</button><button class="btn" type="button" id="guardar">${t("painel.salvarRascunho")}</button><button class="link link--quiet" type="button" id="descartar">${t("brief.descartar")}</button></div><p class="err" id="bloqueio" hidden></p></div>`;
     editor = Crenvo.editor($("#ed"), post, {
       prefixo: "br",
       limite: g.prazo,
       dica: dicaDoPrazo(g.prazo, sugestao),
-      origemDaVersao: "Escreve outro texto a partir do brief digitado.",
-      gerarOutra: () => Crenvo.store.gerar(briefAtual, tomAtual),
+      origemDaVersao: t("ed.origemBrief"),
+      gerarOutra: () => Crenvo.store.gerar(briefAtual, tomAtual, idiomaAtual),
       aoMudar: () => travarAgenda(),
     });
     travarAgenda();
-    recolher(true);
     Crenvo.iniciarInfo($("#resultado"));
     $("#agendar").addEventListener("click", (e) => salvar(true, e.currentTarget));
     $("#guardar").addEventListener("click", (e) => salvar(false, e.currentTarget));
     $("#descartar").addEventListener("click", descartar);
-    window.scrollTo({ top: 0, behavior: Crenvo.reduzMovimento() ? "auto" : "smooth" });
+    $("#resultado").scrollIntoView({ block: "nearest", behavior: Crenvo.reduzMovimento() ? "auto" : "smooth" });
   }
 
   function travarAgenda() {
@@ -60,17 +57,16 @@
   }
 
   async function descartar() {
-    const sim = await Crenvo.confirmar({ titulo: "Descartar este rascunho?", texto: "O texto gerado não será salvo. O brief continua no campo para gerar outro.", confirmar: "Descartar", perigo: true });
+    const sim = await Crenvo.confirmar({ titulo: t("brief.descartarTitulo"), texto: t("brief.descartarTexto"), confirmar: t("brief.descartar"), perigo: true });
     if (!sim) return;
-    $("#resultado").innerHTML = "";
-    recolher(false);
+    vazio();
     $("#brief").focus();
   }
 
   function sucesso(post, agendar) {
-    const quando = agendar ? `${Crenvo.rotuloDia(post.dia)} às ${post.hora}` : "";
-    $("#resultado").innerHTML = `<div class="sheet sucesso" role="status"><p class="status status--${agendar ? "agendado" : "rascunho"}">${agendar ? "Agendado" : "Rascunho"}</p><h2 class="h3">${agendar ? `Agendado para ${Crenvo.esc(quando)}` : "Rascunho salvo"}</h2><p>${agendar ? "Quando o horário chegar, o post será publicado e registrado em Publicados." : "O rascunho fica disponível na agenda até escolher dia e horário."}</p><div class="acoes-linha"><a class="btn btn--primary" href="agenda.html${agendar ? `?dia=${post.dia}` : ""}">Ver na agenda</a><button class="link" type="button" id="outro">Escrever outro brief</button></div></div>`;
-    $("#outro").addEventListener("click", () => { recolher(false); $("#brief").value = ""; $("#resultado").innerHTML = ""; $("#brief").focus(); });
+    const titulo = agendar ? t("brief.agendadoPara", { quando: Crenvo.rotuloDia(post.dia), hora: post.hora }) : t("brief.rascunhoSalvo");
+    $("#resultado").innerHTML = `<div class="sheet sucesso" role="status"><p class="status status--${agendar ? "agendado" : "rascunho"}">${t(agendar ? "status.agendado" : "status.rascunho")}</p><h2 class="h3">${Crenvo.esc(titulo)}</h2><p>${t(agendar ? "brief.agendadoTexto" : "brief.rascunhoTexto")}</p><div class="acoes-linha"><a class="btn btn--primary" href="agenda.html${agendar ? `?dia=${post.dia}` : ""}">${t("brief.verAgenda")}</a><button class="link" type="button" id="outro">${t("brief.outro")}</button></div></div>`;
+    $("#outro").addEventListener("click", () => { $("#brief").value = ""; vazio(); $("#brief").focus(); });
   }
   async function salvar(agendar, botao) {
     if (!editor.validar(null, agendar)) return;
@@ -83,7 +79,7 @@
     } catch (erro) {
       botao.disabled = false;
       botao.removeAttribute("aria-busy");
-      Crenvo.aviso(Crenvo.mensagemDe(erro));
+      Crenvo.avisarErro(erro);
     }
   }
 
@@ -91,18 +87,19 @@
     const campo = $("#brief");
     const aviso = $("#brief-erro");
     Crenvo.erroCampo(aviso, campo, "");
-    if (campo.value.trim().length < 12) { Crenvo.erroCampo(aviso, campo, "Conte um pouco mais: escreva pelo menos uma frase com o que quer comunicar."); campo.focus(); return; }
+    if (campo.value.trim().length < 12) { Crenvo.erroCampo(aviso, campo, t("campo.brief")); campo.focus(); return; }
     briefAtual = campo.value.trim();
     tomAtual = document.querySelector("[name=tom]:checked").value;
+    idiomaAtual = document.querySelector("[name=idioma]:checked").value;
     const botao = $("#gerar");
     botao.setAttribute("aria-busy", "true");
     botao.disabled = true;
     esqueleto();
     try {
-      resultado(await Crenvo.store.gerar(briefAtual, tomAtual));
+      resultado(await Crenvo.store.gerar(briefAtual, tomAtual, idiomaAtual));
     } catch (erro) {
       if (erro.codigo === "ia_indisponivel" || erro.codigo === "sem_conexao") erroDaIa(erro);
-      else { $("#resultado").innerHTML = ""; Crenvo.aviso(Crenvo.mensagemDe(erro)); }
+      else { vazio(); Crenvo.avisarErro(erro); }
     } finally {
       botao.removeAttribute("aria-busy");
       botao.disabled = false;
@@ -115,8 +112,9 @@
       Crenvo.erroCampo($("#brief-erro"), $("#brief"), "");
       $("#brief").focus();
     }));
-    $("#editar-brief").addEventListener("click", () => { recolher(false); $("#brief").focus(); });
+    vazio();
+    $(`[name=idioma][value="${Crenvo.lingua}"]`).checked = true;
     $("#form").addEventListener("submit", (ev) => { ev.preventDefault(); gerar(); });
-    $("#custo").textContent = `Custo estimado: ${Crenvo.dolar(Crenvo.regras.custoPorGeracao, 5)}`;
+    $("#custo").textContent = t("brief.custo", { valor: Crenvo.dolar(Crenvo.regras.custoPorGeracao, 5) });
   }).catch((erro) => Crenvo.erroDeCarga(erro));
 })(window.Crenvo);

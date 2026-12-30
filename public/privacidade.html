@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacidade e termos · Crenvo</title>
-<meta name="description" content="O que o Crenvo guarda, como usa os dados e quais controles estão disponíveis na conta.">
-<meta name="theme-color" content="#223026">
+<title data-t="priv.titulo">Privacy and terms · Crenvo</title>
+<meta name="description" data-t-attr="content:priv.desc" content="What Crenvo stores, how it uses data and which controls the account offers.">
+<meta name="theme-color" content="#5B2A6E">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -13,25 +13,30 @@
 <link rel="stylesheet" href="css/pages.css">
 </head>
 <body class="entrada">
+<a class="pular" href="#principal" data-t="comum.pular">Skip to content</a>
 <header class="entrada__topo">
   <a class="brand" data-marca href="index.html"></a>
-  <a class="link link--quiet" href="index.html">Voltar ao início</a>
+  <div class="entrada__acoes"><div data-idioma></div><a class="link link--quiet" href="index.html" data-t="priv.voltar">Back to home</a></div>
 </header>
 <main class="entrada__corpo" id="principal">
-  <div class="entrada__cartao entrada__cartao--largo sheet texto-doc">
-    <h1>Privacidade e termos</h1>
-    <section><h2>O que fica guardado</h2><p>Nome das marcas, foto opcional de cada marca, e-mail, senha (guardada apenas como derivação com sal, nunca em texto), posts, hashtags, imagens, horários e o registro de atividade. Os dados ficam isolados por conta no banco do servidor e a sessão usa cookie HttpOnly.</p></section>
-    <section><h2>O que sai do Crenvo</h2><p>O texto do brief e os pedidos de reescrita são enviados ao provedor de IA configurado no servidor. O link de recuperação de senha sai pelo servidor SMTP configurado. Não informe no brief dados pessoais de terceiros, documentos ou senhas.</p></section>
-    <section><h2>Publicação</h2><p>No horário agendado, texto, hashtags e imagem são enviados à Meta (Instagram e Página do Facebook) pela conta conectada. O token fica cifrado no banco, não retorna ao navegador e é apagado ao desconectar ou excluir o cliente. Para o Instagram baixar a imagem, o Crenvo gera um link assinado válido por 1 hora.</p></section>
-    <section><h2>Controles da conta</h2><p>Em Conta e uso é possível exportar a agenda em CSV ou JSON e excluir a conta inteira com todo o conteúdo.</p></section>
-    <section><h2>Responsabilidade pelo texto</h2><p>O modelo de IA pode errar preço, data e nome. Cada post precisa ser revisado antes do agendamento.</p></section>
-    <section><h2>Contato</h2><p><a class="link" href="https://edsondev.com.br">edsondev.com.br</a></p></section>
+  <div class="entrada__cartao sheet entrada__cartao--largo texto-doc">
+    <h1 data-t="comum.privacidade">Privacy and terms</h1>
+    <section><h2 data-t="priv.h.guarda">What is stored</h2><p data-t="priv.p.guarda">Brand names, the optional photo of each brand, e-mail, password (stored only as a salted derivation, never as text), posts, hashtags, images, times and the activity log. Data is isolated per account in the server database and the session uses an HttpOnly cookie. The chosen interface language is kept in the crenvo_lang cookie.</p></section>
+    <section><h2 data-t="priv.h.sai">What leaves Crenvo</h2><p data-t="priv.p.sai">The brief text and rewrite requests are sent to the AI provider set on the server. The password recovery link goes through the configured SMTP server. Do not put third-party personal data, documents or passwords in the brief.</p></section>
+    <section><h2 data-t="priv.h.publica">Publishing</h2><p data-t="priv.p.publica">At the scheduled time, caption, hashtags and image are sent to Meta (Instagram and Facebook Page) through the connected account. The token is stored encrypted, never returns to the browser and is erased when the client is disconnected or deleted. So that Instagram can download the image, Crenvo generates a signed link valid for 1 hour.</p></section>
+    <section><h2 data-t="priv.h.controles">Account controls</h2><p data-t="priv.p.controles">In Account and usage you can export the schedule as CSV or JSON and delete the whole account with all content.</p></section>
+    <section><h2 data-t="priv.h.resp">Responsibility for the text</h2><p data-t="priv.p.resp">The AI model can get price, date and name wrong. Every post must be reviewed before scheduling.</p></section>
+    <section><h2 data-t="priv.h.contato">Contact</h2><p><a class="link" href="https://edsondev.com.br">edsondev.com.br</a></p></section>
   </div>
 </main>
 <footer class="entrada__rodape">
   <span>Crenvo</span>
-  <a href="index.html">Página inicial</a>
+  <a href="index.html" data-t="comum.paginaInicial">Home page</a>
 </footer>
+<script src="js/idiomas/en.js"></script>
+<script src="js/idiomas/pt.js"></script>
+<script src="js/idiomas/es.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

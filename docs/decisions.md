@@ -2,13 +2,16 @@
 
 ## Identidade e arquitetura de interface (Crenvo)
 
-- **Mesa de pauta editorial**: sidebar verde-oliva profundo (`#223026`) colapsável para trilho de 64 px (estado lembrado no navegador, tooltips próprios e barra inferior fixa no celular), conteúdo em papel frio esverdeado (`#F2F5F1`) e acento âmbar escuro (`#9A5608`) contido em ação primária e status ativo.
-- **Tipografia local**: `Onest Variable` auto-hospedada em `public/fonts/`, peso máximo 600, sem CDN, com números tabulares em horários e métricas.
-- **Ícones de pacote**: ícones oficiais do `lucide-static` e marca própria derivada de `calendar-clock`.
-- **Linguagem direta do domínio**: Agenda, Novo post, Rascunhos, Publicados e Conta — sem metáforas que confundam a operação.
-- **Foto da marca**: cada cliente/marca pode ter foto/logo opcional (migração `0001_crenvo_client_avatar.sql`), exibida no seletor da sidebar, em Conta e na prévia do post.
+- **Mesa de publicação clara.** Fundo `#F7F6F9`, superfície branca, fios finos e acento uva (`#5B2A6E`); tema escuro com `#C79BD9`. Todos os valores vêm de `public/css/tokens.css`.
+- **A prévia do post é o centro.** Na landing ela fica ao lado da linha do tempo do dia, com horário e situação de cada post.
+- **Barra superior única.** Cliente, três destinos, canal, idioma e menu da conta; sem sidebar e sem barra inferior. No celular os destinos ocupam a segunda linha.
+- **Tipografia e ícones locais.** Bitter e Mulish em `public/fonts/`; um único módulo (`public/js/icones.js`) com Boxicons; licenças em `public/licenses/`.
+- **Movimento curto.** Só `opacity` e `transform`: entrada na linha do tempo, modal/drawer e menus; movimento reduzido mostra o estado final.
+- **Três idiomas sem build.** Dicionários em `public/js/idiomas/`, cookie `crenvo_lang`, inglês como padrão; o HTML traz o texto em inglês.
+- **Mensagens do servidor.** Atividade e erros seguem gravados em português (sem migração); a tela traduz os textos conhecidos.
+- **Foto da marca.** Cada cliente pode ter foto/logo opcional (migração `0001_crenvo_client_avatar.sql`).
 - **Nome de cliente único por conta** (`nome_repetido`).
-- **Canal, dia, horário e imagem antes do texto longo** no editor: agendar sem ver quando é o erro mais caro.
+- **Canal, dia, horário e imagem antes do texto longo** no editor.
 
 ## Referências de estrutura
 
@@ -31,5 +34,5 @@
 - **Teto de gerações por dia e cliente (30).** A reserva é atômica e é devolvida se a IA falhar. O custo mostrado (US$ 0,00004 por geração) é estimativa, não fatura.
 - **E-mail por SMTP nativo.** Cliente SMTP pequeno sobre `cloudflare:sockets` (STARTTLS, TLS implícito ou sem TLS), com proteção contra injeção de cabeçalho.
 - **Imagens no D1 em base64.** Limite de 600 KB no servidor; o navegador reduz fotos (JPEG, até 1280 px, ~420 KB, proporção entre 4:5 e 1,91:1) antes de enviar. Validação por assinatura do arquivo.
-- **Interface só em português.** A UI está em pt-BR (READMEs em PT e EN).
+- **Geração em português.** A IA continua escrevendo em pt-BR, qualquer que seja o idioma da interface.
 - **Sem pagamento.** O produto não cobra dentro do app; não há checkout nem assinatura.

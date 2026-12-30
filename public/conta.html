@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conta · Crenvo</title>
-<meta name="description" content="Canal Meta, marcas cadastradas, uso de IA, atividade e exportação de dados.">
-<meta name="theme-color" content="#223026">
+<title data-t="conta.titulo">Account · Crenvo</title>
+<meta name="description" data-t-attr="content:conta.desc" content="Meta channel, registered brands, AI usage, activity and data export.">
+<meta name="theme-color" content="#5B2A6E">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -14,122 +14,131 @@
 <link rel="stylesheet" href="css/pages.css">
 </head>
 <body class="app">
-<aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
-<header class="topo-mobile" id="topo-mobile"></header>
+<a class="pular" href="#principal" data-t="comum.pular">Skip to content</a>
+<header class="cab" id="cabecalho"></header>
 
-<div class="shell">
-  <main class="coluna" id="principal">
-    <div class="conteudo">
-      <div class="topo">
-        <div><p class="eyebrow" data-negocio></p><h1>Conta e uso</h1></div>
+<main class="coluna" id="principal">
+  <div class="conteudo">
+    <div class="topo">
+      <div>
+        <p class="eyebrow" data-negocio></p>
+        <h1 data-t="conta.h1">Account and usage</h1>
       </div>
-
-      <div class="conta-grade">
-        <section class="sheet" id="canal" aria-labelledby="h-canal">
-          <h2 class="h3" id="h-canal">Canal de publicação <button data-info="Na Meta for Developers, gere um token de acesso da Página com as permissões pages_manage_posts, pages_read_engagement, instagram_basic e instagram_content_publish. O Instagram precisa ser profissional e estar ligado à Página. O token fica cifrado." data-rotulo="Como conectar a Página"></button></h2>
-          <div class="conectado" id="conectado" hidden>
-            <div class="conectado__cab">
-              <span class="status status--publicado">Conectado</span>
-              <div class="menu-wrap"><button class="icon-btn" type="button" id="mais-canal" aria-label="Mais ações do canal"></button></div>
-            </div>
-            <dl class="tabela">
-              <div><dt>Página</dt><dd id="d-pagina"></dd></div>
-              <div><dt>Instagram</dt><dd id="d-instagram"></dd></div>
-            </dl>
-          </div>
-          <form id="f-canal" class="campos campos--pilha" novalidate>
-            <div class="field">
-              <label for="page-id">ID da Página</label>
-              <input class="input" id="page-id" inputmode="numeric" autocomplete="off" maxlength="30">
-            </div>
-            <div class="field">
-              <label for="page-token">Token de acesso da Página</label>
-              <div class="pw">
-                <input class="input" id="page-token" type="password" autocomplete="off" maxlength="600" aria-describedby="canal-erro">
-                <button class="icon-btn" type="button" data-ver="page-token" aria-label="Mostrar token" aria-pressed="false" data-icone="olho"></button>
-              </div>
-              <p class="err" id="canal-erro" hidden></p>
-            </div>
-            <button class="btn btn--primary" type="submit">Conectar</button>
-          </form>
-        </section>
-
-        <section class="sheet" aria-labelledby="h-ia">
-          <h2 class="h3" id="h-ia">Uso da IA <button data-info="Estimativa de US$ 0,00004 por geração num modelo barato. Não é fatura: o valor real depende do modelo configurado no servidor. O teto diário protege contra uso descontrolado." data-rotulo="Como o custo é estimado"></button></h2>
-          <div class="duas">
-            <div class="metrica"><span class="small mute">Gerações no total</span><span class="valor" id="m-ger"></span></div>
-            <div class="metrica"><span class="small mute">Custo estimado</span><span class="valor" id="m-custo"></span></div>
-          </div>
-          <div class="metrica">
-            <span class="small" id="m-hoje"></span>
-            <div class="medidor" role="meter" aria-label="Gerações usadas hoje" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="medidor"><i></i></div>
-          </div>
-        </section>
-
-        <section class="sheet" aria-labelledby="h-conta">
-          <h2 class="h3" id="h-conta">Marca ativa <span class="visually-hidden" id="negocio-label"></span></h2>
-          <div class="marca-foto" id="marca-foto"></div>
-          <p class="err" id="foto-erro" hidden></p>
-          <form id="f-negocio" class="campos" novalidate>
-            <div class="field">
-              <label for="negocio">Nome do negócio</label>
-              <input class="input" id="negocio" maxlength="60" autocomplete="organization" aria-describedby="negocio-erro">
-              <p class="err" id="negocio-erro" hidden></p>
-            </div>
-            <button class="btn" type="submit">Salvar nome</button>
-          </form>
-          <dl class="tabela">
-            <div><dt>E-mail</dt><dd id="d-email"></dd></div>
-            <div><dt>Intervalo entre posts</dt><dd id="intervalo">1 hora</dd></div>
-          </dl>
-        </section>
-
-        <section class="sheet" aria-labelledby="h-clientes">
-          <div class="conectado__cab">
-            <h2 class="h3" id="h-clientes">Clientes <button data-info="Cada cliente é uma marca com agenda, publicados, canal Meta e atividade próprios. Troque de cliente pelo seletor na barra lateral." data-rotulo="O que são clientes"></button></h2>
-            <button class="btn btn--mini" type="button" id="add-cliente"><span data-icone="mais"></span>Novo cliente</button>
-          </div>
-          <ul class="lista-clientes" id="clientes"></ul>
-        </section>
-
-        <section class="sheet" aria-labelledby="h-ativ">
-          <h2 class="h3" id="h-ativ">Atividade</h2>
-          <div class="busca">
-            <label class="visually-hidden" for="q">Buscar na atividade</label>
-            <span data-icone="busca"></span>
-            <input class="input" id="q" type="text" placeholder="Buscar na atividade" autocomplete="off">
-          </div>
-          <ol class="atividade" id="atividade"></ol>
-          <p class="contagem" id="contagem" aria-live="polite"></p>
-          <button class="link" type="button" id="ver-mais">Ver tudo</button>
-        </section>
-
-        <section class="sheet" aria-labelledby="h-tema">
-          <h2 class="h3" id="h-tema">Aparência</h2>
-          <fieldset class="seg" id="tema" aria-label="Tema">
-            <label><input type="radio" name="tema" value="auto"><span>Automático</span></label>
-            <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
-            <label><input type="radio" name="tema" value="escuro"><span>Escuro</span></label>
-          </fieldset>
-        </section>
-
-        <section class="sheet" aria-labelledby="h-dados">
-          <h2 class="h3" id="h-dados">Dados e conta</h2>
-          <p class="small mute">Exporte a agenda e o histórico do cliente ativo.</p>
-          <div class="linha-acoes">
-            <button class="btn" type="button" id="csv">Exportar CSV</button>
-            <button class="btn" type="button" id="json">Exportar JSON</button>
-            <button class="btn" type="button" id="sair">Sair da conta</button>
-            <div class="menu-wrap"><button class="icon-btn" type="button" id="mais" aria-label="Mais ações da conta"></button></div>
-          </div>
-        </section>
-      </div>
+      <button class="btn" type="button" id="add-cliente"><span data-icone="mais"></span><span data-t="cliente.novo">New client</span></button>
     </div>
-  </main>
-</div>
 
-<nav class="nav-mobile" id="nav-mobile" aria-label="Seções"></nav>
+    <div class="abas" role="tablist" data-t-attr="aria-label:conta.abas" aria-label="Account sections">
+      <button type="button" role="tab" id="t-canal" aria-controls="aba-canal" aria-selected="true" data-t="conta.aba.canal">Channel and usage</button>
+      <button type="button" role="tab" id="t-marca" aria-controls="aba-marca" aria-selected="false" tabindex="-1" data-t="conta.aba.marca">Brand and clients</button>
+      <button type="button" role="tab" id="t-atividade" aria-controls="aba-atividade" aria-selected="false" tabindex="-1" data-t="conta.aba.atividade">Activity and preferences</button>
+    </div>
 
+    <div class="conta-grade" id="aba-canal" role="tabpanel" aria-labelledby="t-canal">
+      <section class="sheet" id="canal" aria-labelledby="h-canal">
+        <h2 class="h3" id="h-canal"><span data-t="conta.canal">Publishing channel</span> <button data-t-attr="data-info:conta.canalInfo;data-rotulo:conta.canalRotulo" data-info="In Meta for Developers, generate a Page access token with the permissions pages_manage_posts, pages_read_engagement, instagram_basic and instagram_content_publish. Instagram must be professional and linked to the Page. The token is encrypted." data-rotulo="How to connect the Page"></button></h2>
+        <div class="conectado" id="conectado" hidden>
+          <div class="conectado__cab">
+            <span class="status status--publicado" data-t="conta.conectado">Connected</span>
+            <div class="menu-wrap"><button class="icon-btn" type="button" id="mais-canal" data-t-attr="aria-label:conta.maisCanal" aria-label="More channel actions"></button></div>
+          </div>
+          <dl class="tabela">
+            <div><dt data-t="conta.pagina">Page</dt><dd id="d-pagina"></dd></div>
+            <div><dt data-t="conta.instagram">Instagram</dt><dd id="d-instagram"></dd></div>
+          </dl>
+        </div>
+        <form id="f-canal" class="campos campos--pilha" novalidate>
+          <div class="field">
+            <label for="page-id" data-t="conta.pageId">Page ID</label>
+            <input class="input" id="page-id" inputmode="numeric" autocomplete="off" maxlength="30">
+          </div>
+          <div class="field">
+            <label for="page-token" data-t="conta.pageToken">Page access token</label>
+            <div class="pw">
+              <input class="input" id="page-token" type="password" autocomplete="off" maxlength="600" aria-describedby="canal-erro">
+              <button class="icon-btn" type="button" data-ver="page-token" data-t-attr="aria-label:conta.mostrarToken" aria-label="Show token" aria-pressed="false" data-icone="olho"></button>
+            </div>
+            <p class="err" id="canal-erro" hidden></p>
+          </div>
+          <button class="btn btn--primary" type="submit" data-t="conta.conectar">Connect</button>
+        </form>
+      </section>
+
+      <section class="sheet" aria-labelledby="h-ia">
+        <h2 class="h3" id="h-ia"><span data-t="conta.uso">AI usage</span> <button data-t-attr="data-info:conta.usoInfo;data-rotulo:brief.custoRotulo" data-info="Estimate of US$ 0.00004 per generation on a cheap model. It is not an invoice: the real value depends on the model set on the server. The daily limit protects against runaway use." data-rotulo="How the cost is estimated"></button></h2>
+        <div class="duas">
+          <div class="metrica"><span class="small mute" data-t="conta.geracoes">Total generations</span><span class="valor" id="m-ger"></span></div>
+          <div class="metrica"><span class="small mute" data-t="conta.custo">Estimated cost</span><span class="valor" id="m-custo"></span></div>
+        </div>
+        <div class="metrica">
+          <span class="small num" id="m-hoje"></span>
+          <div class="medidor" role="meter" data-t-attr="aria-label:conta.medidor" aria-label="Generations used today" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="medidor"><i></i></div>
+        </div>
+      </section>
+    </div>
+    <div class="conta-grade" id="aba-marca" role="tabpanel" aria-labelledby="t-marca" hidden>
+      <section class="sheet" aria-labelledby="h-conta">
+        <h2 class="h3" id="h-conta"><span data-t="conta.marca">Active brand</span> <span class="visually-hidden" id="negocio-label"></span></h2>
+        <div class="marca-foto" id="marca-foto"></div>
+        <p class="err" id="foto-erro" hidden></p>
+        <form id="f-negocio" class="campos" novalidate>
+          <div class="field">
+            <label for="negocio" data-t="cliente.nomeNegocio">Business name</label>
+            <input class="input" id="negocio" maxlength="60" autocomplete="organization" aria-describedby="negocio-erro">
+            <p class="err" id="negocio-erro" hidden></p>
+          </div>
+          <button class="btn" type="submit" data-t="conta.salvarNome">Save name</button>
+        </form>
+        <dl class="tabela">
+          <div><dt data-t="conta.email">E-mail</dt><dd id="d-email"></dd></div>
+          <div><dt data-t="conta.intervalo">Gap between posts</dt><dd id="intervalo"></dd></div>
+        </dl>
+      </section>
+
+      <section class="sheet" aria-labelledby="h-clientes">
+        <h2 class="h3" id="h-clientes"><span data-t="conta.clientes">Clients</span> <button data-t-attr="data-info:conta.clientesInfo;data-rotulo:conta.clientesRotulo" data-info="Each client is a brand with its own schedule, published posts, Meta channel and activity. Switch client with the selector at the top." data-rotulo="What clients are"></button></h2>
+        <ul class="lista-clientes" id="clientes"></ul>
+      </section>
+    </div>
+    <div class="conta-grade" id="aba-atividade" role="tabpanel" aria-labelledby="t-atividade" hidden>
+      <section class="sheet" aria-labelledby="h-ativ">
+        <h2 class="h3" id="h-ativ" data-t="conta.atividade">Activity</h2>
+        <div class="busca">
+          <label class="visually-hidden" for="q" data-t="conta.buscarAtividade">Search activity</label>
+          <span data-icone="busca"></span>
+          <input class="input" id="q" type="text" data-t-attr="placeholder:conta.buscarAtividade" placeholder="Search activity" autocomplete="off">
+        </div>
+        <ol class="atividade" id="atividade"></ol>
+        <p class="contagem" id="contagem" aria-live="polite"></p>
+        <button class="link" type="button" id="ver-mais"></button>
+      </section>
+
+      <section class="sheet" aria-labelledby="h-tema">
+        <h2 class="h3" id="h-tema" data-t="conta.aparencia">Appearance</h2>
+        <fieldset class="seg" id="tema" data-t-attr="aria-label:conta.tema" aria-label="Theme">
+          <label><input type="radio" name="tema" value="auto"><span data-t="conta.auto">Automatic</span></label>
+          <label><input type="radio" name="tema" value="claro"><span data-t="conta.claro">Light</span></label>
+          <label><input type="radio" name="tema" value="escuro"><span data-t="conta.escuro">Dark</span></label>
+        </fieldset>
+      </section>
+
+      <section class="sheet" aria-labelledby="h-dados">
+        <h2 class="h3" id="h-dados" data-t="conta.dados">Data and account</h2>
+        <p class="small mute" data-t="conta.dadosTexto">Export the schedule and history of the active client.</p>
+        <div class="linha-acoes">
+          <button class="btn" type="button" id="csv" data-t="conta.exportarCsv">Export CSV</button>
+          <button class="btn" type="button" id="json" data-t="conta.exportarJson">Export JSON</button>
+          <button class="btn" type="button" id="sair" data-t="conta.sairConta">Log out of the account</button>
+          <div class="menu-wrap"><button class="icon-btn" type="button" id="mais" data-t-attr="aria-label:conta.maisConta" aria-label="More account actions"></button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="js/idiomas/en.js"></script>
+<script src="js/idiomas/pt.js"></script>
+<script src="js/idiomas/es.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

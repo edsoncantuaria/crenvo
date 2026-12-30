@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Criar conta · Crenvo</title>
-<meta name="description" content="Crie a conta no Crenvo e comece a agendar posts com IA.">
-<meta name="theme-color" content="#223026">
+<title data-t="registro.titulo">Create account · Crenvo</title>
+<meta name="description" data-t-attr="content:registro.desc" content="Create your Crenvo account and start scheduling posts with AI.">
+<meta name="theme-color" content="#5B2A6E">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -13,54 +13,59 @@
 <link rel="stylesheet" href="css/pages.css">
 </head>
 <body class="entrada">
+<a class="pular" href="#principal" data-t="comum.pular">Skip to content</a>
 <header class="entrada__topo">
   <a class="brand" data-marca href="index.html"></a>
-  <a class="link link--quiet" href="login.html">Entrar</a>
+  <div class="entrada__acoes"><div data-idioma></div><a class="link link--quiet" href="login.html" data-t="comum.entrar">Sign in</a></div>
 </header>
 <main class="entrada__corpo" id="principal">
   <div class="entrada__cartao sheet">
     <div>
-      <h1>Criar conta</h1>
-      <p class="mute">Informe a primeira marca, o e-mail e uma senha.</p>
+      <h1 data-t="comum.criarConta">Create account</h1>
+      <p class="mute" data-t="registro.lead">Enter the first brand, the e-mail and a password.</p>
     </div>
     <div class="banner" id="banner" role="alert" hidden></div>
     <form class="entrada__form" id="form" data-fluxo="registro" novalidate>
       <div class="field">
-        <label for="negocio">Nome do negócio</label>
+        <label for="negocio" data-t="cliente.nomeNegocio">Business name</label>
         <input class="input" id="negocio" name="negocio" type="text" autocomplete="organization" aria-describedby="negocio-erro" maxlength="60">
         <p class="err" id="negocio-erro" hidden></p>
       </div>
       <div class="field">
-        <label for="email">E-mail</label>
+        <label for="email" data-t="auth.email">E-mail</label>
         <input class="input" id="email" name="email" type="email" autocomplete="email" aria-describedby="email-erro">
         <p class="err" id="email-erro" hidden></p>
       </div>
       <div class="field">
-        <label for="senha">Senha</label>
+        <label for="senha" data-t="auth.senha">Password</label>
         <div class="pw">
           <input class="input" id="senha" name="senha" type="password" autocomplete="new-password" aria-describedby="senha-erro senha-hint" minlength="8">
-          <button class="icon-btn" type="button" data-ver="senha" aria-label="Mostrar senha" aria-pressed="false" data-icone="olho"></button>
+          <button class="icon-btn" type="button" data-ver="senha" data-t-attr="aria-label:auth.mostrarSenha" aria-label="Show password" aria-pressed="false" data-icone="olho"></button>
         </div>
-        <p class="hint" id="senha-hint">Pelo menos 8 caracteres.</p>
+        <p class="hint" id="senha-hint" data-t="auth.minimo">At least 8 characters.</p>
         <p class="err" id="senha-erro" hidden></p>
       </div>
       <div class="forca" id="forca" data-n="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="check">
-        <button type="button" class="caixa" id="termos" role="checkbox" aria-checked="false" aria-describedby="termos-erro" aria-label="Aceitar os termos e a privacidade"><span aria-hidden="true"></span></button>
-        <span>Concordo com os <a href="privacidade.html">termos e a privacidade</a> e sei que cada texto precisa ser revisado antes de agendar.</span>
+        <button type="button" class="caixa" id="termos" role="checkbox" aria-checked="false" aria-describedby="termos-erro" data-t-attr="aria-label:registro.aceitar" aria-label="Accept the terms and privacy policy"><span aria-hidden="true"></span></button>
+        <span><span data-t="registro.concordo">I agree to the</span> <a href="privacidade.html" data-t="registro.termos">terms and privacy policy</a> <span data-t="registro.revisar">and I know every caption must be reviewed before scheduling.</span></span>
       </div>
       <p class="err" id="termos-erro" hidden></p>
-      <button class="btn btn--primary btn--block" type="submit">Criar conta</button>
+      <button class="btn btn--primary btn--block" type="submit" data-t="comum.criarConta">Create account</button>
     </form>
     <div class="entrada__pe">
-      <span>Já tem conta? <a class="link" href="login.html">Entrar</a></span>
+      <span><span data-t="registro.jaTem">Already have an account?</span> <a class="link" href="login.html" data-t="comum.entrar">Sign in</a></span>
     </div>
   </div>
 </main>
 <footer class="entrada__rodape">
   <span>Crenvo</span>
-  <a href="privacidade.html">Privacidade e termos</a>
+  <a href="privacidade.html" data-t="comum.privacidade">Privacy and terms</a>
 </footer>
+<script src="js/idiomas/en.js"></script>
+<script src="js/idiomas/pt.js"></script>
+<script src="js/idiomas/es.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

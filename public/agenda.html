@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agenda · Crenvo</title>
-<meta name="description" content="Agenda diária de posts por horário, rascunhos e status de publicação no Instagram e Facebook.">
-<meta name="theme-color" content="#223026">
+<title data-t="agenda.titulo">Schedule · Crenvo</title>
+<meta name="description" data-t-attr="content:agenda.desc" content="Daily post schedule by time, drafts and publishing status on Instagram and Facebook.">
+<meta name="theme-color" content="#5B2A6E">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -13,71 +13,71 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="app">
-<aside class="sidebar" id="sidebar" aria-label="Menu principal"></aside>
-<header class="topo-mobile" id="topo-mobile"></header>
+<a class="pular" href="#principal" data-t="comum.pular">Skip to content</a>
+<header class="cab" id="cabecalho"></header>
 
-<div class="shell" id="shell">
-  <main class="coluna" id="principal">
-    <div class="conteudo">
-      <div class="topo">
-        <div>
-          <p class="eyebrow" data-negocio></p>
-          <h1 id="titulo-dia">Agenda</h1>
-        </div>
-        <a class="btn btn--primary" href="brief.html"><span data-icone="mais"></span>Novo post</a>
+<main class="coluna" id="principal">
+  <div class="conteudo">
+    <div class="topo">
+      <div>
+        <p class="eyebrow" data-negocio></p>
+        <h1 id="titulo-dia" data-t="agenda.h1">Schedule</h1>
       </div>
-
-      <div class="aviso-canal" id="aviso-canal" hidden>
-        <p><strong>Falta conectar a Página.</strong> Sem ela, os posts ficam salvos em rascunhos.</p>
-        <a class="link link--acao" href="conta.html#canal">Conectar</a>
-      </div>
-
-      <div class="barra">
-        <div class="barra__linha">
-          <div class="dias-nav">
-            <button class="icon-btn" type="button" id="dia-ant" aria-label="Dia anterior" data-icone="esq"></button>
-            <fieldset class="seg" id="dias" aria-label="Dia da agenda"></fieldset>
-            <button class="icon-btn" type="button" id="dia-prox" aria-label="Próximo dia" data-icone="dir"></button>
-            <button class="icon-btn" type="button" id="dia-cal" aria-label="Escolher a data no calendário" data-icone="calendario"></button>
-          </div>
-          <div class="barra__filtros">
-            <div class="busca">
-              <label class="visually-hidden" for="q">Buscar posts</label>
-              <span data-icone="busca"></span>
-              <input class="input" id="q" type="text" placeholder="Buscar por texto ou hashtag" autocomplete="off">
-            </div>
-            <button class="select filtro-select" type="button" id="filtro-status" aria-label="Filtrar por status"><span id="filtro-status-rotulo">Status: Todos</span><span class="selecao-seta" aria-hidden="true"></span></button>
-          </div>
-        </div>
-        <div class="barra__chips" id="barra-chips" hidden>
-          <div class="filtro-chips" id="filtro-chips"></div>
-          <p class="contagem" id="contagem" aria-live="polite"></p>
-        </div>
-      </div>
-
-      <section id="grade" aria-labelledby="h-grade">
-        <h2 class="visually-hidden" id="h-grade">Posts do dia</h2>
-        <div id="palco"><div class="esq" role="status" aria-busy="true" aria-label="Carregando a agenda"><i></i><i></i><i></i></div></div>
-      </section>
+      <a class="btn btn--primary" href="brief.html"><span data-icone="mais"></span><span data-t="comum.novoPost">New post</span></a>
     </div>
-  </main>
-</div>
 
-<nav class="nav-mobile" id="nav-mobile" aria-label="Seções"></nav>
+    <div class="aviso-canal" id="aviso-canal" hidden>
+      <p><strong data-t="agenda.faltaPagina">The Page is not connected yet.</strong> <span data-t="agenda.faltaPaginaTexto">Without it, posts are saved as drafts.</span></p>
+      <a class="link link--acao" href="conta.html#canal" data-t="agenda.conectar">Connect</a>
+    </div>
+
+    <div class="barra">
+      <div class="barra__linha">
+        <div class="dias-nav">
+          <button class="icon-btn" type="button" id="dia-ant" data-t-attr="aria-label:agenda.diaAnterior" aria-label="Previous day" data-icone="esq"></button>
+          <fieldset class="seg" id="dias" data-t-attr="aria-label:agenda.diaRotulo" aria-label="Schedule day"></fieldset>
+          <button class="icon-btn" type="button" id="dia-prox" data-t-attr="aria-label:agenda.diaProximo" aria-label="Next day" data-icone="dir"></button>
+          <button class="icon-btn" type="button" id="dia-cal" data-t-attr="aria-label:agenda.calendario" aria-label="Choose a date on the calendar" data-icone="agenda"></button>
+        </div>
+        <div class="barra__filtros">
+          <div class="busca">
+            <label class="visually-hidden" for="q" data-t="agenda.buscarRotulo">Search posts</label>
+            <span data-icone="busca"></span>
+            <input class="input" id="q" type="text" data-t-attr="placeholder:agenda.buscarDica" placeholder="Search by caption or hashtag" autocomplete="off">
+          </div>
+          <button class="select filtro-select" type="button" id="filtro-status" data-t-attr="aria-label:agenda.filtrarStatus" aria-label="Filter by status"><span id="filtro-status-rotulo"></span><span class="selecao-seta" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div class="barra__chips" id="barra-chips" hidden>
+        <div class="filtro-chips" id="filtro-chips"></div>
+        <p class="contagem" id="contagem" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <section id="grade" aria-labelledby="h-grade">
+      <h2 class="visually-hidden" id="h-grade" data-t="agenda.postsDoDia">Posts of the day</h2>
+      <div id="palco"><div class="esq" role="status" aria-busy="true" data-t-attr="aria-label:agenda.carregando" aria-label="Loading the schedule"><i></i><i></i><i></i></div></div>
+    </section>
+  </div>
+</main>
 
 <div class="cobertura" id="cobertura"></div>
-<div class="painel" id="painel" role="dialog" aria-labelledby="p-titulo" aria-hidden="true" inert>
+<div class="painel" id="painel" role="dialog" aria-modal="true" aria-labelledby="p-titulo" aria-hidden="true" inert>
   <div class="painel__topo">
     <div>
-      <div class="painel__estado"><span class="status" id="p-status"></span><span class="sujo" id="p-sujo" role="status" hidden>Alterações não salvas</span></div>
+      <div class="painel__estado"><span class="status" id="p-status"></span><span class="sujo" id="p-sujo" role="status" data-t="painel.naoSalvo" hidden>Unsaved changes</span></div>
       <h2 class="h3" id="p-titulo"></h2>
     </div>
-    <button class="icon-btn" id="p-fechar" type="button" aria-label="Fechar editor" data-icone="fechar"></button>
+    <button class="icon-btn" id="p-fechar" type="button" data-t-attr="aria-label:painel.fechar" aria-label="Close editor" data-icone="fechar"></button>
   </div>
   <div class="painel__corpo" id="p-corpo"></div>
   <div class="painel__pe" id="p-pe"></div>
 </div>
 
+<script src="js/idiomas/en.js"></script>
+<script src="js/idiomas/pt.js"></script>
+<script src="js/idiomas/es.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entrar · Crenvo</title>
-<meta name="description" content="Acesse a agenda de posts da sua conta no Crenvo.">
-<meta name="theme-color" content="#223026">
+<title data-t="login.titulo">Sign in · Crenvo</title>
+<meta name="description" data-t-attr="content:login.desc" content="Access the post schedule of your Crenvo account.">
+<meta name="theme-color" content="#5B2A6E">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -13,45 +13,50 @@
 <link rel="stylesheet" href="css/pages.css">
 </head>
 <body class="entrada">
+<a class="pular" href="#principal" data-t="comum.pular">Skip to content</a>
 <header class="entrada__topo">
   <a class="brand" data-marca href="index.html"></a>
-  <a class="link link--quiet" href="registro.html">Criar conta</a>
+  <div class="entrada__acoes"><div data-idioma></div><a class="link link--quiet" href="registro.html" data-t="comum.criarConta">Create account</a></div>
 </header>
 <main class="entrada__corpo" id="principal">
   <div class="entrada__cartao sheet">
     <div>
-      <h1>Entrar</h1>
-      <p class="mute">Acesse a agenda e os canais conectados da conta.</p>
+      <h1 data-t="comum.entrar">Sign in</h1>
+      <p class="mute" data-t="login.lead">Access the schedule and the channels connected to the account.</p>
     </div>
     <div class="banner" id="banner" role="alert" hidden></div>
     <form class="entrada__form" id="form" data-fluxo="login" novalidate>
       <div class="field">
-        <label for="email">E-mail</label>
+        <label for="email" data-t="auth.email">E-mail</label>
         <input class="input" id="email" name="email" type="email" autocomplete="email" aria-describedby="email-erro">
         <p class="err" id="email-erro" hidden></p>
       </div>
       <div class="field">
-        <label for="senha">Senha</label>
+        <label for="senha" data-t="auth.senha">Password</label>
         <div class="pw">
           <input class="input" id="senha" name="senha" type="password" autocomplete="current-password" aria-describedby="senha-erro">
-          <button class="icon-btn" type="button" data-ver="senha" aria-label="Mostrar senha" aria-pressed="false" data-icone="olho"></button>
+          <button class="icon-btn" type="button" data-ver="senha" data-t-attr="aria-label:auth.mostrarSenha" aria-label="Show password" aria-pressed="false" data-icone="olho"></button>
         </div>
         <p class="err" id="senha-erro" hidden></p>
       </div>
       <div class="entrada__pe">
-        <a class="link" href="recuperar.html">Recuperar senha</a>
+        <a class="link" href="recuperar.html" data-t="auth.recuperar">Recover password</a>
       </div>
-      <button class="btn btn--primary btn--block" type="submit">Entrar na agenda</button>
+      <button class="btn btn--primary btn--block" type="submit" data-t="comum.entrar">Sign in</button>
     </form>
     <div class="entrada__pe">
-      <span>Sem conta? <a class="link" href="registro.html">Criar conta</a></span>
+      <span><span data-t="login.semConta">No account?</span> <a class="link" href="registro.html" data-t="comum.criarConta">Create account</a></span>
     </div>
   </div>
 </main>
 <footer class="entrada__rodape">
   <span>Crenvo</span>
-  <a href="privacidade.html">Privacidade e termos</a>
+  <a href="privacidade.html" data-t="comum.privacidade">Privacy and terms</a>
 </footer>
+<script src="js/idiomas/en.js"></script>
+<script src="js/idiomas/pt.js"></script>
+<script src="js/idiomas/es.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

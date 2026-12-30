@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recuperar senha · Crenvo</title>
-<meta name="description" content="Receba um link de uso único por e-mail para definir uma nova senha.">
-<meta name="theme-color" content="#223026">
+<title data-t="recuperar.titulo">Recover password · Crenvo</title>
+<meta name="description" data-t-attr="content:recuperar.desc" content="Get a single-use link by e-mail to set a new password.">
+<meta name="theme-color" content="#5B2A6E">
 <script src="js/tema.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -13,34 +13,39 @@
 <link rel="stylesheet" href="css/pages.css">
 </head>
 <body class="entrada">
+<a class="pular" href="#principal" data-t="comum.pular">Skip to content</a>
 <header class="entrada__topo">
   <a class="brand" data-marca href="index.html"></a>
-  <a class="link link--quiet" href="login.html">Entrar</a>
+  <div class="entrada__acoes"><div data-idioma></div><a class="link link--quiet" href="login.html" data-t="comum.entrar">Sign in</a></div>
 </header>
 <main class="entrada__corpo" id="principal">
   <div class="entrada__cartao sheet">
     <div>
-      <h1>Recuperar senha</h1>
-      <p class="mute">Enviaremos um link de uso único válido por 1 hora para o e-mail da conta.</p>
+      <h1 data-t="auth.recuperar">Recover password</h1>
+      <p class="mute" data-t="recuperar.lead">We will send a single-use link, valid for 1 hour, to the account e-mail.</p>
     </div>
     <div class="banner" id="banner" role="alert" hidden></div>
     <form class="entrada__form" id="form" data-fluxo="recuperar" novalidate>
       <div class="field">
-        <label for="email">E-mail da conta</label>
+        <label for="email" data-t="recuperar.email">Account e-mail</label>
         <input class="input" id="email" name="email" type="email" autocomplete="email" aria-describedby="email-erro">
         <p class="err" id="email-erro" hidden></p>
       </div>
-      <button class="btn btn--primary btn--block" type="submit">Enviar link</button>
+      <button class="btn btn--primary btn--block" type="submit" data-t="recuperar.botao">Send link</button>
     </form>
     <div class="entrada__pe">
-      <a class="link" href="login.html">Voltar para entrar</a>
+      <a class="link" href="login.html" data-t="auth.voltarEntrar">Back to sign in</a>
     </div>
   </div>
 </main>
 <footer class="entrada__rodape">
   <span>Crenvo</span>
-  <a href="privacidade.html">Privacidade e termos</a>
+  <a href="privacidade.html" data-t="comum.privacidade">Privacy and terms</a>
 </footer>
+<script src="js/idiomas/en.js"></script>
+<script src="js/idiomas/pt.js"></script>
+<script src="js/idiomas/es.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/api.js"></script>

@@ -61,7 +61,7 @@ authRoutes.post('/esqueci', async (c) => {
   const now = baseNow(c.env);
   const allowed = (await hit(db, `esqueci:ip:${clientIp(c)}`, 8, HOUR, now)) && (await hit(db, `esqueci:${body.data.email}`, 3, HOUR, now));
   if (!allowed) return c.json({ erro: 'muitas_tentativas' }, 429);
-  const sent = await requestReset(db, c.env, body.data.email, now, (mail) => sendMail(c.env, mail, openSocket));
+  const sent = await requestReset(db, c.env, body.data.email, now, (mail) => sendMail(c.env, mail, openSocket), getCookie(c, 'crenvo_lang'));
   return sent ? c.json({ ok: true }) : c.json({ erro: 'email_indisponivel' }, 503);
 });
 

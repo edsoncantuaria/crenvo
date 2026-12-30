@@ -27,9 +27,10 @@ test.describe('uso: brief, edição, agenda, publicação, histórico e cliente 
 
     // Adiciona foto da marca em Conta e verifica preview + seletor
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+    await page.getByRole('tab', { name: 'Marca e clientes' }).click();
     await page.locator('#foto-marca-arquivo').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png });
     await expect(page.locator('#marca-foto .avatar img')).toBeVisible();
-    await expect(page.locator('.sb-cliente:visible .avatar img').first()).toBeVisible();
+    await expect(page.locator('.cab__cliente .avatar img')).toBeVisible();
 
     // Brief → gera → agenda no Facebook
     await page.goto('/brief.html');
@@ -82,13 +83,14 @@ test.describe('uso: brief, edição, agenda, publicação, histórico e cliente 
 
     // Sair e relogar: dados persistem
     await page.goto('/conta.html');
+    await page.getByRole('tab', { name: 'Atividade e preferências' }).click();
     await page.getByRole('button', { name: 'Sair da conta' }).click();
     await expect(page).toHaveURL(/\/login/);
     await page.getByLabel('E-mail').fill(email);
     await page.getByLabel('Senha', { exact: true }).fill(SENHA);
-    await page.getByRole('button', { name: 'Entrar na agenda' }).click();
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page).toHaveURL(/\/agenda/);
-    await expect(page.locator('.sb-cliente:visible .avatar img').first()).toBeVisible();
+    await expect(page.locator('.cab__cliente .avatar img')).toBeVisible();
     expect(vigia.erros).toEqual([]);
     expect(vigia.externas).toEqual([]);
   });
@@ -160,7 +162,9 @@ test.describe('uso: brief, edição, agenda, publicação, histórico e cliente 
     await expect(page.getByText('Nenhum post encontrado')).toBeVisible();
 
     await page.goto('/conta.html');
+    await page.getByRole('tab', { name: 'Atividade e preferências' }).click();
     await expect(page.locator('#atividade li').first()).toBeVisible();
+    await page.getByRole('tab', { name: 'Canal e uso' }).click();
     await page.locator('#mais-canal').click();
     await page.getByRole('menuitem', { name: /Desconectar/ }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Desconectar' }).click();
@@ -174,9 +178,9 @@ test.describe('uso: brief, edição, agenda, publicação, histórico e cliente 
     await expect(page.getByRole('link', { name: 'Novo post' }).first()).toBeVisible();
 
     // Barra superior de agenda: destinos visíveis, sem numeração, ativo marcado
-    await expect(page.locator('.sb-nav a')).toHaveCount(4);
-    await expect(page.locator('.sb-nav a[aria-current="page"]')).toContainText('Agenda');
-    await expect(page.locator('.sb-nav')).not.toContainText(/[0-9]/);
+    await expect(page.locator('.cab__nav a')).toHaveCount(3);
+    await expect(page.locator('.cab__nav a[aria-current="page"]')).toContainText('Agenda');
+    await expect(page.locator('.cab__nav')).not.toContainText(/[0-9]/);
 
     await trocarCliente(page, SEGUNDO_CLIENTE);
     await expect(page.getByRole('heading', { name: 'Configure a marca e agende o primeiro post' })).toBeVisible();
@@ -206,11 +210,11 @@ test.describe('uso: brief, edição, agenda, publicação, histórico e cliente 
     await expect(page.locator('[data-limpar-filtro]')).toContainText('Publicados');
     await page.locator('[data-limpar-filtro]').click();
 
-    await page.locator('.sb-cliente:visible').first().click();
+    await page.locator('.cab__cliente').click();
     await page.getByRole('menuitem', { name: /Novo cliente/ }).click();
     await page.getByRole('dialog').getByLabel('Nome do negócio').fill('Oficina do Zé com um nome bem comprido para testar o corte');
     await page.getByRole('dialog').getByRole('button', { name: 'Criar cliente' }).click();
-    await expect(page.locator('.sb-cliente:visible').first()).toContainText('Oficina do Zé');
+    await expect(page.locator('.cab__cliente')).toContainText('Oficina do Zé');
   });
 
   test('foto do celular é reduzida no navegador e anexada ao post', async ({ page }) => {
@@ -241,6 +245,7 @@ test.describe('uso: brief, edição, agenda, publicação, histórico e cliente 
     const request = page.request;
     await criarConta(request, { negocio: 'Loja Conta' });
     await page.goto('/conta.html');
+    await page.getByRole('tab', { name: 'Atividade e preferências' }).click();
     const [csv] = await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
     expect(csv.suggestedFilename()).toBe('crenvo-agenda.csv');
     const [json] = await Promise.all([page.waitForEvent('download'), page.locator('#json').click()]);

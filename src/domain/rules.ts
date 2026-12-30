@@ -23,6 +23,10 @@ export const CHANNELS = [
 export const CHANNEL_IDS = ['ig-feed', 'ig-stories', 'fb'] as const;
 export type ChannelId = (typeof CHANNEL_IDS)[number];
 
+/** Idiomas da interface, da geração e da exportação; o primeiro é o padrão. */
+export const LANGUAGES = ['en', 'pt', 'es'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
 export const STATUSES = ['rascunho', 'agendado', 'enviando', 'publicado', 'falha'] as const;
 export type Status = (typeof STATUSES)[number];
 
@@ -102,14 +106,6 @@ export function checkSchedule(
   return other ? { error: 'conflito_de_horario', conflictHora: other.hora } : null;
 }
 
-const STATUS_LABELS: Record<Status, string> = {
-  rascunho: 'Rascunho',
-  agendado: 'Agendado',
-  enviando: 'Enviando',
-  publicado: 'Publicado',
-  falha: 'Falhou',
-};
-export const statusLabel = (s: Status): string => STATUS_LABELS[s];
 export const channelLabel = (id: string): string => CHANNELS.find((c) => c.id === id)?.label ?? CHANNELS[0].label;
 
 /** Prazo do brief ("até as 18h", "até às 18h30") em minutos desde 00:00; 0 quando não há. */

@@ -73,7 +73,7 @@ npm run screenshots # Capture all 4 viewport widths
 
 ## Known limits
 
-- The UI is in Brazilian Portuguese only (README available in PT and EN).
+- The interface is available in English (default), Portuguese and Spanish; AI copy is generated in the language chosen on the new post form (English, Brazilian Portuguese or Spanish); rewriting keeps the language of the text.
 - Publishing is verified against a local Graph API stub; live Meta app review is still required for third-party Pages.
 - Channel connection uses a pasted Page access token rather than Facebook OAuth.
 - Removing a post from Published history does not delete it from Instagram or Facebook.
@@ -81,7 +81,7 @@ npm run screenshots # Capture all 4 viewport widths
 
 ## Stack
 
-Cloudflare Workers + D1, Hono, Drizzle ORM, Zod, TypeScript; static HTML/CSS/JS frontend (self-hosted Onest Variable, Lucide icons); Vitest and Playwright.
+Cloudflare Workers + D1, Hono, Drizzle ORM, Zod, TypeScript; static HTML/CSS/JS frontend (self-hosted Bitter and Mulish, Boxicons); Vitest and Playwright.
 
 ## License
 
